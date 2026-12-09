@@ -545,6 +545,20 @@ tr.r.hit td { animation: hit 1.6s ease-out; }
 .g-fillrow { flex: 1; display: flex; min-height: 0; }
 .g-fillrow .g-left { border-bottom: 0; cursor: default; background: #fff; }
 .g-empty { padding: 32px 16px; text-align: center; color: var(--t3); font-size: 12px; }
+
+/* ===== v16 · filter dropdowns = live app multi-select (Select All on top, checkbox list, olive ticks) ===== */
+.menu { z-index: 80; }
+.menu.fmulti { padding: 0; max-height: 320px; border-radius: 4px; }
+.menu.fmulti .mi { min-height: 44px; height: 44px; gap: 0; padding: 0 16px; font-size: 14px; font-weight: 500; letter-spacing: .4px; }
+.menu.fmulti .mi .ms { font-size: 24px; color: #757575; margin-right: 24px; flex: none; }
+.menu.fmulti .mi.sel .ms { color: var(--olive); }
+.menu.fmulti .mi .mt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu.fmulti .mi.sel { background: #E6E6E6; }
+.menu.fmulti .mi:hover { background: #F2F2F2; } .menu.fmulti .mi.sel:hover { background: #E0E0E0; }
+.menu.fmulti .mi.all { position: sticky; top: 0; z-index: 1; height: 48px; background: #fff; font-size: 17px; font-weight: 400; letter-spacing: 0; padding: 0 16px; border-bottom: 1px solid var(--border-field); }
+.menu.fmulti .mi.all .ms { font-size: 20px; margin-right: 12px; color: #616161; }
+.menu.fmulti .mi.all.sel, .menu.fmulti .mi.all:hover { background: #fff; }
+.menu.fmulti .mi.all .ms.on { color: var(--olive); }
 </style>
 </head>
 <body>
@@ -777,8 +791,11 @@ const days = (a, b) => Math.round((d(b) - d(a)) / 864e5) + 1;
 const uniq = (key) => [...new Set(ACT.flatMap(a => [].concat(a[key]).flatMap(v => String(v).split(', '))))].filter(Boolean).sort();
 
 const quick = { inzone: false };
-const EMPTY = { start: '', end: '', site: '', building: '', floor: '', org: [], discipline: '', zone: '' };
-let F = { ...EMPTY, org: [] }, locked = false, cur = null;
+const EMPTY = { start: '', end: '', site: [], building: [], floor: [], org: [], discipline: [], zone: [] };
+const LISTK = ['site', 'building', 'floor', 'org', 'discipline', 'zone'];
+const blankF = () => JSON.parse(JSON.stringify(EMPTY));
+const cloneF = f => JSON.parse(JSON.stringify(f));
+let F = blankF(), locked = false, cur = null;
 
 // timeline window: 2026 → end of 2027 (around the zone) by default; "Fit timeline" narrows it to the selected activity
 const DEF_W = ['2026-01-01', '2028-01-01'];
@@ -823,17 +840,15 @@ const FLBL = { start: 'From', end: 'To', site: 'Site', building: 'Building', flo
 function appliedFilters() {   // one chip per applied filter
   const r = [];
   if (F.start || F.end) r.push({ k: 'dur', l: 'Duration', v: `${F.start ? fmt(F.start) : '…'} – ${F.end ? fmt(F.end) : '…'}` });
-  ['site', 'building', 'floor'].forEach(k => F[k] && r.push({ k, l: FLBL[k], v: F[k] }));
-  if (F.org.length) r.push({ k: 'org', l: 'Organization', v: F.org[0] + (F.org.length > 1 ? ` +${F.org.length - 1}` : '') });
-  ['discipline', 'zone'].forEach(k => F[k] && r.push({ k, l: FLBL[k], v: F[k] }));
+  LISTK.forEach(k => F[k].length && r.push({ k, l: FLBL[k], v: F[k][0] + (F[k].length > 1 ? ` +${F[k].length - 1}` : ''), all: F[k].join(', ') }));
   return r;
 }
 function removeFilter(k) {
-  if (k === 'dur') { F.start = ''; F.end = ''; } else if (k === 'org') F.org = []; else if (k === 'q') QTXT = ''; else F[k] = '';
+  if (k === 'dur') { F.start = ''; F.end = ''; } else if (LISTK.includes(k)) F[k] = []; else if (k === 'q') QTXT = '';
   if (k === 'q') { const q = $('#q'); if (q) q.value = ''; }
   render();
 }
-function clearAll() { F = { ...EMPTY, org: [] }; QTXT = ''; const q = $('#q'); if (q) q.value = ''; render(); }
+function clearAll() { F = blankF(); QTXT = ''; const q = $('#q'); if (q) q.value = ''; render(); }
 
 function visible(a) {
   const q = QTXT.trim().toLowerCase();
@@ -841,12 +856,13 @@ function visible(a) {
   if (quick.inzone && !inZone(a)) return false;
   if (F.start && a.end < F.start) return false;
   if (F.end && a.start > F.end) return false;
-  if (F.site && !a.site.split(', ').includes(F.site)) return false;
-  if (F.building && !a.building.split(', ').includes(F.building)) return false;
-  if (F.floor && !a.floors.includes(F.floor)) return false;
+  const any = (pick, vals) => !pick.length || vals.some(v => pick.includes(v));
+  if (!any(F.site, a.site.split(', '))) return false;
+  if (!any(F.building, a.building.split(', '))) return false;
+  if (!any(F.floor, a.floors)) return false;
   if (F.org.length && !F.org.includes(a.org)) return false;
-  if (F.discipline && a.discipline !== F.discipline) return false;
-  if (F.zone && !a.zones.includes(F.zone)) return false;
+  if (!any(F.discipline, [a.discipline])) return false;
+  if (!any(F.zone, a.zones)) return false;
   return true;
 }
 // ---------- "All activities" = Planning gantt ----------
@@ -1108,7 +1124,7 @@ const _openMenu = openMenu;
 //   → Esc or a click outside closes it; search and filters stay applied (button turns olive + count badge)
 let CHIPS = 'C';
 let spop = null;
-const chipEl = (c, short) => `<span class="fchip" data-fk="${c.k}" data-tip="${esc(c.l)}: ${esc(c.v)}|Click to change · × to remove"><span class="ct">${short ? esc(c.v) : `<span class="k">${esc(c.l)}:</span> ${esc(c.v)}`}</span><button class="x" data-fx="${c.k}"><span class="ms">close</span></button></span>`;
+const chipEl = (c, short) => `<span class="fchip" data-fk="${c.k}" data-tip="${esc(c.l)}: ${esc(c.all || c.v)}|Click to change · × to remove"><span class="ct">${short ? esc(c.v) : `<span class="k">${esc(c.l)}:</span> ${esc(c.v)}`}</span><button class="x" data-fx="${c.k}"><span class="ms">close</span></button></span>`;
 function placeSearch() { if (!spop) return; const b = $('#sBtn').getBoundingClientRect(), dk = $('#dock').getBoundingClientRect();
   const w = Math.min(360, dk.right - b.left - 8, innerWidth - b.left - 8); spop.style.left = b.left + 'px'; spop.style.top = (b.bottom + 4) + 'px'; spop.style.width = Math.max(260, w) + 'px'; }
 function openSearch(withFilter) {
@@ -1134,7 +1150,7 @@ function closeSearch() { if (!spop) return; closeFilter(); hideTip(); spop.remov
 function openFilter() {
   if (!spop) return openSearch(true);
   if ($('#fpop')) return;
-  draft = { ...F, org: [...F.org] };
+  draft = cloneF(F);
   const p = document.createElement('div'); p.className = 'fpop in'; p.id = 'fpop'; spop.appendChild(p); spop.classList.add('fopen');
   $('#fBtn').classList.add('on'); drawFilter();
 }
@@ -1244,15 +1260,15 @@ function closeDetails() { cur = null; $('#drawer').hidden = true; $('#work').cla
 // ---------- dropdown menu (reference: live app menus) ----------
 let menuEl = null, menuAnchor = null;
 function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; menuAnchor.classList.remove('open'); menuAnchor = null; } }
-function openMenu(anchor, options, { value, multi, onPick }) {
+function openMenu(anchor, options, { value, multi, onPick, filter }) {
   if (menuAnchor === anchor) return closeMenu();
   closeMenu();
-  const m = document.createElement('div'); m.className = 'menu' + (multi ? ' multi' : '');
+  const m = document.createElement('div'); m.className = 'menu' + (multi ? ' multi' : '') + (filter ? ' fmulti' : '');
   const draw = () => {
     const all = multi && options.every(o => value.includes(o));
-    m.innerHTML = (multi ? `<button class="mi all" data-v="__all"><span class="ms">${all ? 'check_box' : 'check_box_outline_blank'}</span>Select All</button>` : '') +
+    m.innerHTML = (multi ? `<button class="mi all" data-v="__all"><span class="ms${all ? ' on' : ''}">${all ? 'check_box' : 'check_box_outline_blank'}</span>Select All</button>` : '') +
       options.map(o => { const on = multi ? value.includes(o) : value === o;
-        return `<button class="mi${on ? ' sel' : ''}" data-v="${o}">${multi ? `<span class="ms">${on ? 'check_box' : 'check_box_outline_blank'}</span>` : ''}${o}</button>`; }).join('');
+        return `<button class="mi${on ? ' sel' : ''}" data-v="${o}" title="${o}">${multi ? `<span class="ms">${on ? 'check_box' : 'check_box_outline_blank'}</span>` : ''}<span class="mt">${o}</span></button>`; }).join('');
   };
   draw();
   m.addEventListener('click', e => {
@@ -1287,28 +1303,36 @@ $$('[data-dd]').forEach(b => b.addEventListener('click', () => {
 // ---------- filter pop-up (live app "LIM activity filter") ----------
 let draft = null;
 const FIELDS = [['site', 'Site'], ['building', 'Building'], ['floor', 'Floor'], ['org', 'Organization'], ['discipline', 'Discipline'], ['zone', 'Zone']];
-const FOPTS = { site: uniq('site'), building: uniq('building'), floor: uniq('floors'), org: uniq('org'), discipline: uniq('discipline'), zone: ZONES };
+const LIVE_OPTS = {
+  site: ['Admin Site', 'Avebida', 'Bridge Skeleton', 'Collab Site', 'Colony Site', 'Cricket Stadium'],
+  building: ['Admin Building Area', 'ASDF 1', 'Boundary for Construction', 'Bridge Maintenance Building', 'Building A', 'Building-1'],
+  floor: ['A flo@R', 'First Floor', 'OG01', 'Test Floor', 'Floor Apex', 'Floor-01042026'],
+  org: ['Abul Khair Abdul Momen', 'Madagascar', 'Swan Inc.', 'Temporary Vendor-2'],
+};
+const mergeOpts = (live, data, sort) => { const all = [...new Set([...(live || []), ...data])]; return sort ? all.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })) : all; };
+const FOPTS = { site: mergeOpts(LIVE_OPTS.site, uniq('site'), true), building: mergeOpts(LIVE_OPTS.building, uniq('building'), true), floor: mergeOpts(LIVE_OPTS.floor, uniq('floors')),
+  org: mergeOpts(LIVE_OPTS.org, uniq('org').filter(o => o !== 'Not Available')), discipline: uniq('discipline'), zone: ZONES };
 function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function drawFilter() {
-  const p = $('#fpop'), thisFloor = draft.site === ZONE.site && draft.building === ZONE.building && draft.floor === ZONE.floor;
+  const p = $('#fpop'), thisFloor = same(draft.site, [ZONE.site]) && same(draft.building, [ZONE.building]) && same(draft.floor, [ZONE.floor]);
   p.innerHTML = `<div class="fp-b">
       <div class="fp-h">Duration</div>
       <div class="fp-2"><label class="fp-date"><input type="${draft.start ? 'date' : 'text'}" id="fpStart" value="${draft.start}" placeholder="Start Date" onfocus="this.type='date'"></label><label class="fp-date"><input type="${draft.end ? 'date' : 'text'}" id="fpEnd" value="${draft.end}" placeholder="End Date" onfocus="this.type='date'"></label></div>
       <div class="fp-h">Information</div>
       <button class="fp-floor" id="fpFloor" ${thisFloor ? 'disabled' : ''}><span class="ms">sort</span>Filter for this floor</button>
-      ${FIELDS.map(([k, l]) => { const v = k === 'org' ? draft.org.join(', ') : draft[k];
+      ${FIELDS.map(([k, l]) => { const v = draft[k].join(', ');
         return `<div class="fp-row"><span>${l}</span><button class="fp-sel" data-k="${k}"><span class="ell">${v}</span><span class="ms">expand_more</span></button></div>`; }).join('')}
     </div>
     <div class="fp-f"><button class="tbtn" id="fpReset">Reset</button><button class="pbtn" id="fpApply" ${same(draft, F) ? 'disabled' : ''}>Apply</button></div>`;
   $('#fpStart').onchange = e => { draft.start = e.target.value; drawFilter(); };
   $('#fpEnd').onchange = e => { draft.end = e.target.value; drawFilter(); };
-  $('#fpFloor').onclick = () => { Object.assign(draft, { site: ZONE.site, building: ZONE.building, floor: ZONE.floor }); drawFilter(); };
+  $('#fpFloor').onclick = () => { Object.assign(draft, { site: [ZONE.site], building: [ZONE.building], floor: [ZONE.floor] }); drawFilter(); };
   $$('.fp-sel').forEach(b => b.onclick = () => {
-    const k = b.dataset.k, multi = k === 'org';
-    openMenu(b, FOPTS[k], { value: draft[k], multi, onPick: v => { draft[k] = v; b.firstElementChild.textContent = multi ? v.join(', ') : v; $('#fpApply').disabled = same(draft, F); if (!multi) drawFilter(); } });
+    const k = b.dataset.k, multi = true;
+    openMenu(b, FOPTS[k], { value: draft[k], multi, filter: true, onPick: v => { draft[k] = v; b.firstElementChild.textContent = multi ? v.join(', ') : v; $('#fpApply').disabled = same(draft, F); if (!multi) drawFilter(); } });
   });
-  $('#fpReset').onclick = () => { draft = { ...EMPTY, org: [] }; drawFilter(); };
-  $('#fpApply').onclick = () => { F = { ...draft, org: [...draft.org] }; closeFilter(); render(); const q = $('#q'); if (q) q.focus(); };
+  $('#fpReset').onclick = () => { draft = blankF(); drawFilter(); };
+  $('#fpApply').onclick = () => { F = cloneF(draft); closeFilter(); render(); const q = $('#q'); if (q) q.focus(); };
 }
 function closeFilter() { closeMenu(); const p = $('#fpop'); if (p) p.remove(); draft = null; if (spop) { spop.classList.remove('fopen'); drawSearchState(); } }
 
