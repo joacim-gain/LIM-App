@@ -379,6 +379,172 @@ tr.chk .tl .bar { background: #C9C77A; } tr.chk .tl .bar i { background: var(--o
 .zd-note { margin: 8px 16px; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 16px; border-radius: 6px; font-weight: 700; font-size: 14px; letter-spacing: 1.25px; text-transform: uppercase; color: #7C7900; }
 .zd-note:hover { background: var(--olive-50); }
 .zd-note .ms { text-transform: none; letter-spacing: 0; }
+
+/* ===== v14 · Activity tab follows the dev build ("LIM Site.mov"): Planning ribbon, search pop-up, linked chips, deep tree ===== */
+.ar { height: 64px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 8px 8px 8px 12px; background: #F2F2F2; border-bottom: 1px solid var(--border-field); overflow: hidden; }
+.ar-g { display: flex; align-items: center; gap: 4px; flex: none; }
+.ar-g[hidden] { display: none; }
+.ar-d { width: 1px; height: 40px; background: var(--border-field); flex: none; margin-right: 4px; }
+.ar-g:first-child .ar-d { display: none; }
+.ar-t { position: relative; height: 48px; min-width: 44px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 4px; color: var(--t2); flex: none; }
+.ar-t:hover:not(:disabled) { background: rgba(38,38,51,.06); }
+.ar-t:disabled { opacity: .38; cursor: default; }
+.ar-t > .ms:first-child { font-size: 24px; }
+.ar-t .lbt { display: flex; align-items: center; font-size: 12px; line-height: 14px; letter-spacing: .2px; white-space: nowrap; }
+.ar-t .lbt .ms { margin-right: -4px; font-size: 16px; }
+.ar-t .ddc { display: none; font-size: 16px; }
+.ar-g.icon .ar-t { flex-direction: row; gap: 0; padding: 4px; }
+.ar-g.icon .lbt { display: none; }
+.ar-g.icon .ar-t .ddc { display: inline-block; }
+.ar-t.act { background: var(--olive-50); color: var(--olive); }
+.ar-t.open { background: rgba(38,38,51,.08); }
+.ar-t.act.open { background: #EAEAD0; }
+.ar-badge { position: absolute; top: 2px; right: 4px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; background: var(--olive); color: #fff; font-size: 9px; font-weight: 500; line-height: 14px; font-style: normal; text-align: center; letter-spacing: 0; }
+.ar-g.icon .ar-badge { top: 4px; right: 0; }
+/* Fit timeline · drawn like Zoom: 32px button + 10px label (Planning v6) */
+.ar-fit { height: 48px; padding: 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--t2); border-radius: 4px; }
+.ar-fit .ib { width: 32px; height: 28px; display: grid; place-items: center; }
+.ar-fit .lbt { font-size: 10px; line-height: 12px; white-space: nowrap; }
+.ar-fit:hover:not(:disabled) { background: rgba(38,38,51,.06); }
+.ar-fit:disabled { opacity: .38; cursor: default; }
+.ar-g.icon .ar-fit .lbt { display: none; }
+.app[data-view="site"][data-tab="details"] .dock > .ar, .app[data-view="site"][data-tab="details"] .fbar { display: none; }
+
+/* search pop-up · opens under the Search button (Planning v4: search box with chips + filter inside) */
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.spop { position: fixed; z-index: 60; background: #fff; border: 1px solid var(--border-field); border-radius: 6px; box-shadow: var(--pop-shadow); display: flex; flex-direction: column; max-height: calc(100vh - 150px); animation: pop .12s ease-out; }
+.sp-field { height: 40px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; color: var(--t2); min-width: 0; }
+.spop:not(.fopen) .sp-field:focus-within { box-shadow: inset 0 -2px 0 var(--olive); }
+.sp-field input { flex: 1; min-width: 56px; border: 0; outline: 0; font-size: 14px; background: none; color: var(--t1); }
+.sp-field input::placeholder { color: var(--t3); }
+.sp-cnt { flex: none; font-size: 11px; color: var(--t3); white-space: nowrap; }
+.sp-x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--t2); flex: none; }
+.sp-x:hover { background: rgba(38,38,51,.06); }
+.sp-fb { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; color: var(--olive); flex: none; }
+.sp-fb:hover { background: rgba(38,38,51,.06); } .sp-fb.on { background: var(--olive-50); }
+.sp-fb .ar-badge { top: 1px; right: 1px; }
+.sp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid var(--border-row); }
+.sp-in { display: flex; align-items: center; gap: 4px; flex: none; min-width: 0; }
+.fpop.in { position: static; width: auto; box-shadow: none; border-top: 1px solid var(--border-field); border-radius: 0 0 6px 6px; max-height: none; flex: 1; min-height: 0; }
+/* applied-filter chips (one per filter) */
+.fchip { height: 24px; max-width: 100%; padding: 0 2px 0 10px; display: inline-flex; align-items: center; gap: 2px; border-radius: 12px; background: #EEEEF0; color: var(--t1); font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: .1px; flex: none; cursor: pointer; }
+.fchip:hover { background: #E4E4E7; }
+.fchip .ct { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fchip .k { color: var(--t2); font-weight: 400; }
+.fchip .x { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; color: var(--t3); flex: none; }
+.fchip .x:hover { background: rgba(38,38,51,.1); color: var(--t1); } .fchip .x .ms { font-size: 14px; }
+.fchip.sq { background: #fff; border: 1px solid var(--border-field); }
+.sp-in .fchip { max-width: 104px; }
+.fchip.more { padding: 0 8px; color: var(--t2); }
+.fclear { height: 24px; padding: 0 6px; border-radius: 4px; color: var(--olive); font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; flex: none; }
+.fclear:hover { background: var(--olive-50); }
+.fbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--border-field); background: #fff; }
+.fbar .fb-h { font-size: 11px; color: var(--t2); letter-spacing: .8px; text-transform: uppercase; font-weight: 500; margin-right: 2px; }
+
+/* group 1 · linked to this zone = chips */
+tr.lrow td { height: auto; padding: 8px 8px 10px 12px; background: var(--olive-tint); white-space: normal; cursor: default; }
+.lchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lchip { height: 28px; max-width: 100%; display: inline-flex; align-items: center; gap: 2px; padding: 0 2px 0 8px; border-radius: 14px; background: #fff; border: 1px solid var(--olive-200); color: var(--t1); font-size: 12px; font-weight: 500; cursor: pointer; }
+.lchip:hover { background: var(--olive-50); border-color: var(--olive); }
+.lchip .lki { font-size: 16px; color: var(--olive); margin-right: 4px; }
+.lchip .ct { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lchip .x { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--t3); flex: none; }
+.lchip .x:hover { background: rgba(38,38,51,.1); color: var(--t1); } .lchip .x .ms { font-size: 16px; }
+.lchip.more { padding: 0 10px; color: var(--t2); border-style: dashed; }
+.lnone { color: var(--t3); font-size: 12px; line-height: 16px; }
+
+/* group 2 · all activities = tree (1 to 5 levels) */
+.nm { max-width: none; }
+.tw { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 4px; color: var(--t3); flex: none; }
+.tw:hover { background: rgba(38,38,51,.08); color: var(--t1); }
+.tw.leaf { visibility: hidden; }
+tr.r.dim .nm .ell { color: var(--t3); }
+tr.r.hit td { animation: hit 1.6s ease-out; }
+@keyframes hit { 0%, 30% { background: #E3E2B4; } 100% { background: inherit; } }
+
+/* tooltip (Planning style: bold title, then one line of help) */
+#tip { position: fixed; z-index: 100; max-width: 280px; padding: 6px 8px; border-radius: 4px; background: #262633; color: #fff; font-size: 12px; line-height: 16px; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+#tip b { display: block; font-weight: 500; }
+
+/* View pop-up */
+.vpop { position: fixed; z-index: 60; width: 220px; background: #fff; border-radius: 4px; box-shadow: var(--pop-shadow); padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.vpop .vh { display: flex; align-items: center; justify-content: space-between; font-size: 10px; line-height: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--t2); }
+.vpop .vh button { color: var(--olive); font-weight: 500; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; }
+.vpop .stp { height: 32px; border: 1px solid var(--border-field); border-radius: 4px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-size: 12px; }
+.vpop .stp button { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; color: var(--t2); } .vpop .stp button:disabled { opacity: .38; }
+.vpop .ck { display: flex; align-items: center; gap: 6px; height: 28px; font-size: 12px; } .vpop .ck .ms { color: var(--olive); font-size: 18px; }
+.vpop .vgap { height: 6px; }
+
+/* demo-only switch to compare the applied-filter options */
+.demo-opt { position: fixed; left: 76px; bottom: 12px; z-index: 70; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 8px; background: #262633; color: #fff; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.demo-opt span { padding: 0 6px 0 6px; color: #C9C9CF; }
+.demo-opt button { height: 26px; padding: 0 10px; border-radius: 13px; color: #fff; }
+.demo-opt button.on { background: var(--olive); }
+.demo-opt button:hover:not(.on) { background: rgba(255,255,255,.12); }
+
+/* ===== v15 · "All activities" = Planning gantt (single-line v6): table left, timeline right, row tints, coloured bars ===== */
+.d-table { display: flex; flex-direction: column; overflow: hidden; --grid: #E0E0E0; --cur-head: #D9D8A2; --cur-col: #F4F7F9; }
+.gh { height: 32px; flex: none; display: flex; align-items: center; padding: 0 8px; background: #F7F7F7; color: var(--t2); font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; border-bottom: 1px solid var(--border-field); cursor: pointer; user-select: none; }
+.gh .ms { margin-right: 6px; color: var(--t3); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.gh .n { color: var(--t3); font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+.gh.this { background: var(--olive-50); color: #6E6B00; } .gh.this .ms { color: var(--olive); }
+.gh:hover { filter: brightness(.98); }
+.lk-sec { flex: none; max-height: 40%; display: flex; flex-direction: column; min-height: 0; }
+.lk-sec .lchips { padding: 8px 8px 10px 12px; background: var(--olive-tint); overflow: auto; min-height: 0; border-bottom: 1px solid var(--border-field); }
+.gantt { position: relative; flex: 1; min-height: 0; }
+.gantt[hidden] { display: none; }
+.g-scroll { position: absolute; inset: 0; overflow: auto; background: #fff; }
+.g-scroll::-webkit-scrollbar { width: 16px; height: 16px; }
+.g-scroll::-webkit-scrollbar-track { background: #EDEDED; border-left: 1px solid #E7E7EE; border-top: 1px solid #E7E7EE; }
+.g-scroll::-webkit-scrollbar-thumb { background: #BDBDBD; border: 4px solid #EDEDED; border-radius: 16px; }
+.g-scroll::-webkit-scrollbar-corner { background: #EDEDED; }
+.g-inner { min-height: 100%; display: flex; flex-direction: column; }
+.g-head { display: flex; height: 48px; position: sticky; top: 0; z-index: 6; flex: none; }
+.g-corner { position: sticky; left: 0; z-index: 7; display: flex; align-items: center; background: #fff; border-bottom: 1px solid var(--border-field); border-right: 1px solid var(--border-field); flex: none; }
+.g-hc { padding-left: 8px; font-weight: 500; font-size: 12px; letter-spacing: .1px; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+.g-cbh { width: 36px; flex: none; display: grid; place-items: center; cursor: pointer; }
+.g-tl { display: flex; }
+.g-th { flex: none; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; border-right: 1px solid var(--border-field); border-bottom: 1px solid var(--border-field); overflow: hidden; }
+.g-th b { font-weight: 500; font-size: 12px; letter-spacing: .1px; color: var(--t1); white-space: nowrap; }
+.g-th small { font-size: 10px; color: var(--t2); }
+.g-th.cur { background: var(--cur-head); }
+.g-body { position: relative; flex: 1; display: flex; flex-direction: column; }
+.g-cols { position: absolute; top: 0; bottom: 0; }
+.g-col { position: absolute; top: 0; bottom: 0; }
+.g-col.cur { background: var(--cur-col); }
+.g-mark { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; z-index: 4; pointer-events: none; background: linear-gradient(var(--olive) 50%, transparent 0) center / 2px 6px repeat-y; }
+.g-row { display: flex; flex: none; height: 36px; }
+.g-left { position: sticky; left: 0; z-index: 5; flex: none; display: flex; align-items: center; background: linear-gradient(var(--tint, transparent), var(--tint, transparent)), #fff; border-bottom: 1px solid var(--border-row); border-right: 1px solid var(--border-field); font-size: 12px; line-height: 24px; color: var(--t1); cursor: pointer; }
+.g-row:hover .g-left { box-shadow: inset 0 0 0 999px rgba(38,38,51,.04); }
+.g-row.sel .g-left { box-shadow: inset 0 0 0 999px rgba(38,38,51,.08); font-weight: 500; }
+.g-cb { width: 36px; flex: none; display: grid; place-items: center; }
+.g-cb .ms { font-size: 20px; color: var(--t3); }
+.g-row.chk .g-cb .ms { color: var(--olive); }
+.g-row.blocked .g-left { color: var(--t4); } .g-row.blocked .g-cb .ms { color: #D5D5D8; }
+.g-row.dim .g-name { color: var(--t3); }
+.g-exp-cell { display: flex; justify-content: flex-end; flex: none; }
+.g-exp { width: 24px; height: 24px; display: grid; place-items: center; color: var(--t3); border-radius: 4px; }
+.g-exp:hover { background: rgba(38,38,51,.06); }
+.g-exp.ph { visibility: hidden; }
+.g-name, .g-cell { flex: none; padding-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-name.par { font-weight: 500; }
+.g-cell { padding-left: 8px; }
+.g-more { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1px solid var(--border-field); color: var(--olive); display: none; place-items: center; }
+.g-row:hover .g-more, .g-row.sel .g-more { display: grid; }
+.g-track { position: relative; flex: none; overflow: hidden; background: var(--tint, transparent); border-bottom: 1px solid var(--border-row); }
+.g-row:hover .g-track { box-shadow: inset 0 0 0 999px rgba(38,38,51,.04); }
+.g-row.sel .g-track { box-shadow: inset 0 0 0 999px rgba(38,38,51,.08); }
+.g-bar { position: absolute; top: 50%; height: 20px; margin-top: -10px; border-radius: 12px; background: var(--bar-track); z-index: 3; }
+.g-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar-fill); border-radius: 12px 0 0 12px; max-width: 100%; }
+.g-fill.full { border-radius: 12px; }
+.g-row[style*="--cat-f"] .g-bar { background: var(--cat-t); }
+.g-row[style*="--cat-f"] .g-fill { background: var(--cat-f); }
+.g-pct { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-weight: 500; font-size: 10px; letter-spacing: 1px; color: var(--t1); white-space: nowrap; }
+.g-pct.out { left: calc(100% + 6px); transform: translate(0, -50%); }
+.g-row.hit .g-left, .g-row.hit .g-track { animation: hit 1.6s ease-out; }
+.g-fillrow { flex: 1; display: flex; min-height: 0; }
+.g-fillrow .g-left { border-bottom: 0; cursor: default; background: #fff; }
+.g-empty { padding: 32px 16px; text-align: center; color: var(--t3); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -534,26 +700,28 @@ tr.chk .tl .bar { background: #C9C77A; } tr.chk .tl .bar i { background: var(--o
             <div class="seg" title="Panel position"><button id="posRight" class="on" title="Panel on the right"><span class="ms s16">view_week</span></button><button id="posBottom" title="Dock at the bottom"><span class="ms s16">vertical_split</span></button></div>
             <button class="ibtn" id="minBtn" title="Minimize"><span class="ms">chevron_right</span></button>
           </div>
-          <div class="d-search rib" id="rib">
-            <label class="rb-search"><span class="ms">search</span><input id="q" placeholder="Search activities"><button class="ibtn qclr" id="qClear" title="Clear search" hidden><span class="ms s18">close</span></button><button class="ibtn fbtn" id="fBtn" title="Filter"><span class="ms">filter_list</span><span class="fbadge" id="fBadge" hidden></span></button></label>
-            <div class="rb-g" data-sec="time"><i class="rb-div"></i><button class="rb-dd" title="Time period">Monthly<span class="ms">arrow_drop_down</span></button><button class="ibtn" title="Previous month"><span class="ms">chevron_left</span></button><button class="ibtn" title="Next month"><span class="ms">chevron_right</span></button><button class="rb-txt">Today</button></div>
-            <div class="rb-g" data-sec="sortgroup"><i class="rb-div"></i><button class="rb-tile" title="Group"><span class="ms">group_work</span><span class="ms">arrow_drop_down</span></button><button class="rb-tile" title="Sort"><span class="ms">sort</span><span class="ms">arrow_drop_down</span></button></div>
-            <div class="rb-g" data-sec="levelview"><i class="rb-div"></i><button class="rb-tile" title="Level"><span class="ms">format_list_bulleted</span><span class="ms">arrow_drop_down</span></button><button class="rb-tile" title="View"><span class="ms">visibility</span><span class="ms">arrow_drop_down</span></button></div>
-            <div class="rb-g" data-sec="file"><i class="rb-div"></i><button class="rb-tile" title="Import / export"><span class="ms">import_export</span><span class="ms">arrow_drop_down</span></button></div>
-            <div class="rb-g" data-sec="display"><i class="rb-div"></i><button class="rb-sw" id="rbActive" title="Active tasks"><span class="sw"></span>Active Tasks</button></div>
-            <div class="rb-g" data-sec="display"><button class="ibtn" title="Zoom out"><span class="ms">zoom_out</span></button><button class="rb-fit">Fit</button><button class="ibtn" title="Zoom in"><span class="ms">zoom_in</span></button><button class="ibtn" title="Fit screen"><span class="ms">fit_screen</span></button></div>
-            <div class="rb-g" data-sec="display"><button class="rb-sw on" id="rbCompact" title="Compact"><span class="sw"></span>Compact</button></div>
-            <div class="rb-g" data-sec="defaults"><i class="rb-div"></i><button class="ibtn" title="Set default"><span class="ms">lock_outline</span></button></div>
-            <div class="rb-g" data-sec="info"><i class="rb-div"></i><button class="ibtn" title="Legends"><span class="ms">legend_toggle</span></button><button class="ibtn" title="Refresh"><span class="ms">sync</span></button><button class="ibtn" title="Updated"><span class="ms">info_outline</span></button></div>
-            <button class="ibtn rb-more" id="ribMore" title="More"><span class="ms">more_horiz</span></button>
+          <div class="ar" id="rib">
+            <div class="ar-g" data-g="find"><i class="ar-d"></i><button class="ar-t" id="sBtn"><span class="ms">search</span><span class="lbt">Search</span><i class="ar-badge" id="sBadge" hidden></i></button></div>
+            <div class="ar-g" data-g="time"><i class="ar-d"></i><button class="ar-t" id="tBtn" data-tip="Time period|Today, previous / next and the time period"><span class="ms">date_range</span><span class="ms ddc">arrow_drop_down</span><span class="lbt"><span id="tLbl">Monthly</span><span class="ms">arrow_drop_down</span></span></button></div>
+            <div class="ar-g" data-g="sort"><i class="ar-d"></i><button class="ar-t" id="soBtn" data-tip="Sort by|Default, Start date or End date"><span class="ms">sort</span><span class="ms ddc">arrow_drop_down</span><span class="lbt">Sort by<span class="ms">arrow_drop_down</span></span></button></div>
+            <div class="ar-g" data-g="group"><i class="ar-d"></i><button class="ar-t" id="grBtn" data-tip="Group|Groups the activities"><span class="ms">group_work</span><span class="ms ddc">arrow_drop_down</span><span class="lbt">Group<span class="ms">arrow_drop_down</span></span></button></div>
+            <div class="ar-g" data-g="column"><i class="ar-d"></i><button class="ar-t" id="coBtn" data-tip="Column|Shows or hides list columns"><span class="ms">view_week</span><span class="ms ddc">arrow_drop_down</span><span class="lbt">Column<span class="ms">arrow_drop_down</span></span></button></div>
+            <div class="ar-g" data-g="view"><i class="ar-d"></i><button class="ar-t" id="viBtn" data-tip="View|View modes and Level"><span class="ms">visibility</span><span class="ms ddc">arrow_drop_down</span><span class="lbt">View<span class="ms">arrow_drop_down</span></span></button></div>
+            <div class="ar-g" data-g="fit"><i class="ar-d"></i><button class="ar-fit" id="fitBtn" disabled><span class="ib"><span class="ms">aspect_ratio</span></span><span class="lbt">Fit timeline</span></button></div>
+            <div class="ar-g" data-g="file"><i class="ar-d"></i><button class="ar-t" id="fiBtn" data-tip="File|Import, Download CSV"><span class="ms">import_export</span><span class="ms ddc">arrow_drop_down</span><span class="lbt">File<span class="ms">arrow_drop_down</span></span></button></div>
+            <div class="ar-g" data-g="others"><i class="ar-d"></i><button class="ar-t" id="oBtn" data-tip="Others|Tools that don't fit, Set default, Refresh, Legends"><span class="ms">more_horiz</span><span class="ms ddc">arrow_drop_down</span><span class="lbt">Others<span class="ms">arrow_drop_down</span></span></button></div>
           </div>
-          <div class="d-table"><table><colgroup id="cols"></colgroup><thead><tr id="thead"></tr></thead><tbody id="rows"></tbody></table></div>
+          <div class="fbar" id="fbar" hidden></div>
+          <div class="d-table" id="dtable"><div class="lk-sec" id="lkSec"></div><div class="gh" id="allHead" data-g="all"></div><div class="gantt" id="gantt"></div></div>
           <div class="d-foot"><span id="lockNote"></span><span class="sp"></span><button class="tbtn" id="reset">Reset</button><button class="pbtn" id="siteSave" disabled>Save</button></div>
         </section>
       </div>
     </div>
   </div>
 </div>
+
+<div class="demo-opt" id="demoOpt" title="Demo only: compare where applied filters show"><span>Applied filters</span><button data-o="A">A · In the search box</button><button data-o="B">B · Under the search box</button><button data-o="C" class="on">C · On the panel</button></div>
+<div id="tip" hidden></div>
 
 <script>
 // Activities from the Planning demo (live app, project "Amazon"). id = activity number as shown in the live app tooltip.
@@ -563,29 +731,41 @@ const ZONES = ['SD1', 'tyy', 'Storage A', 'Lift Lobby'];
 const T = (id, name, o) => Object.assign({ id, name, parent: null, org: 'Not Available', discipline: 'Civil', phase: 'Construction', site: 'Bridge Skeleton', building: 'Admin Building Area', floors: [], status: 'In Progress', progress: 0, link: 0 }, o);
 const ACT = [
   T(45210, '784c6880-1eef-4241-b3d0-2e15f0e96dcf: B07_DRUCKBELÜFTUNG RDA_Schlussmontage', { site: 'Bridge Skeleton, Admin Site', building: 'Admin Building Area, Doktor-Faust-Gasse 11', floors: ['Floor-1', 'Floor-2'], prevStart: '2026-09-21', prevEnd: '2027-10-30', subPhase: 'Rohbau', outline: '1.2.4', material: 'Stahlbeton', start: '2026-10-07', end: '2027-12-12', progress: 5, link: 1 }),
-  T(45211, 'B07_Lüftung Technikzentrale UG01 – Montage Kanalnetz und Brandschutzklappen', { floors: ['Floor-01042026'], site: 'Admin Site', building: 'Court', start: '2026-01-28', end: '2026-11-04', progress: 97 }),
+  T(45211, 'B07_Lüftung Technikzentrale UG01 – Montage Kanalnetz und Brandschutzklappen', { cat: 'criticalDate', floors: ['Floor-01042026'], site: 'Admin Site', building: 'Court', start: '2026-01-28', end: '2026-11-04', progress: 97 }),
   T(45212, 'Elektro Hauptverteilung Gebäude Nord – Kabeltrassen Montage 2.OG', { site: 'Bridge Skeleton, Admin Site, Site AB', floors: ['Floor-1', 'Floor-2', 'Floor-01042026', 'F 89'], building: 'Admin Building Area, Court', start: '2023-08-24', end: '2028-03-26', progress: 69, link: 2 }),
   T(45213, 'Wood Cutting', { discipline: 'Carpentry', floors: ['Level-1', 'Floor-1'], start: '2021-01-01', end: '2026-01-17', progress: 100, status: 'Completed' }),
   T(45214, 'Furniture Migration', { org: 'Wooders Team', discipline: 'Interior', floors: ['Level-1', 'Storage'], start: '2026-01-01', end: '2027-11-30', progress: 43 }),
+  // 3 levels
   T(45215, 'Blah Activity', { org: 'Madagascar', floors: ['Floor-1', 'Floor-2'], site: 'Admin Site', building: 'Court', start: '2026-02-01', end: '2026-12-31', progress: 80, link: 'this' }),
   T(45216, 'Sub of Blah', { parent: 45215, org: 'Madagascar', floors: ['Floor-1'], start: '2026-01-25', end: '2026-12-24', progress: 82, link: 'this' }),
+  T(45240, 'Formwork Blah', { parent: 45216, org: 'Madagascar', floors: ['Floor-1'], start: '2026-03-02', end: '2026-08-28', progress: 64 }),
+  // 3 levels
   T(45217, 'Tree House Activity', { discipline: 'Carpentry', floors: ['Level-1', 'Storage'], start: '2026-10-07', end: '2027-03-05', progress: 13 }),
   T(45218, 'Roof top Improvement', { parent: 45217, floors: ['16/9 Floor'], start: '2026-02-01', end: '2026-06-30', progress: 100, status: 'Completed' }),
-  T(45219, 'Wooden window', { parent: 45217, org: 'Madagascar', discipline: 'Carpentry', floors: ['Floor-1', '14/9 Floor'], start: '2026-01-29', end: '2027-10-19', progress: 43, link: 1 }),
-  T(45220, 'Local Court for Madagascar', { org: 'Madagascar', floors: ['F45'], site: 'Site AB', building: 'Court', start: '2021-06-03', end: '2022-12-13', progress: 100, status: 'Completed' }),
-  T(45221, 'Court A', { parent: 45220, org: 'Madagascar', floors: ['F45'], site: 'Site AB', building: 'Court', start: '2025-01-31', end: '2027-12-31', progress: 60 }),
-  T(45222, 'District Court Office', { org: 'Madagascar', floors: ['F45'], site: 'Site AB', building: 'Court', start: '2024-05-21', end: '2027-10-06', progress: 72, link: 3 }),
-  T(45223, 'Door Build for Tower', { org: 'Madagascar', discipline: 'Carpentry', floors: ['Level-1', 'Floor-1'], start: '2023-01-16', end: '2023-06-15', progress: 100, status: 'Completed' }),
-  T(45224, 'Relief Center', { org: 'Madagascar', floors: ['Floor-3(A)'], start: '2022-02-25', end: '2026-01-19', progress: 100, status: 'Completed' }),
+  T(45219, 'Wooden window', { cat: 'volNormal', parent: 45217, org: 'Madagascar', discipline: 'Carpentry', floors: ['Floor-1', '14/9 Floor'], start: '2026-01-29', end: '2027-10-19', progress: 43, link: 1 }),
+  T(45241, 'Window frames', { parent: 45219, org: 'Madagascar', discipline: 'Carpentry', floors: ['Floor-1'], start: '2026-11-02', end: '2027-02-26', progress: 10 }),
+  // 2 levels
+  T(45220, 'Local Court for Madagascar', { cat: 'criticalDate', org: 'Madagascar', floors: ['F45'], site: 'Site AB', building: 'Court', start: '2021-06-03', end: '2022-12-13', progress: 100, status: 'Completed' }),
+  T(45221, 'Court A', { cat: 'criticalDate', parent: 45220, org: 'Madagascar', floors: ['F45'], site: 'Site AB', building: 'Court', start: '2025-01-31', end: '2027-12-31', progress: 60 }),
+  T(45222, 'District Court Office', { cat: 'volNormal', org: 'Madagascar', floors: ['F45'], site: 'Site AB', building: 'Court', start: '2024-05-21', end: '2027-10-06', progress: 72, link: 3 }),
+  T(45223, 'Door Build for Tower', { cat: 'volNormal', org: 'Madagascar', discipline: 'Carpentry', floors: ['Level-1', 'Floor-1'], start: '2023-01-16', end: '2023-06-15', progress: 100, status: 'Completed' }),
+  T(45224, 'Relief Center', { cat: 'volNormal', org: 'Madagascar', floors: ['Floor-3(A)'], start: '2022-02-25', end: '2026-01-19', progress: 100, status: 'Completed' }),
   T(45225, 'Chocolate supply', { org: 'Swan Inc.', discipline: 'Logistics', floors: ['Level-1', 'Floor-1'], start: '2023-01-05', end: '2025-04-11', progress: 100, status: 'Completed' }),
-  T(45226, 'Highlighter Tower', { org: 'Madagascar', floors: ['Floor-1'], start: '2024-06-18', end: '2027-06-13', progress: 79 }),
+  // 5 levels
+  T(45226, 'Highlighter Tower', { cat: 'volNormal', org: 'Madagascar', floors: ['Floor-1'], start: '2024-06-18', end: '2027-06-13', progress: 79 }),
   T(45227, 'Tower 2', { parent: 45226, floors: ['Floor-1'], site: 'Playground', start: '2026-03-26', end: '2028-07-15', progress: 26 }),
-  T(45235, 'Light Fitting', { discipline: 'Electrical', floors: ['Floor-1'], start: '2026-09-15', end: '2026-12-20', progress: 0, status: 'Not Started' }),
-  T(45236, 'Tiles Fitting', { discipline: 'Interior', floors: ['Floor-1'], start: '2026-11-02', end: '2027-02-10', progress: 0, status: 'Not Started' }),
-  T(45237, 'Washing Machine Setup', { discipline: 'Plumbing', floors: ['Floor-1'], start: '2027-01-10', end: '2027-03-20', progress: 0, status: 'Not Started', link: 1 }),
-  T(45238, 'Accessory Setup', { discipline: 'Interior', floors: ['Floor-1', 'Floor-2'], start: '2027-02-01', end: '2027-05-30', progress: 0, status: 'Not Started' }),
-  T(45280, 'Activity 80', { floors: ['Storage'], start: '2026-10-20', end: '2026-11-03', progress: 36 }),
-  T(45284, 'Activity 84', { floors: ['Storage'], site: 'Admin Site', building: 'Court', start: '2026-10-21', end: '2026-11-04', progress: 38 }),
+  T(45242, 'Level 2 Fit-out', { parent: 45227, floors: ['Floor-2'], start: '2026-09-01', end: '2027-09-30', progress: 12 }),
+  T(45243, 'Electrical', { parent: 45242, discipline: 'Electrical', floors: ['Floor-2'], start: '2026-09-15', end: '2027-04-30', progress: 8 }),
+  T(45235, 'Light Fitting', { parent: 45243, discipline: 'Electrical', floors: ['Floor-1'], start: '2026-09-15', end: '2026-12-20', progress: 0, status: 'Not Started' }),
+  // 4 levels
+  T(45244, 'Building North Shell', { site: 'Bergwald Baustelle', building: 'Building North', floors: ['Floor 01'], start: '2026-05-04', end: '2027-08-27', progress: 31 }),
+  T(45245, 'Floor 01', { parent: 45244, site: 'Bergwald Baustelle', building: 'Building North', floors: ['Floor 01'], start: '2026-08-03', end: '2027-05-28', progress: 22 }),
+  T(45246, 'Kitchen 01 works', { parent: 45245, discipline: 'Interior', site: 'Bergwald Baustelle', building: 'Building North', floors: ['Floor 01'], start: '2026-10-05', end: '2027-04-30', progress: 9 }),
+  T(45236, 'Tiles Fitting', { parent: 45246, discipline: 'Interior', site: 'Bergwald Baustelle', building: 'Building North', floors: ['Floor 01'], start: '2026-11-02', end: '2027-02-10', progress: 0, status: 'Not Started', link: 'this' }),
+  T(45237, 'Washing Machine Setup', { parent: 45246, discipline: 'Plumbing', site: 'Bergwald Baustelle', building: 'Building North', floors: ['Floor 01'], start: '2027-01-10', end: '2027-03-20', progress: 0, status: 'Not Started', link: 1 }),
+  T(45238, 'Accessory Setup', { parent: 45246, discipline: 'Interior', site: 'Bergwald Baustelle', building: 'Building North', floors: ['Floor 01'], start: '2027-02-01', end: '2027-04-30', progress: 0, status: 'Not Started' }),
+  T(45280, 'Activity 80', { cat: 'other', floors: ['Storage'], start: '2026-10-20', end: '2026-11-03', progress: 36 }),
+  T(45284, 'Activity 84', { cat: 'other', floors: ['Storage'], site: 'Admin Site', building: 'Court', start: '2026-10-21', end: '2026-11-04', progress: 38 }),
 ];
 ACT.forEach(a => a.zones = typeof a.link === 'number' ? ZONES.slice(0, a.link) : []);
 const ORIG = ACT.map(a => a.link);
@@ -600,22 +780,63 @@ const quick = { inzone: false };
 const EMPTY = { start: '', end: '', site: '', building: '', floor: '', org: [], discipline: '', zone: '' };
 let F = { ...EMPTY, org: [] }, locked = false, cur = null;
 
-// timeline window: 2026 → end of 2027 (around the zone); bars outside are clipped at the edges
-const W0 = d('2026-01-01'), W1 = d('2028-01-01'), pct = s => Math.max(0, Math.min(100, (d(s) - W0) / (W1 - W0) * 100));
+// timeline window: 2026 → end of 2027 (around the zone) by default; "Fit timeline" narrows it to the selected activity
+const DEF_W = ['2026-01-01', '2028-01-01'];
+let W0 = d(DEF_W[0]), W1 = d(DEF_W[1]);
+const pct = s => Math.max(0, Math.min(100, (d(s) - W0) / (W1 - W0) * 100));
 const today = new Date().toISOString().slice(0, 10);
 const inZone = a => a.start <= ZONE.end && a.end >= ZONE.start;
 const crosses = a => a.start < ZONE.start || a.end > ZONE.end;
 const blocked = a => locked && crosses(a) && a.link !== 'this';
 const tlHtml = a => `<div class="tl"><div class="zone" style="left:${pct(ZONE.start)}%;width:${pct(ZONE.end) - pct(ZONE.start)}%"></div><div class="today" style="left:${pct(today)}%"></div>
-  <div class="bar${crosses(a) ? ' out' : ''}" style="left:${pct(a.start)}%;width:${Math.max(.6, pct(a.end) - pct(a.start))}%"><i style="width:${a.progress}%"></i></div></div>`;
-
+  <div class="bar${crosses(a) ? ' out' : ''}" style="left:${pct(a.start)}%;width:${Math.max(.6, pct(a.end) - pct(a.start))}%"><i style="width:${LV.progress ? a.progress : 0}%"></i></div></div>`;
+const isoD = dt => dt.toISOString().slice(0, 10);
 function scale() {
   let h = `<div class="zl" style="left:${pct(ZONE.start)}%;width:${pct(ZONE.end) - pct(ZONE.start)}%"></div>`;
-  for (let y = 2026; y <= 2027; y++) ['01', '07'].forEach(m => h += `<span style="left:${pct(y + '-' + m + '-01') + (m === '01' ? 6 : 0)}%">${m === '01' ? y : 'Jul'}</span>`);
+  const span = (W1 - W0) / 864e5, M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const px = ($('#scale').offsetWidth || 300) / span;            // pixels per day
+  const step = [1, 3, 12, 24].find(m => m * 30.4 * px >= (m === 3 ? 52 : 40)) || 24;   // months, quarters, years; labels never overlap
+  const t = new Date(W0.getFullYear(), Math.floor(W0.getMonth() / step) * step, 1);
+  while (t < W1) {
+    if (t >= W0) { const m = t.getMonth(); const lbl = step >= 12 ? t.getFullYear() : step === 3 ? `Q${m / 3 + 1} ${t.getFullYear()}` : (m ? M[m] : t.getFullYear());
+      h += `<span style="left:${pct(isoD(new Date(t.getTime() + 432e5)))}%">${lbl}</span>`; }
+    t.setMonth(t.getMonth() + step);
+  }
   $('#scale').innerHTML = h;
 }
+
+// ---- tree helpers
+const byId = id => ACT.find(a => a.id === id);
+const kidsOf = id => ACT.filter(a => a.parent === id);
+const depthOf = a => { let n = 0, p = a; while (p.parent) { p = byId(p.parent); n++; } return n; };
+const ancestors = a => { const r = []; let p = a; while (p.parent) { p = byId(p.parent); r.push(p); } return r; };
+ACT.forEach(a => a.depth = depthOf(a));
+const MAXD = Math.max(...ACT.map(a => a.depth));
+const treeOpen = new Set();   // expanded rows
+const setLevel = L => { treeOpen.clear(); ACT.forEach(a => { if (a.depth < L && kidsOf(a.id).length) treeOpen.add(a.id); }); LV.level = L; };
+
+// ---- search + filter state
+let QTXT = '';
+const LV = { level: 1, progress: true, time: 'Monthly', anchor: null, sort: 'Default', group: 'None', cols: { Organization: true, Floor: true, Site: true, 'Start Date': false, 'End Date': false } };
+setLevel(1);
+const FLBL = { start: 'From', end: 'To', site: 'Site', building: 'Building', floor: 'Floor', org: 'Organization', discipline: 'Discipline', zone: 'Zone' };
+function appliedFilters() {   // one chip per applied filter
+  const r = [];
+  if (F.start || F.end) r.push({ k: 'dur', l: 'Duration', v: `${F.start ? fmt(F.start) : '…'} – ${F.end ? fmt(F.end) : '…'}` });
+  ['site', 'building', 'floor'].forEach(k => F[k] && r.push({ k, l: FLBL[k], v: F[k] }));
+  if (F.org.length) r.push({ k: 'org', l: 'Organization', v: F.org[0] + (F.org.length > 1 ? ` +${F.org.length - 1}` : '') });
+  ['discipline', 'zone'].forEach(k => F[k] && r.push({ k, l: FLBL[k], v: F[k] }));
+  return r;
+}
+function removeFilter(k) {
+  if (k === 'dur') { F.start = ''; F.end = ''; } else if (k === 'org') F.org = []; else if (k === 'q') QTXT = ''; else F[k] = '';
+  if (k === 'q') { const q = $('#q'); if (q) q.value = ''; }
+  render();
+}
+function clearAll() { F = { ...EMPTY, org: [] }; QTXT = ''; const q = $('#q'); if (q) q.value = ''; render(); }
+
 function visible(a) {
-  const q = $('#q').value.trim().toLowerCase();
+  const q = QTXT.trim().toLowerCase();
   if (q && !(a.name.toLowerCase().includes(q) || String(a.id).includes(q))) return false;
   if (quick.inzone && !inZone(a)) return false;
   if (F.start && a.end < F.start) return false;
@@ -628,123 +849,347 @@ function visible(a) {
   if (F.zone && !a.zones.includes(F.zone)) return false;
   return true;
 }
-// columns appear as the panel gets wider; the Activity name (one line) is always visible and grows up to 360px
-let tier = '';
-const NAME_MAX = 360;
-const TIERS = [[712, 'l'], [350, 'm'], [0, 's']]; // l = 36 + 360 name + 160 Duration + 36 + at least ~120px timeline; the timeline is the column that shrinks
-let wide = true; // panel >= 320px
-const has = { dur: () => tier !== 's', tl: () => tier === 'l' };
-const open = { this: true, rest: true }; // group expand/collapse
+// ---------- "All activities" = Planning gantt ----------
+// time scale (Planning time.js): Yearly = Jan…Dec · Quarterly = 3 months · Monthly = 01…31 · Weekly = day + weekday · Project = years
+const GT = (() => {
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const P = iso => { const [y, m, dd] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)); };
+  const I = dt => dt.toISOString().slice(0, 10);
+  const add = (iso, n) => { const x = P(iso); x.setUTCDate(x.getUTCDate() + n); return I(x); };
+  const addM = (iso, n) => { const x = P(iso); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + n); return I(x); };
+  const diff = (a, b) => Math.round((P(b) - P(a)) / 864e5);
+  const dow = iso => (P(iso).getUTCDay() + 6) % 7;
+  const ym = (y, m) => I(new Date(Date.UTC(y, m, 1)));
+  const align = (p, iso) => { const x = P(iso), y = x.getUTCFullYear(), m = x.getUTCMonth();
+    return p === 'yearly' ? ym(y, 0) : p === 'quarterly' ? ym(y, Math.floor(m / 3) * 3) : p === 'monthly' ? ym(y, m) : p === 'weekly' ? add(iso, -dow(iso)) : iso; };
+  function units(p, anchor, range) {
+    const a = P(anchor), y = a.getUTCFullYear(), m = a.getUTCMonth(), out = [];
+    if (p === 'yearly') for (let k = m; k < m + 12; k++) out.push({ start: ym(y, k), end: ym(y, k + 1), label: MON[(k % 12 + 12) % 12].slice(0, 3) });
+    if (p === 'quarterly') for (let k = m; k < m + 3; k++) out.push({ start: ym(y, k), end: ym(y, k + 1), label: MON[(k % 12 + 12) % 12] });
+    if (p === 'monthly') { const e = addM(anchor, 1); for (let x = anchor; x < e; x = add(x, 1)) out.push({ start: x, end: add(x, 1), label: x.slice(8) }); }
+    if (p === 'weekly') for (let k = 0; k < 7; k++) { const x = add(anchor, k); out.push({ start: x, end: add(x, 1), label: x.slice(8), sub: DAYS[dow(x)] }); }
+    if (p === 'project') for (let yy = +range[0].slice(0, 4) - 1; yy <= +range[1].slice(0, 4) + 2; yy++) out.push({ start: `${yy}-01-01`, end: `${yy + 1}-01-01`, label: String(yy) });
+    return out;
+  }
+  function scale(p, anchor, range, colW) {
+    const u = units(p, anchor, range);
+    const x = iso => {
+      if (iso <= u[0].start) return -diff(iso, u[0].start) * (colW / Math.max(1, diff(u[0].start, u[0].end)));
+      for (let k = 0; k < u.length; k++) if (iso < u[k].end) return k * colW + diff(u[k].start, iso) / diff(u[k].start, u[k].end) * colW;
+      const l = u[u.length - 1]; return u.length * colW + diff(l.end, iso) * (colW / diff(l.start, l.end));
+    };
+    return { units: u, colW, width: u.length * colW, x, start: u[0].start, end: u[u.length - 1].end };
+  }
+  return { add, align, units, scale };
+})();
+const PERIOD = { Weekly: 'weekly', Monthly: 'monthly', Quarterly: 'quarterly', Yearly: 'yearly', 'Project Duration': 'project' };
+const CAT_TINT = { criticalDate: 'rgba(245,191,94,.24)', volNormal: 'rgba(68,223,183,.32)', volCritical: 'rgba(216,32,52,.16)', other: 'rgba(180,134,240,.32)' };
+const CAT_BAR = { criticalDate: ['#E3A93D', '#F5CF8B'], volNormal: ['#06A77D', '#7FD9BE'], volCritical: ['#D82034', '#EE8F99'], other: ['#9C6ADE', '#CDB2F2'] };
+const GCOLS = { Organization: a => a.org || '-', Floor: a => a.floors.join(', ') || '-', Site: a => a.site || '-', 'Start Date': a => fmt(a.start), 'End Date': a => fmt(a.end) };
+const W_CB = 36, W_EXP = 28, W_NAME = 120, W_COL = 80, MIN_TL = 160;
+const gRange = () => [ACT.reduce((m, a) => a.start < m ? a.start : m, ACT[0].start), ACT.reduce((m, a) => a.end > m ? a.end : m, ACT[0].end)];
+let narrow = false;            // panel too narrow for the timeline → name only
+let gScroll = null, toToday = true, fitTarget = null, gsc = null;
+const gOpen = { this: true, all: true };
+let chipsAll = false;           // "+N more" in the linked chips
+const CHIP_MAX = 6;
+const filtering = () => !!QTXT.trim() || appliedFilters().length > 0;
+const sorter = (a, b) => LV.sort === 'Start Date' ? a.start.localeCompare(b.start) : LV.sort === 'End Date' ? a.end.localeCompare(b.end) : 0;
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+// layout for the current panel width: columns drop from the right so the timeline keeps at least 160px; the name is always visible
+function gLayout() {
+  const W = $('#dtable').clientWidth || $('#dock').clientWidth;
+  let cols = Object.keys(GCOLS).filter(k => LV.cols[k]);
+  while (cols.length && W - (W_CB + W_EXP + W_NAME + cols.length * W_COL) - 17 < MIN_TL) cols.pop();
+  const tl = W - (W_CB + W_EXP + W_NAME) - 17 >= 100;
+  const name = tl ? W_NAME : Math.max(W_NAME, W - W_CB - W_EXP - 2);
+  return { cols, tl, name, LW: W_CB + W_EXP + name + cols.length * W_COL, W };
+}
+function scaleFor(period, anchor, avail) {
+  const u0 = GT.units(period, anchor, gRange()).length;
+  const colW = Math.max(period === 'monthly' ? 24 : 40, Math.floor(avail / u0));
+  return GT.scale(period, anchor, gRange(), colW);
+}
+
 function render() {
-  const list = ACT.filter(visible);
-  const cols = [[36, `<span class="ms cb" id="allCb">check_box_outline_blank</span>`], [has.tl() ? NAME_MAX : 0, `Activity<span class="cnt">${list.length}</span>`]];
-  if (has.dur()) cols.push([160, 'Duration']);
-  if (has.tl()) cols.push([0, '<div class="tl-scale" id="scale"></div>']);
-  cols.push([36, '']);
-  $('#cols').innerHTML = cols.map(([w]) => `<col${w ? ` style="width:${w}px"` : ''}>`).join('');
-  $('#thead').innerHTML = cols.map(([w, h]) => `<th${h.includes('tl-scale') ? ' class="tlh"' : ''}>${h}</th>`).join('');
-  if (has.tl()) scale();
-  const rowHtml = a => {
-    const chk = a.link === 'this', bl = blocked(a), kids = ACT.some(c => c.parent === a.id);
-    return `<tr class="r${chk ? ' chk' : ''}${a.parent ? ' sub' : ''}${bl ? ' blocked' : ''}${cur === a.id ? ' cur' : ''}" data-id="${a.id}" title="${bl ? 'Crosses the zone duration. Lock zone duration is on.' : ''}">
-      <td><span class="ms cb">${chk ? 'check_box' : 'check_box_outline_blank'}</span></td>
-      <td><div class="nm" title="${a.name}">${kids ? '<span class="ms s16">expand_more</span>' : ''}<span class="ell">${kids ? '<b>' + a.name + '</b>' : a.name}</span></div></td>
-      ${has.dur() ? `<td class="dt"${crosses(a) ? ' title="Crosses the zone duration"' : ''}><span class="to">${fmt(a.start)}<span class="arr">→</span>${fmt(a.end)}</span></td>` : ''}
-      ${has.tl() ? `<td style="padding:0">${tlHtml(a)}</td>` : ''}
-      <td style="padding:0 2px"><button class="more" title="View details"><span class="ms">chevron_right</span></button></td>
-    </tr>`;
-  };
-  const mine = list.filter(a => a.link === 'this'), rest = list.filter(a => a.link !== 'this');
-  const grp = (k, label, items) => `<tr class="grp${k === 'this' ? ' this' : ''}" data-g="${k}"><td colspan="${cols.length}"><span class="ms s18">${open[k] ? 'expand_more' : 'chevron_right'}</span>${label}<span class="n">${items.length}</span></td></tr>`
-    + (open[k] ? items.map(rowHtml).join('') : '');
-  $('#rows').innerHTML = list.length
-    ? (mine.length ? grp('this', 'Linked to this zone', mine) : '') + (rest.length ? grp('rest', 'Other activities', rest) : '')
-    : `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--t3);height:80px;cursor:default;white-space:normal">No activities match these filters.</td></tr>`;
+  const match = new Set(ACT.filter(visible).map(a => a.id));
+  const shown = new Set(); match.forEach(id => { shown.add(id); ancestors(byId(id)).forEach(p => shown.add(p.id)); });
+  const fl = filtering();
+  // group 1 · linked to this zone → chips (all links of the zone, not affected by search)
+  const linked = ACT.filter(a => a.link === 'this');
+  const showN = chipsAll ? linked.length : Math.min(linked.length, CHIP_MAX);
+  const chipHtml = a => `<span class="lchip" data-chip="${a.id}" data-tip="${esc(a.name)}|Click to show it in All activities"><span class="ms lki">link</span><span class="ct">${a.name}</span><button class="x" data-unlink="${a.id}" data-tip="Remove|Unlinks it from this zone (Save to keep)"><span class="ms">close</span></button></span>`;
+  const chips = linked.length
+    ? linked.slice(0, showN).map(chipHtml).join('') + (linked.length > CHIP_MAX ? `<span class="lchip more" data-more="1">${chipsAll ? 'Show less' : '+' + (linked.length - CHIP_MAX) + ' more'}</span>` : '')
+    : '<span class="lnone">No activities linked yet. Select activities in the list below.</span>';
+  const gh = (k, label, n) => `<span class="ms s18">${gOpen[k] ? 'expand_more' : 'chevron_right'}</span>${label}<span class="n">${n}</span>`;
+  $('#lkSec').innerHTML = `<div class="gh this" data-g="this">${gh('this', 'Linked to this zone', linked.length)}</div>` + (gOpen.this ? `<div class="lchips">${chips}</div>` : '');
+  $('#lkSec').style.maxHeight = gOpen.all ? '' : 'none';
+  $('#allHead').innerHTML = gh('all', 'All activities', fl ? `${match.size} of ${ACT.length}` : ACT.length);
+  $('#gantt').hidden = !gOpen.all;
+  if (gOpen.all) drawGantt(match, shown, fl);
   $('#siteSave').disabled = ACT.every((a, i) => a.link === ORIG[i]);
-  const n = ACT.filter(a => a.link === 'this').length;
-  $('#selCount').textContent = $('#linkCount').textContent = n;
-  $('#allCb').textContent = list.length && list.every(a => a.link === 'this') ? 'check_box' : 'check_box_outline_blank';
+  $('#selCount').textContent = $('#linkCount').textContent = linked.length;
   const nb = ACT.filter(blocked).length;
-  $('#lockNote').textContent = locked ? (tier === 's' ? `${nb} locked` : `Lock zone duration is on · ${nb} can't be linked`) : '';
+  $('#lockNote').textContent = locked ? (narrow ? `${nb} locked` : `Lock zone duration is on · ${nb} can't be linked`) : '';
   $('#lockNote').title = locked ? `Lock zone duration is on · ${nb} activities can't be linked` : '';
-  const fc = ['start', 'end', 'site', 'building', 'floor', 'discipline', 'zone'].filter(k => F[k]).length + (F.org.length ? 1 : 0);
-  $('#fBadge').hidden = !fc; $('#fBadge').textContent = fc; $('#fBtn').classList.toggle('on', !!fc);
+  drawSearchState();
   if (cur) details(cur);
 }
-new ResizeObserver(([e]) => {
-  const W = e.contentRect.width, t = TIERS.find(([w]) => W >= w)[1], wd = W >= 319; // content width: excludes the space under the details drawer
-  if (t !== tier || wd !== wide) { tier = t; wide = wd; render(); }
-}).observe($('#dock'));
+function drawGantt(match, shown, fl) {
+  const el = $('#gantt'), L = gLayout(); narrow = !L.tl;
+  const prev = el.querySelector('.g-scroll'); const keep = prev ? { l: prev.scrollLeft, t: prev.scrollTop } : null;
+  const period = PERIOD[LV.time] || 'monthly', anchor = LV.anchor || GT.align(period, today);
+  const sc = L.tl ? scaleFor(period, anchor, Math.max(100, L.W - L.LW - 17)) : null; gsc = sc;
+  const W = sc ? sc.width : 0, colW = sc ? sc.colW : 0;
+  const curIdx = sc ? sc.units.findIndex(u => today >= u.start && today < u.end) : -1;
+  // rows: tree, parents first; while searching, the parents of a match stay as context (greyed)
+  const list = [];
+  const walk = (pid, depth) => ACT.filter(a => a.parent === pid && shown.has(a.id)).sort(sorter).forEach(a => {
+    list.push({ a, depth, kids: kidsOf(a.id).length > 0 });
+    if (fl || treeOpen.has(a.id)) walk(a.id, depth + 1);
+  });
+  walk(null, 0);
+  const vis = ACT.filter(a => match.has(a.id));
+  const allOn = vis.length && vis.every(a => a.link === 'this');
+  const head = `<div class="g-head" style="width:${L.LW + W}px">
+    <div class="g-corner" style="width:${L.LW}px"><span class="g-cbh" id="allCb" data-tip="Select all|Links every activity in the list"><span class="ms cb${allOn ? ' on' : ''}" style="font-size:20px">${allOn ? 'check_box' : 'check_box_outline_blank'}</span></span><span class="g-hc" style="width:${W_EXP + L.name}px">Activity/Group</span>${L.cols.map(c => `<span class="g-hc" style="width:${W_COL}px">${c}</span>`).join('')}</div>
+    ${sc ? `<div class="g-tl">${sc.units.map((u, i) => `<span class="g-th${i === curIdx ? ' cur' : ''}" style="width:${colW}px"><b>${u.label}</b>${u.sub ? `<small>${u.sub}</small>` : ''}</span>`).join('')}</div>` : ''}
+  </div>`;
+  const q = QTXT.trim();
+  const rowsHtml = list.map(({ a, depth, kids }) => {
+    const tint = CAT_TINT[a.cat], bar = CAT_BAR[a.cat], chk = a.link === 'this', bl = blocked(a), open = fl || treeOpen.has(a.id);
+    let track = '';
+    if (sc) {
+      const x1 = sc.x(a.start), bw = Math.max(6, sc.x(GT.add(a.end, 1)) - x1), p = a.progress, out = bw < 34;
+      const v1 = Math.max(x1, 0), v2 = Math.min(x1 + bw, W), lx = v2 > v1 ? ((v1 + v2) / 2 - x1) / bw * 100 : 50;
+      track = `<div class="g-track" style="width:${W}px"><div class="g-bar" style="left:${x1}px;width:${bw}px">${LV.progress ? `<i class="g-fill${p >= 100 ? ' full' : ''}" style="width:${p}%"></i><b class="g-pct${out ? ' out' : ''}"${out ? '' : ` style="left:${lx}%"`}>${p}%</b>` : ''}</div></div>`;
+    }
+    return `<div class="g-row${chk ? ' chk' : ''}${bl ? ' blocked' : ''}${cur === a.id ? ' sel' : ''}${fl && !match.has(a.id) ? ' dim' : ''}" data-id="${a.id}" style="${tint ? `--tint:${tint};` : ''}${bar ? `--cat-f:${bar[0]};--cat-t:${bar[1]};` : ''}"${bl ? ' title="Crosses the zone duration. Lock zone duration is on."' : ''}>
+      <div class="g-left" style="width:${L.LW}px">
+        <span class="g-cb"><span class="ms">${chk ? 'check_box' : 'check_box_outline_blank'}</span></span>
+        <span class="g-exp-cell" style="width:${W_EXP}px">${kids ? `<button class="g-exp" data-exp="${a.id}"><span class="ms s16">${open ? 'keyboard_arrow_down' : 'keyboard_arrow_right'}</span></button>` : '<span class="g-exp ph"></span>'}</span>
+        <span class="g-name${kids ? ' par' : ''}" style="width:${L.name}px;padding-left:${8 + depth * 12}px" data-tip="${esc(a.name)}">${esc(a.name)}</span>
+        ${L.cols.map(c => `<span class="g-cell" style="width:${W_COL}px" data-tip="${esc(GCOLS[c](a))}">${esc(GCOLS[c](a))}</span>`).join('')}
+        <button class="g-more" data-det="${a.id}" data-tip="View details|Opens the activity details"><span class="ms s20">chevron_right</span></button>
+      </div>${track}
+    </div>`;
+  }).join('');
+  let marks = '';
+  if (sc) {
+    const cols = sc.units.map((u, i) => i === curIdx ? `<i class="g-col cur" style="left:${i * colW}px;width:${colW}px"></i>` : '').join('');
+    const tX = today >= sc.start && today < sc.end ? sc.x(today) + (sc.x(GT.add(today, 1)) - sc.x(today)) / 2 : null;
+    marks = `<div class="g-cols" style="left:${L.LW}px;width:${W}px">${cols}${tX !== null ? `<i class="g-mark" style="left:${tX}px" data-tip="Today|${fmt(today)}"></i>` : ''}</div>`;
+  }
+  el.innerHTML = `<div class="g-scroll"><div class="g-inner" style="width:${L.LW + W}px">${head}<div class="g-body">${marks}${rowsHtml || '<div class="g-empty">No activities match the search and filters.</div>'}<div class="g-fillrow"><div class="g-left" style="width:${L.LW}px"></div></div></div></div></div>`;
+  const scr = el.querySelector('.g-scroll'); gScroll = scr;
+  if (keep) { scr.scrollLeft = keep.l; scr.scrollTop = keep.t; }
+  if (sc && toToday) { const tX = sc.x(today); scr.scrollLeft = Math.max(0, tX - (L.W - L.LW) / 2); }
+  toToday = false;
+  if (sc && fitTarget) { const t = fitTarget; fitTarget = null; const visW = L.W - L.LW - 17, x1 = sc.x(t.start), x2 = sc.x(GT.add(t.end, 1)); scr.scrollLeft = Math.max(0, x1 - Math.max(0, (visW - (x2 - x1)) / 2)); }
+}
+let lastW = 0;
+new ResizeObserver(([e]) => { const W = Math.round(e.contentRect.width); if (W !== lastW) { lastW = W; render(); } }).observe($('#dock'));
 function toggle(a) {
   const i = ACT.indexOf(a);
   if (a.link === 'this') a.link = ORIG[i] === 'this' ? 0 : ORIG[i];
   else if (!blocked(a)) a.link = 'this';
   render();
 }
-$('#rows').addEventListener('click', e => {
-  const g = e.target.closest('tr.grp'); if (g) { open[g.dataset.g] = !open[g.dataset.g]; render(); return; }
-  const tr = e.target.closest('tr.r'); if (!tr) return;
-  const a = ACT.find(x => x.id == tr.dataset.id);
-  if (e.target.closest('.more')) { cur === a.id ? closeDetails() : (cur = a.id, render()); return; }
-  toggle(a);
-});
-$('#thead').addEventListener('click', e => { if (!e.target.closest('#allCb')) return;
-  const list = ACT.filter(visible).filter(a => !blocked(a)), all = list.every(a => a.link === 'this');
-  list.forEach(a => { const i = ACT.indexOf(a); a.link = all ? (ORIG[i] === 'this' ? 0 : ORIG[i]) : 'this'; });
+// chip click → show the activity in All activities (open its parents, scroll to it, highlight)
+function reveal(id) {
+  const a = byId(id); if (!a) return;
+  if (!visible(a)) clearAll();
+  gOpen.all = true; ancestors(a).forEach(p => treeOpen.add(p.id));
   render();
+  const row = $(`#gantt .g-row[data-id="${id}"]`); if (!row) return;
+  const scr = gScroll; scr.scrollTo({ top: Math.max(0, row.offsetTop - scr.clientHeight / 2 + 18), behavior: 'smooth' });
+  row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit');
+}
+$('#dtable').addEventListener('click', e => {
+  const x = e.target.closest('[data-unlink]'); if (x) { e.stopPropagation(); hideTip(); toggle(byId(+x.dataset.unlink)); return; }
+  const mo = e.target.closest('[data-more]'); if (mo) { chipsAll = !chipsAll; render(); return; }
+  const c = e.target.closest('[data-chip]'); if (c) { hideTip(); reveal(+c.dataset.chip); return; }
+  const g = e.target.closest('.gh'); if (g) { gOpen[g.dataset.g] = !gOpen[g.dataset.g]; render(); return; }
+  if (e.target.closest('#allCb')) {
+    const list = ACT.filter(visible).filter(a => !blocked(a)), all = list.every(a => a.link === 'this');
+    list.forEach(a => { const i = ACT.indexOf(a); a.link = all ? (ORIG[i] === 'this' ? 0 : ORIG[i]) : 'this'; });
+    render(); return;
+  }
+  const ex = e.target.closest('[data-exp]'); if (ex) { const id = +ex.dataset.exp; if (!filtering()) { treeOpen.has(id) ? treeOpen.delete(id) : treeOpen.add(id); render(); } return; }
+  const det = e.target.closest('[data-det]'); if (det) { const id = +det.dataset.det; hideTip(); cur === id ? closeDetails() : (cur = id, render()); syncFit(); return; }
+  const row = e.target.closest('.g-row'); if (!row || !e.target.closest('.g-left')) return;
+  toggle(byId(+row.dataset.id));
 });
-// ribbon: show as many groups as fit (search keeps 320px while any group shows); the rest go to More
+
+// ---------- ribbon (Planning ribbon inside the panel, as the dev build) ----------
+// shrinking: Search label → Time label → File, Fit timeline, Column, Group, Sort, Time into Others → Others label → View label
+const FIT_STEPS = [['label', 'find'], ['label', 'time'], ['hide', 'file'], ['hide', 'fit'], ['hide', 'column'], ['hide', 'group'], ['hide', 'sort'], ['hide', 'time'], ['label', 'others'], ['label', 'view']];
+const G = n => $(`#rib .ar-g[data-g="${n}"]`);
 function fitRib() {
-  const rib = $('#rib'), gs = [...rib.querySelectorAll('.rb-g')], more = $('#ribMore'), srch = rib.querySelector('.rb-search');
-  gs.forEach(g => g.hidden = false); more.hidden = true; srch.style.flex = 'none'; srch.style.width = '320px';
-  if (rib.scrollWidth > rib.clientWidth) { more.hidden = false; for (let i = gs.length - 1; i >= 0 && rib.scrollWidth > rib.clientWidth; i--) gs[i].hidden = true; }
-  srch.style.flex = srch.style.width = '';
+  const rib = $('#rib'); if (!rib.offsetWidth) return;
+  $$('#rib .ar-g').forEach(g => { g.hidden = false; g.classList.remove('icon'); });
+  for (const [t, n] of FIT_STEPS) { if (rib.scrollWidth <= rib.clientWidth) break; t === 'hide' ? G(n).hidden = true : G(n).classList.add('icon'); }
+  placeSearch();
 }
 new ResizeObserver(fitRib).observe($('#rib'));
-$('#rib').addEventListener('click', e => { const t = e.target.closest('.rb-sw'); if (t) t.classList.toggle('on'); });
-// More lists the ribbon tools that didn't fit, in ribbon order, one section per divider (Figma New Planning "Pop-up · More")
-let rbZoom = 100;
-const LAST_UPDATED = '27.10.2026';
-function ribItems(g) {
-  const on = id => $(id).classList.contains('on');
-  switch (g.querySelector('[title]').title) {
-    case 'Time period': return [['date_range', 'Time period: Monthly'], ['today', 'Today']];
-    case 'Group': return [['group_work', 'Group by'], ['sort', 'Sort by']];
-    case 'Level': return [['format_list_bulleted', 'Level'], ['visibility', 'View modes']];
-    case 'Import / export': return [['publish', 'Import'], ['download', 'Download']];
-    case 'Active tasks': return [['event_available', 'Active tasks', { on: on('#rbActive'), act: () => $('#rbActive').classList.toggle('on') }]];
-    case 'Zoom out': return [['zoom_out', `Zoom out (${rbZoom}%)`, { off: rbZoom <= 50, act: () => rbZoom -= 10 }], ['settings_overscan', 'Fit', { act: () => rbZoom = 100 }],
-      ['zoom_in', `Zoom in (${rbZoom}%)`, { off: rbZoom >= 200, act: () => rbZoom += 10 }], ['fit_screen', 'Fit screen']];
-    case 'Compact': return [['format_line_spacing', 'Compact', { on: on('#rbCompact'), act: () => $('#rbCompact').classList.toggle('on') }]];
-    case 'Set default': return [['lock_outline', 'Set as default']];
-    case 'Legends': return [['legend_toggle', 'Legends'], ['sync', 'Refresh'], ['info', `Last updated on: ${LAST_UPDATED}`, { off: true }]];
+const tucked = () => ['time', 'sort', 'group', 'column', 'view', 'fit', 'file'].filter(n => G(n).hidden);
+function syncFit() { const b = $('#fitBtn'), a = cur && byId(cur); b.disabled = !a;
+  b.dataset.tip = a ? `Fit timeline|Shows “${esc(a.name)}” from start to end` : 'Fit timeline|Open an activity’s details to see it from start to end'; }
+function fitTimeline() { const a = cur && byId(cur); if (!a) return;
+  const L = gLayout(); if (!L.tl) return;
+  const avail = Math.max(100, L.W - L.LW - 17), end1 = GT.add(a.end, 1);
+  for (const [lbl, p] of [['Weekly', 'weekly'], ['Monthly', 'monthly'], ['Quarterly', 'quarterly'], ['Yearly', 'yearly'], ['Project Duration', 'project']]) {
+    const anc = GT.align(p === 'weekly' ? 'weekly' : 'monthly', a.start), sc = scaleFor(p, anc, avail);
+    if ((a.start >= sc.start && end1 <= sc.end && sc.x(end1) - sc.x(a.start) <= avail) || p === 'project') {
+      LV.time = lbl; LV.anchor = p === 'project' ? null : anc; $('#tLbl').textContent = lbl; fitTarget = a; render(); return; }
   }
-  return [];
 }
-function ribMore(anchor) {
+$('#fitBtn').addEventListener('click', fitTimeline);
+let LAST_UPDATED = '27.10.2026';
+const MENUS = {
+  time: () => openMenu($('#tBtn'), ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Project Duration'], { value: LV.time, onPick: v => { LV.time = v || LV.time; LV.anchor = null; toToday = true; $('#tLbl').textContent = LV.time; render(); } }),
+  sort: () => openMenu($('#soBtn'), ['Default', 'Start Date', 'End Date'], { value: LV.sort, onPick: v => { LV.sort = v || 'Default'; $('#soBtn').classList.toggle('act', LV.sort !== 'Default'); render(); } }),
+  group: () => openMenu($('#grBtn'), ['None', 'Discipline', 'Organization', 'Phase'], { value: LV.group, onPick: v => { LV.group = v || 'None'; $('#grBtn').classList.toggle('act', LV.group !== 'None'); } }),
+  column: () => openMenu($('#coBtn'), Object.keys(GCOLS), { value: Object.keys(GCOLS).filter(k => LV.cols[k]), multi: true, onPick: v => { Object.keys(GCOLS).forEach(k => LV.cols[k] = v.includes(k)); render(); } }),
+  file: () => openMenu($('#fiBtn'), ['Import', 'Download CSV'], { value: '', onPick: () => {} }),
+  view: () => viewPop($('#viBtn')),
+};
+$('#tBtn').addEventListener('click', MENUS.time); $('#soBtn').addEventListener('click', MENUS.sort); $('#grBtn').addEventListener('click', MENUS.group);
+$('#coBtn').addEventListener('click', MENUS.column); $('#fiBtn').addEventListener('click', MENUS.file); $('#viBtn').addEventListener('click', MENUS.view);
+// View pop-up: VIEW MODES, then LEVEL (− n +, Expand all / Collapse all)
+let vpop = null;
+function closeView() { if (vpop) { vpop.remove(); vpop = null; $$('.ar-t.open').forEach(b => b.classList.remove('open')); } }
+function viewPop(anchor) {
+  if (vpop) return closeView();
+  closeMenu(); closeSearch();
+  vpop = document.createElement('div'); vpop.className = 'vpop';
+  const draw = () => { vpop.innerHTML = `<div class="vh">View modes</div>
+      <button class="ck" data-v="progress"><span class="ms">${LV.progress ? 'check_box' : 'check_box_outline_blank'}</span>Progress %</button>
+      <div class="vgap"></div>
+      <div class="vh">Level<button data-v="${treeOpen.size ? 'collapse' : 'expand'}">${treeOpen.size ? 'Collapse all' : 'Expand all'}</button></div>
+      <div class="stp"><button data-v="minus" ${LV.level <= 0 ? 'disabled' : ''}><span class="ms s18">remove</span></button><span>${LV.level}</span><button data-v="plus" ${LV.level >= MAXD ? 'disabled' : ''}><span class="ms s18">add</span></button></div>`; };
+  draw();
+  vpop.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; e.stopPropagation();
+    const v = b.dataset.v;
+    if (v === 'progress') LV.progress = !LV.progress;
+    if (v === 'minus') setLevel(LV.level - 1); if (v === 'plus') setLevel(LV.level + 1);
+    if (v === 'expand') setLevel(MAXD); if (v === 'collapse') setLevel(0);
+    render(); draw(); });
+  document.body.appendChild(vpop);
+  const r = anchor.getBoundingClientRect(); vpop.style.top = (r.bottom + 4) + 'px'; vpop.style.left = Math.min(r.left, innerWidth - 228) + 'px';
+  anchor.classList.add('open');
+}
+// Others: tools that moved off the ribbon (ribbon order), then Set default, Refresh, Last updated, Legends
+function othersMenu(anchor) {
   if (menuAnchor === anchor) return closeMenu();
-  closeMenu(); closeFilter();
-  const items = []; let sec = null;
-  $$('#rib .rb-g').filter(g => g.hidden).forEach(g => {
-    if (sec && g.dataset.sec !== sec) items.push(null);
-    sec = g.dataset.sec; items.push(...ribItems(g));
-  });
+  closeMenu(); closeSearch(); closeView();
+  const T_ = { time: ['date_range', `Time period: ${LV.time}`, MENUS.time], sort: ['sort', `Sort by: ${LV.sort}`, MENUS.sort], group: ['group_work', 'Group', MENUS.group], column: ['view_week', 'Column', MENUS.column],
+    view: ['visibility', 'View', MENUS.view], fit: ['aspect_ratio', 'Fit timeline', fitTimeline, !cur], file: ['import_export', 'File', MENUS.file] };
+  const items = tucked().map(n => T_[n]);
+  if (items.length) items.push(null);
+  items.push(['lock_outline', 'Set as default'], ['sync', 'Refresh'], ['info', `Last updated on: ${LAST_UPDATED}`, null, true], null, ['legend_toggle', 'Legends']);
   const m = document.createElement('div'); m.className = 'menu rmore';
-  m.innerHTML = items.map((it, i) => it ? `<button class="mi${it[2] && it[2].on ? ' on' : ''}" data-i="${i}"${it[2] && it[2].off ? ' disabled' : ''}><span class="ms">${it[0]}</span><span class="grow">${it[1]}</span>${it[2] && it[2].on ? '<span class="ms chk">check</span>' : ''}</button>` : '<div class="msep"></div>').join('');
-  m.addEventListener('click', e => { const b = e.target.closest('.mi'); if (!b || b.disabled) return; e.stopPropagation(); const o = items[+b.dataset.i][2]; closeMenu(); if (o && o.act) o.act(); });
+  m.innerHTML = items.map((it, i) => it ? `<button class="mi" data-i="${i}"${it[3] ? ' disabled' : ''}><span class="ms">${it[0]}</span><span class="grow">${it[1]}</span></button>` : '<div class="msep"></div>').join('');
+  m.addEventListener('click', e => { const b = e.target.closest('.mi'); if (!b || b.disabled) return; e.stopPropagation(); const f = items[+b.dataset.i][2]; closeMenu(); if (f) setTimeout(() => f(), 0); });
   document.body.appendChild(m);
   const r = anchor.getBoundingClientRect();
   m.style.top = (r.bottom + 4) + 'px'; m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px';
-  if (m.getBoundingClientRect().bottom > innerHeight - 8) { m.style.maxHeight = (innerHeight - r.bottom - 12) + 'px'; m.style.overflowY = 'auto'; }
   anchor.classList.add('open'); menuEl = m; menuAnchor = anchor;
 }
-$('#ribMore').addEventListener('click', e => ribMore(e.currentTarget));
-$('#q').addEventListener('input', () => { $('#qClear').hidden = !$('#q').value; render(); });
-$('#qClear').addEventListener('click', () => { $('#q').value = ''; $('#qClear').hidden = true; $('#q').focus(); render(); });
+$('#oBtn').addEventListener('click', e => othersMenu(e.currentTarget));
+// when a tool sits in Others, its menu opens under Others
+const _openMenu = openMenu;
+
+// ---------- search pop-up ----------
+// Search button → pop-up under it: [chips (option A)] search · input · "n of N" · × · filter (count)
+//   → typing filters live · filter icon opens the filter form inside the same pop-up (Reset / Apply)
+//   → Esc or a click outside closes it; search and filters stay applied (button turns olive + count badge)
+let CHIPS = 'C';
+let spop = null;
+const chipEl = (c, short) => `<span class="fchip" data-fk="${c.k}" data-tip="${esc(c.l)}: ${esc(c.v)}|Click to change · × to remove"><span class="ct">${short ? esc(c.v) : `<span class="k">${esc(c.l)}:</span> ${esc(c.v)}`}</span><button class="x" data-fx="${c.k}"><span class="ms">close</span></button></span>`;
+function placeSearch() { if (!spop) return; const b = $('#sBtn').getBoundingClientRect(), dk = $('#dock').getBoundingClientRect();
+  const w = Math.min(360, dk.right - b.left - 8, innerWidth - b.left - 8); spop.style.left = b.left + 'px'; spop.style.top = (b.bottom + 4) + 'px'; spop.style.width = Math.max(260, w) + 'px'; }
+function openSearch(withFilter) {
+  closeMenu(); closeView(); hideTip();
+  if (!spop) {
+    spop = document.createElement('div'); spop.className = 'spop'; spop.id = 'spop';
+    spop.innerHTML = `<div class="sp-field"><span class="sp-in" id="spIn"></span><span class="ms">search</span><input id="q" placeholder="Search activities" autocomplete="off"><span class="sp-cnt" id="spCnt"></span><button class="sp-x" id="qClear" data-tip="Clear search|Removes the search text" hidden><span class="ms s18">close</span></button><button class="sp-fb" id="fBtn" data-tip="Filter|Duration, Site, Building, Floor, Organization, Discipline, Zone"><span class="ms">filter_list</span><i class="ar-badge" id="fBadge" hidden></i></button></div><div class="sp-chips" id="spChips" hidden></div>`;
+    document.body.appendChild(spop);
+    const q = $('#q'); q.value = QTXT;
+    q.addEventListener('input', () => { QTXT = q.value; render(); });
+    q.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeSearch(); $('#sBtn').focus(); } });
+    $('#qClear').addEventListener('click', () => { QTXT = ''; q.value = ''; render(); q.focus(); });
+    $('#fBtn').addEventListener('click', () => $('#fpop') ? closeFilter() : openFilter());
+    spop.addEventListener('click', e => { const x = e.target.closest('[data-fx]'); if (x) { e.stopPropagation(); hideTip(); removeFilter(x.dataset.fx); return; }
+      if (e.target.closest('.fclear')) { clearAll(); return; }
+      if (e.target.closest('.fchip')) { openFilter(); } });
+    $('#sBtn').classList.add('open');
+    placeSearch(); drawSearchState(); q.focus();
+  }
+  if (withFilter) openFilter();
+}
+function closeSearch() { if (!spop) return; closeFilter(); hideTip(); spop.remove(); spop = null; $('#sBtn').classList.remove('open'); }
+function openFilter() {
+  if (!spop) return openSearch(true);
+  if ($('#fpop')) return;
+  draft = { ...F, org: [...F.org] };
+  const p = document.createElement('div'); p.className = 'fpop in'; p.id = 'fpop'; spop.appendChild(p); spop.classList.add('fopen');
+  $('#fBtn').classList.add('on'); drawFilter();
+}
+function drawSearchState() {
+  const fs = appliedFilters(), n = fs.length, q = QTXT.trim(), match = ACT.filter(visible).length;
+  // Search button: olive when searching or filtering; badge = number of applied filters
+  const sb = $('#sBtn'); sb.classList.toggle('act', !!(q || n)); $('#sBadge').hidden = !n; $('#sBadge').textContent = n;
+  sb.dataset.tip = q || n ? `Search|${q ? `Searching “${esc(q)}”` : ''}${q && n ? ' · ' : ''}${n ? n + (n > 1 ? ' filters' : ' filter') + ' applied' : ''} · ${match} of ${ACT.length} activities` : 'Search|Search and filter the activities';
+  // option C: chips on the panel, under the ribbon (always visible)
+  const bar = $('#fbar'), barChips = (q ? [{ k: 'q', l: 'Search', v: `“${q}”` }] : []).concat(fs);
+  bar.hidden = !(CHIPS === 'C' && barChips.length);
+  bar.innerHTML = CHIPS === 'C' && barChips.length ? barChips.map(c => chipEl(c)).join('') + `<button class="fclear" data-clear="1">Clear all</button>` : '';
+  if (!spop) return;
+  $('#fBadge').hidden = !n; $('#fBadge').textContent = n; $('#fBtn').classList.toggle('on', !!n || !!$('#fpop'));
+  $('#qClear').hidden = !QTXT; $('#spCnt').textContent = q || n ? `${match} of ${ACT.length}` : '';
+  // option A: chips inside the search box (first one, then +N)
+  $('#spIn').innerHTML = CHIPS === 'A' && n ? chipEl(fs[0], true) + (n > 1 ? `<span class="fchip more" data-tip="${esc(fs.slice(1).map(c => c.l + ': ' + c.v).join(' · '))}|Click to see all filters">+${n - 1}</span>` : '') : '';
+  // option B: chips row under the search box, inside the pop-up
+  const sc = $('#spChips'); sc.hidden = !(CHIPS === 'B' && n);
+  sc.innerHTML = CHIPS === 'B' && n ? fs.map(c => chipEl(c)).join('') + '<button class="fclear">Clear all</button>' : '';
+}
+$('#sBtn').addEventListener('click', () => spop ? closeSearch() : openSearch());
+$('#fbar').addEventListener('click', e => { const x = e.target.closest('[data-fx]'); if (x) { e.stopPropagation(); hideTip(); removeFilter(x.dataset.fx); return; }
+  if (e.target.closest('[data-clear]')) { clearAll(); return; }
+  const c = e.target.closest('.fchip'); if (c) c.dataset.fk === 'q' ? openSearch() : openSearch(true); });
+addEventListener('pointerdown', e => {
+  if (menuEl && menuEl.contains(e.target)) return;
+  if (spop && !spop.contains(e.target) && !$('#sBtn').contains(e.target) && !$('#fbar').contains(e.target)) closeSearch();
+  if (vpop && !vpop.contains(e.target) && !$('#viBtn').contains(e.target)) closeView();
+}, true);
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#fpop')) closeFilter(); else if (spop) closeSearch(); closeView(); });
+addEventListener('resize', placeSearch);
+$('#demoOpt').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; CHIPS = b.dataset.o; $$('#demoOpt button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+
+// ---------- tooltip ----------
+const tipEl = $('#tip'); let tipFor = null;
+function hideTip() { tipEl.hidden = true; tipFor = null; }
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('[data-tip]'); if (t === tipFor) return;
+  if (!t || t.classList.contains('open') || (t.disabled && !t.classList.contains('ar-fit'))) return hideTip();
+  tipFor = t; const [h, b] = t.dataset.tip.split('|');
+  tipEl.innerHTML = `<b>${h}</b>${b || ''}`; tipEl.hidden = false;
+  const r = t.getBoundingClientRect(); let x = r.left, y = r.bottom + 6;
+  if (x + tipEl.offsetWidth > innerWidth - 8) x = innerWidth - 8 - tipEl.offsetWidth;
+  if (y + tipEl.offsetHeight > innerHeight - 8) y = r.top - 6 - tipEl.offsetHeight;
+  tipEl.style.left = Math.max(8, x) + 'px'; tipEl.style.top = y + 'px';
+});
+document.addEventListener('pointerdown', () => hideTip(), true);
+document.addEventListener('mouseout', e => { if (tipFor && !tipFor.contains(e.relatedTarget)) hideTip(); });
+
 $('#reset').addEventListener('click', () => { ACT.forEach((a, i) => a.link = ORIG[i]); render(); });
 // read-only Activity tab: Save keeps the current links (Reset then returns to them)
 $('#siteSave').addEventListener('click', () => { ACT.forEach((a, i) => ORIG[i] = a.link); render(); });
 $('#lock').addEventListener('click', () => { locked = !locked; $('#lock').classList.toggle('on', locked); render(); });
+syncFit();
 
 // ---------- activity details drawer ----------
 // sample short note (read-only) + author card (live app)
@@ -794,7 +1239,7 @@ function details(id) {
   $('#drClose').onclick = closeDetails;
   const b = $('#drAct'); if (b) b.onclick = () => toggle(a);
 }
-function closeDetails() { cur = null; $('#drawer').hidden = true; $('#work').classList.remove('has-dr'); render(); }
+function closeDetails() { cur = null; $('#drawer').hidden = true; $('#work').classList.remove('has-dr'); render(); syncFit(); }
 
 // ---------- dropdown menu (reference: live app menus) ----------
 let menuEl = null, menuAnchor = null;
@@ -863,23 +1308,14 @@ function drawFilter() {
     openMenu(b, FOPTS[k], { value: draft[k], multi, onPick: v => { draft[k] = v; b.firstElementChild.textContent = multi ? v.join(', ') : v; $('#fpApply').disabled = same(draft, F); if (!multi) drawFilter(); } });
   });
   $('#fpReset').onclick = () => { draft = { ...EMPTY, org: [] }; drawFilter(); };
-  $('#fpApply').onclick = () => { F = { ...draft, org: [...draft.org] }; closeFilter(); render(); };
+  $('#fpApply').onclick = () => { F = { ...draft, org: [...draft.org] }; closeFilter(); render(); const q = $('#q'); if (q) q.focus(); };
 }
-function closeFilter() { closeMenu(); const p = $('#fpop'); if (p) p.remove(); draft = null; }
-$('#fBtn').addEventListener('click', () => {
-  if ($('#fpop')) return closeFilter();
-  draft = { ...F, org: [...F.org] };
-  const p = document.createElement('div'); p.className = 'fpop'; p.id = 'fpop';
-  const dock = $('#dock'), r = $('#fBtn').getBoundingClientRect(), dr = dock.getBoundingClientRect();
-  p.style.top = (r.bottom - dr.top + 4) + 'px'; p.style.right = Math.max(8, dr.right - r.right) + 'px';
-  dock.appendChild(p); drawFilter();
-});
-addEventListener('pointerdown', e => { const p = $('#fpop'); if (p && !p.contains(e.target) && !$('#fBtn').contains(e.target) && !(menuEl && menuEl.contains(e.target))) closeFilter(); });
+function closeFilter() { closeMenu(); const p = $('#fpop'); if (p) p.remove(); draft = null; if (spop) { spop.classList.remove('fopen'); drawSearchState(); } }
 
 // form collapse + sections
 $('#formToggle').addEventListener('click', () => { const c = $('#form').classList.toggle('collapsed'); $('#formToggle .ms').textContent = c ? 'chevron_right' : 'chevron_left'; });
 $$('.sec-h').forEach(b => b.addEventListener('click', () => b.parentElement.classList.toggle('closed')));
-$('#linkBtn').addEventListener('click', () => { const dk = $('#dock'); dk.classList.remove('min'); minIcon(); dk.classList.remove('flash'); void dk.offsetWidth; dk.classList.add('flash'); $('#q').focus(); });
+$('#linkBtn').addEventListener('click', () => { const dk = $('#dock'); dk.classList.remove('min'); minIcon(); dk.classList.remove('flash'); void dk.offsetWidth; dk.classList.add('flash'); openSearch(); });
 
 // panel: position (right default / bottom dock), collapse, resize
 function setPos(p) { closeFilter(); $('#work').className = 'work ' + p + (cur ? ' has-dr' : ''); $('#posBottom').classList.toggle('on', p === 'bottom'); $('#posRight').classList.toggle('on', p === 'right'); $('#dock').classList.remove('min'); minIcon(); }
@@ -990,6 +1426,7 @@ $('#bbBack').addEventListener('click', () => { if (view === 'site') go('floor');
 showZone();
 go('floor');
 </script>
+
 <script src="../nav.js"></script>
 </body>
 </html>
