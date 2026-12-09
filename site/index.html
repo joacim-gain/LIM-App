@@ -559,6 +559,13 @@ tr.r.hit td { animation: hit 1.6s ease-out; }
 .menu.fmulti .mi.all .ms { font-size: 20px; margin-right: 12px; color: #616161; }
 .menu.fmulti .mi.all.sel, .menu.fmulti .mi.all:hover { background: #fff; }
 .menu.fmulti .mi.all .ms.on { color: var(--olive); }
+
+/* v17 · date fields with calendar icon · "Filter for this floor" beside Information · "+N more" chip on one line */
+.fp-date .fp-cal { flex: none; font-size: 20px; color: var(--t2); cursor: pointer; margin-left: 4px; }
+.fp-date input::-webkit-calendar-picker-indicator { display: none; }
+.fp-hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fp-hrow .fp-floor { margin: 0 -8px 0 0; }
+.lchip, .lchip.more { white-space: nowrap; flex: none; }
 </style>
 </head>
 <body>
@@ -1317,15 +1324,15 @@ function drawFilter() {
   const p = $('#fpop'), thisFloor = same(draft.site, [ZONE.site]) && same(draft.building, [ZONE.building]) && same(draft.floor, [ZONE.floor]);
   p.innerHTML = `<div class="fp-b">
       <div class="fp-h">Duration</div>
-      <div class="fp-2"><label class="fp-date"><input type="${draft.start ? 'date' : 'text'}" id="fpStart" value="${draft.start}" placeholder="Start Date" onfocus="this.type='date'"></label><label class="fp-date"><input type="${draft.end ? 'date' : 'text'}" id="fpEnd" value="${draft.end}" placeholder="End Date" onfocus="this.type='date'"></label></div>
-      <div class="fp-h">Information</div>
-      <button class="fp-floor" id="fpFloor" ${thisFloor ? 'disabled' : ''}><span class="ms">sort</span>Filter for this floor</button>
+      <div class="fp-2"><label class="fp-date"><input type="${draft.start ? 'date' : 'text'}" id="fpStart" value="${draft.start}" placeholder="Start Date" onfocus="this.type='date'"><span class="ms fp-cal" data-cal="fpStart">event</span></label><label class="fp-date"><input type="${draft.end ? 'date' : 'text'}" id="fpEnd" value="${draft.end}" placeholder="End Date" onfocus="this.type='date'"><span class="ms fp-cal" data-cal="fpEnd">event</span></label></div>
+      <div class="fp-h fp-hrow"><span>Information</span><button class="fp-floor" id="fpFloor" ${thisFloor ? 'disabled' : ''}><span class="ms">sort</span>Filter for this floor</button></div>
       ${FIELDS.map(([k, l]) => { const v = draft[k].join(', ');
         return `<div class="fp-row"><span>${l}</span><button class="fp-sel" data-k="${k}"><span class="ell">${v}</span><span class="ms">expand_more</span></button></div>`; }).join('')}
     </div>
     <div class="fp-f"><button class="tbtn" id="fpReset">Reset</button><button class="pbtn" id="fpApply" ${same(draft, F) ? 'disabled' : ''}>Apply</button></div>`;
   $('#fpStart').onchange = e => { draft.start = e.target.value; drawFilter(); };
   $('#fpEnd').onchange = e => { draft.end = e.target.value; drawFilter(); };
+  $$('#fpop [data-cal]').forEach(c => c.onclick = e => { e.preventDefault(); const i = $('#' + c.dataset.cal); i.type = 'date'; i.focus(); try { i.showPicker(); } catch (_) {} });
   $('#fpFloor').onclick = () => { Object.assign(draft, { site: [ZONE.site], building: [ZONE.building], floor: [ZONE.floor] }); drawFilter(); };
   $$('.fp-sel').forEach(b => b.onclick = () => {
     const k = b.dataset.k, multi = true;
