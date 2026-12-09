@@ -587,6 +587,12 @@ tr.r.hit td { animation: hit 1.6s ease-out; }
 .fp-hrow .fp-floor { height: 24px; margin-bottom: 0; }
 .fp-row { height: 44px; }
 .fp-hrow + .fp-row { height: 36px; }
+
+/* v21 · ribbon: tiles and dividers share one row, spread evenly; every divider sits midway between two tiles at any width */
+.ar { justify-content: space-between; gap: 8px; padding: 8px 12px; }
+.ar-g { display: contents; }
+.ar-g[hidden] { display: none; }
+.ar-d { margin-right: 0; }
 </style>
 </head>
 <body>
