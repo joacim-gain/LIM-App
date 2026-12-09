@@ -566,6 +566,27 @@ tr.r.hit td { animation: hit 1.6s ease-out; }
 .fp-hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fp-hrow .fp-floor { margin: 0 -8px 0 0; }
 .lchip, .lchip.more { white-space: nowrap; flex: none; }
+
+/* v18 · date fields share the pop-up width (no overflow at any width); floor button is text only */
+.fp-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fp-date { min-width: 0; }
+.fp-date input { width: 100%; min-width: 0; }
+.fp-row { grid-template-columns: 96px minmax(0, 1fr); }
+.fp-hrow .fp-floor { gap: 0; padding: 0 8px; white-space: nowrap; flex: none; }
+.fp-hrow > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* v19 · right panel may reach the left panel; never wider than the work area (window resize, left panel opened) */
+.work.right .dock { max-width: 100%; }
+.work.right .zoom { right: min(calc(var(--dock-w, 360px) + 16px), calc(100% - 48px)); }
+
+/* v20 · filter form spacing on an 8px grid: 16px top · header → fields 8 · field → field 8 · section → section 24 */
+.fp-b { padding: 8px 20px 20px; }
+.fp-h { margin: 24px 0 8px; line-height: 16px; }
+.fp-b > .fp-h:first-child { margin-top: 8px; }
+.fp-hrow { height: 24px; }
+.fp-hrow .fp-floor { height: 24px; margin-bottom: 0; }
+.fp-row { height: 44px; }
+.fp-hrow + .fp-row { height: 36px; }
 </style>
 </head>
 <body>
@@ -1325,7 +1346,7 @@ function drawFilter() {
   p.innerHTML = `<div class="fp-b">
       <div class="fp-h">Duration</div>
       <div class="fp-2"><label class="fp-date"><input type="${draft.start ? 'date' : 'text'}" id="fpStart" value="${draft.start}" placeholder="Start Date" onfocus="this.type='date'"><span class="ms fp-cal" data-cal="fpStart">event</span></label><label class="fp-date"><input type="${draft.end ? 'date' : 'text'}" id="fpEnd" value="${draft.end}" placeholder="End Date" onfocus="this.type='date'"><span class="ms fp-cal" data-cal="fpEnd">event</span></label></div>
-      <div class="fp-h fp-hrow"><span>Information</span><button class="fp-floor" id="fpFloor" ${thisFloor ? 'disabled' : ''}><span class="ms">sort</span>Filter for this floor</button></div>
+      <div class="fp-h fp-hrow"><span>Information</span><button class="fp-floor" id="fpFloor" ${thisFloor ? 'disabled' : ''}>Filter this floor</button></div>
       ${FIELDS.map(([k, l]) => { const v = draft[k].join(', ');
         return `<div class="fp-row"><span>${l}</span><button class="fp-sel" data-k="${k}"><span class="ell">${v}</span><span class="ms">expand_more</span></button></div>`; }).join('')}
     </div>
@@ -1360,7 +1381,7 @@ $('#grip').addEventListener('pointerdown', e => {
   const work = $('#work'), r = work.getBoundingClientRect(), bottom = work.classList.contains('bottom');
   $('#dock').classList.remove('min'); minIcon(); $('#grip').setPointerCapture(e.pointerId);
   const mv = ev => bottom ? work.style.setProperty('--dock-h', Math.max(160, Math.min(r.height - 220, r.bottom - ev.clientY)) + 'px')
-                          : work.style.setProperty('--dock-w', Math.max(240, Math.min(r.width - 360, r.right - ev.clientX)) + 'px');
+                          : work.style.setProperty('--dock-w', Math.max(240, Math.min(r.width, r.right - ev.clientX)) + 'px');
   const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up);
 });
