@@ -406,3 +406,19 @@
 .rx-fit:has(.rb-ib:disabled) { opacity: .38; }
 .rx-fit .rb-ib:disabled { opacity: 1; cursor: default; }
 .rx-g.is-icon .rx-fit .lbt { display: none; }
+
+/* Search box never overflows (2026-12-17): the box keeps its width; the first filter chip shrinks with an ellipsis,
+   the typed text keeps at least 48px, and "+N", the count, × and the filter button never shrink. */
+.sl-search { overflow: hidden; }
+.sl-search .sl-chips { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.sl-search .sl-chip { flex: 0 1 auto; min-width: 44px; }
+.sl-search .sl-chip.more { flex: none; min-width: 0; }
+.sl-search input { flex: 1 1 48px; min-width: 48px; }
+.sl-search .sl-count, .sl-search .rb-clear, .sl-search .sl-fbtn, .sl-search .sl-sicon { flex: none; }
+
+/* Count bar under the activity list (Excel status-bar style): sticks to the bottom of the left panel */
+.g-count { position: sticky; left: 0; bottom: 0; z-index: 6; flex: none; height: 24px; margin-top: -24px; padding: 0 12px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; background: var(--subtle); border-top: 1px solid var(--border-field); border-right: 1px solid var(--border-field); font-size: 12px; line-height: 16px; color: var(--t2); white-space: nowrap; }
+.g-count b { font-weight: 500; color: var(--t1); }
+.g-count.on b { color: var(--olive); }
+/* room under the last row so the bar never covers it */
+body[data-countbar] .g-body { padding-bottom: 24px; }

@@ -68,6 +68,7 @@ window.G = (function () {
     const roots = S.data.activities.filter((a) => !a.parent);
     roots.forEach(mark);
     const isFiltering = filtering();
+    matched = isFiltering ? S.data.activities.filter((a) => matches(a)).length : S.data.activities.length;
     const walk = (a, depth) => {
       if (!keep.has(a.id)) return;
       const kids = sortList(S.children(a.id)).filter((c) => keep.has(c.id));
@@ -98,7 +99,7 @@ window.G = (function () {
 
   // ---------- render ----------
   let sc = null; // current scale
-  let lastRows = [];
+  let lastRows = [], matched = 0;
   function render() {
     const el = host(); const v = V();
     document.getElementById('app').classList.toggle('density-comfortable', S.prefs.density !== 'compact');
@@ -170,7 +171,7 @@ window.G = (function () {
           <marker id="arrOn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#F7A21B"/></marker></defs>${deps}</svg>
         ${bodyRows}
         <div class="g-fillrow"><div class="g-left" style="width:${LW}px"></div></div>
-      </div></div></div>
+      </div>${countBar(list, LW)}</div></div>
       ${!list.length ? `<div class="g-empty">${ms('search_off', 's24')}<b>No activities match</b><span>Change the search or filters to see activities.</span></div>` : ''}`;
 
     const scroller = el.querySelector('.g-scroll');
@@ -337,7 +338,16 @@ window.G = (function () {
   function showDragTip(e, s, en) { if (!dtip) { dtip = document.createElement('div'); dtip.className = 'tip show'; document.body.appendChild(dtip); } dtip.textContent = `${fmt(s)} – ${fmt(en)}`; dtip.style.left = e.clientX + 12 + 'px'; dtip.style.top = e.clientY - 34 + 'px'; }
   function hideDragTip() { if (dtip) { dtip.remove(); dtip = null; } }
 
-  function counts() { const acts = lastRows.filter((r) => r.type === 'act').length; return { shown: acts, total: S.data.activities.length }; }
+  // Excel-like count under the activity list (pages with <body data-countbar>):
+  // first number = activity rows open in the list now (follows expand / collapse; group rows are not counted),
+  // second = activities that match the search and filters (all activities when there is none)
+  function countBar(list, LW) {
+    if (!document.body.hasAttribute('data-countbar')) return '';
+    // while searching / filtering, parent rows shown only for context (they don't match themselves) are not counted
+    const on = filtering(), shown = list.filter((r) => r.type === 'act' && (!on || matches(r.a))).length;
+    return `<div class="g-count ${on ? 'on' : ''}" style="width:${LW}px" data-tip="${on ? 'Activities open in the list · activities that match the search and filters' : 'Activities open in the list · all activities'}">Count: <b>${shown}</b> of <b>${matched}</b></div>`;
+  }
+  function counts() { const acts = lastRows.filter((r) => r.type === 'act').length; return { shown: acts, matched, total: S.data.activities.length }; }
   function toCSV() {
     const cols = ['Activity', ...V().columns.map((c) => COLS[c].label), 'Start Date', 'End Date', 'Progress'];
     const lines = [cols.join(';')];

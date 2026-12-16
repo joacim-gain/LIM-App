@@ -194,8 +194,8 @@ window.R = (function () {
   const changed = () => { G.render(); render(); };
   function count() {
     const c = $('rbCount'); if (!c || !G.counts) return;
-    const on = !!V().search || chips().length > 0, n = G.counts();
-    c.classList.toggle('hidden', !on); c.textContent = on ? `${n.shown} of ${n.total}` : '';
+    // the count now lives in the bar under the activity list (Gantt), so the search box stays clear
+    c.classList.add('hidden'); c.textContent = '';
   }
 
   // ---------- fitting ----------
