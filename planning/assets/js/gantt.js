@@ -340,12 +340,12 @@ window.G = (function () {
 
   // Excel-like count under the activity list (pages with <body data-countbar>):
   // first number = activity rows open in the list now (follows expand / collapse; group rows are not counted),
-  // second = activities that match the search and filters (all activities when there is none)
+  // second = all activities in the project (stays the same; only the first number changes)
   function countBar(list, LW) {
     if (!document.body.hasAttribute('data-countbar')) return '';
     // while searching / filtering, parent rows shown only for context (they don't match themselves) are not counted
     const on = filtering(), shown = list.filter((r) => r.type === 'act' && (!on || matches(r.a))).length;
-    return `<div class="g-count ${on ? 'on' : ''}" style="width:${LW}px" data-tip="${on ? 'Activities open in the list · activities that match the search and filters' : 'Activities open in the list · all activities'}">Count: <b>${shown}</b> of <b>${matched}</b></div>`;
+    return `<div class="g-count ${on ? 'on' : ''}" style="width:${LW}px" data-tip="${on ? 'Results open in the list · all activities in the project' : 'Activities open in the list · all activities in the project'}">Count: <b>${shown}</b> of <b>${S.data.activities.length}</b></div>`;
   }
   function counts() { const acts = lastRows.filter((r) => r.type === 'act').length; return { shown: acts, matched, total: S.data.activities.length }; }
   function toCSV() {
