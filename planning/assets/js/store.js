@@ -10,6 +10,8 @@ window.S = (function () {
   const data = saved || { activities: clone(LIM_DATA.ACTIVITIES), deps: clone(LIM_DATA.DEPS), seq: 1 };
   // activities added to the sample data later also reach browsers that already saved the plan
   if (saved) LIM_DATA.ACTIVITIES.forEach((a) => { if (!data.activities.some((x) => x.id === a.id)) data.activities.push(clone(a)); });
+  // sample activities keep the sample order (e.g. Warehouse Block C second); activities made in the demo stay after them
+  if (saved) { const ix = new Map(LIM_DATA.ACTIVITIES.map((a, i) => [a.id, i])); data.activities.sort((a, b) => (ix.has(a.id) ? ix.get(a.id) : 1e6) - (ix.has(b.id) ? ix.get(b.id) : 1e6)); }
 
   // "Set as default" values (live app: Sort by, Column, Level)
   const DEFAULTS = { period: 'monthly', groupBy: 'none', sortBy: 'default', columns: ['org', 'floors', 'site'], level: 0 };

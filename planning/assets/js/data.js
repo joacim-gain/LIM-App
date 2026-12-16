@@ -17,6 +17,7 @@ window.LIM_DATA = (function () {
 
   const ACTIVITIES = [
     A('a1', 'Activity-1', { floors: ['Floor-1', 'Floor-2'], site: 'Bridge Skeleton', start: '2026-10-07', end: '2027-12-12', progress: 5 }),
+    A('a90', 'Warehouse Block C', { org: 'Swan Inc.', discipline: 'Logistics', floors: ['Level-1', 'Level-2'], site: 'Bridge Skeleton', start: '2026-04-01', end: '2027-03-31', progress: 42, cat: 'volNormal' }),
     A('a2', 'Activity-2', { floors: ['Floor-01042026'], site: 'Admin Site', start: '2026-01-28', end: '2026-11-04', progress: 97, cat: 'criticalDate', criticalDate: '2026-11-04' }),
     A('a3', 'Date Activity', { floors: ['Floor-1', 'Floor-2', 'Floor-01042026', 'F 89', '16/9 Floor', '14/9 Floor'], site: 'Bridge Skeleton', building: 'Admin Building Area, Court', zones: ['SD1', 'tyy'],
       start: '2023-08-24', end: '2028-03-26', prevStart: '2024-01-28', prevEnd: '2028-03-26', progress: 69, criticalDate: '2026-01-15' }),
@@ -41,7 +42,6 @@ window.LIM_DATA = (function () {
     A('a83', 'Activity 83', { site: 'Admin Site', start: '2026-10-21', end: '2026-11-04', progress: 38, cat: 'other' }),
     A('a84', 'Activity 84', { floors: ['Storage'], site: 'Admin Site', start: '2026-10-21', end: '2026-11-04', progress: 38, cat: 'other' }),
     // more sample activities (2026-12-17) so the list scrolls and the count bar can be checked
-    A('a90', 'Warehouse Block C', { org: 'Swan Inc.', discipline: 'Logistics', floors: ['Level-1', 'Level-2'], site: 'Bridge Skeleton', start: '2026-04-01', end: '2027-03-31', progress: 42, cat: 'volNormal' }),
     A('a901', 'Racking Install', { parent: 'a90', org: 'Swan Inc.', floors: ['Level-1'], site: 'Bridge Skeleton', start: '2026-04-01', end: '2026-08-30', progress: 90 }),
     A('a902', 'Loading Dock', { parent: 'a90', org: 'Swan Inc.', floors: ['Level-1'], site: 'Bridge Skeleton', start: '2026-06-15', end: '2026-12-20', progress: 55 }),
     A('a903', 'Fire Protection', { parent: 'a90', org: 'Swan Inc.', floors: ['Level-2'], site: 'Bridge Skeleton', start: '2026-09-01', end: '2027-03-31', progress: 10 }),
