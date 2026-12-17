@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIM · Documents</title>
+<link rel="icon" type="image/svg+xml" href="../assets/lim-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet">
+<link rel="stylesheet" href="dms.css?v=90">
+</head>
+<body>
+<!-- Content + behaviour: AmLog/References/Design - DMS – Documents with Imports (proposed).html
+     Layout: LIM Figma PPpA7P8JQ9CYNQ4LVlV8mR, page "DMS Update 28.07.2021" (6307:2957) on today's LIM shell
+     Components and tokens: Amlog DS 7IfPi3Y42UXVLnoa1SSdEN (03 — Components) -->
+<div class="app">
+  <aside class="sidenav" aria-label="Main">
+    <div class="sn-logo"><img src="../assets/nav/lim-mark.svg" alt="LIM"></div>
+    <nav class="sn-items">
+      <button class="sn-item" data-rail title="Planning"><img src="../assets/nav/planning.svg" alt=""></button>
+      <button class="sn-item" data-rail title="Site"><img src="../assets/nav/sites.svg" alt=""></button>
+      <button class="sn-item" data-rail title="Analytics"><img src="../assets/nav/analysis.svg" alt=""></button>
+      <button class="sn-item" data-rail title="Modules"><img src="../assets/nav/project.svg" alt=""></button>
+      <button class="sn-item" data-rail title="Organisations"><img src="../assets/nav/team.svg" alt=""></button>
+      <button class="sn-item" data-rail title="Administration"><img src="../assets/nav/admin.svg" alt=""></button>
+      <button class="sn-item" data-rail title="File upload"><img src="../assets/nav/upload.svg" alt=""></button>
+      <button class="sn-item active" title="Documents" aria-current="page"><img src="../assets/nav/dms.svg" alt=""></button>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="appbar">
+      <div class="ab-project">Viewing Project:<button class="ab-pick" id="projBtn" aria-haspopup="menu">DC30<img src="../assets/nav/caret-project.svg" alt=""></button></div>
+      <div class="ab-right">
+        <button class="ab-lang" id="langBtn" aria-haspopup="menu"><span id="langLbl">EN</span><img src="../assets/nav/caret-lang.svg" alt=""></button>
+        <span class="ab-user"><img src="../assets/nav/avatar.png" alt=""></span>
+      </div>
+    </header>
+    <!-- Google Drive pattern: folders on the page background left, white content container right -->
+    <main class="page">
+      <aside class="side" aria-label="Folders">
+        <div class="t-h"><span>Folders</span><button class="t-all" id="tAll"></button></div>
+        <div class="t-body sb" id="tree"></div>
+      </aside>
+      <section class="box" aria-label="Folder contents">
+        <header class="box-h">
+          <div class="bh-l">
+            <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+            <div class="bh-t"><h1 id="pgTitle">Documents</h1><span id="pgChip"></span><span id="siteLink"></span></div>
+          </div>
+          <div class="tools">
+            <label class="search"><span class="ms">search</span><input id="q" type="search" placeholder="Search in this folder" aria-label="Search in this folder"></label>
+            <div class="seg" role="group" aria-label="View">
+              <button id="vList" data-view="list" title="List view" aria-label="List view"><span class="ms">format_list_bulleted</span></button>
+              <button id="vGrid" data-view="grid" title="Grid view" aria-label="Grid view"><span class="ms">view_module</span></button>
+            </div>
+            <button class="btn-new" id="newBtn" aria-haspopup="menu"><span class="ms">add</span>New</button>
+          </div>
+        </header>
+        <div class="box-b">
+          <div class="c-scroll sb" id="list"></div>
+          <aside class="panel" id="panel" aria-label="File details" hidden></aside>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="layer"></div>
+<div id="snack" role="status"></div>
+<script src="dms-data.js?v=90"></script>
+<script src="dms.js?v=90"></script>
+</body>
+</html>
