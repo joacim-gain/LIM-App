@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=10">
+<link rel="stylesheet" href="shared.css?v=11">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -154,12 +154,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
       </aside>
       <section class="mapwrap">
         <div id="map"></div>
-        <div class="m-top">
-          <label class="search msearch"><span class="ms s18">search</span><input placeholder="Search address"></label>
-          <span class="sp"></span>
-          <button class="m-btn" id="fit" title="Show all sites"><span class="ms s18">zoom_out_map</span>All sites</button>
-          <button class="m-btn" id="mstyle" title="Map provider and style"><span class="ms s18">map</span><span id="mstyleL">OpenStreetMap · Map</span><span class="ms s18">expand_more</span></button>
-        </div>
         <div class="legend"><span><i class="dot st-active"></i>Running</span><span><i class="dot st-upcoming"></i>Upcoming</span><span><i class="dot st-done"></i>Finished</span></div>
         <div class="card" id="card" hidden></div>
         <div class="side" id="side" hidden></div>
@@ -181,8 +175,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=10"></script>
-<script src="shell.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="shell.js?v=11"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
@@ -275,17 +269,8 @@ $('#list').onclick = e => {
 
 // ---------- map ----------
 const map = L.map('map', { zoomControl: false }).setView([-3.1, -60.02], 12);
-L.control.zoom({ position: 'topright' }).addTo(map);
-const tiles = {
-  map: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }),
-  sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' }),
-};
-tiles.map.addTo(map);
-let prov = 'OpenStreetMap', mlay = 'map';
-const msl = () => $('#mstyleL').textContent = `${prov} · ${mlay === 'sat' ? 'Satellite' : 'Map'}`;
-$('#mstyle').onclick = e => openMenu(e.currentTarget, [
-  ...['OpenStreetMap', 'Google Maps'].map(p => ({ label: p, icon: prov === p ? 'radio_button_checked' : 'radio_button_unchecked', do: () => { prov = p; if (p === 'Google Maps') toast('Google Maps provider (as live)', 'map'); msl(); } })), '-',
-  ...[['map', 'Map'], ['sat', 'Satellite']].map(([k, t]) => ({ label: t, icon: mlay === k ? 'radio_button_checked' : 'radio_button_unchecked', do: () => { mlay = k; Object.values(tiles).forEach(x => map.removeLayer(x)); tiles[k].addTo(map); msl(); } }))], 'right');
+// live map controls: Open Street Map | Google Map · search · Map | Satellite · fit · zoom (shell.js mapKit)
+mapKit(map, $('.mapwrap'), { fitLabel: 'Show all sites', fit: () => { sel = null; $('#card').hidden = true; render(); fitAll(); } });
 let markers = {};
 function drawPins() {
   Object.values(markers).forEach(m => m.remove()); markers = {};
@@ -298,7 +283,6 @@ function drawPins() {
   });
 }
 function fitAll() { map.fitBounds(L.latLngBounds(SITES.filter(s => s.ll).map(s => s.ll)).pad(0.15)); }
-$('#fit').onclick = () => { sel = null; $('#card').hidden = true; render(); fitAll(); };
 function select(id, fly) {
   sel = id; render();
   const s = SITES.find(x => x.id === id), c = siteCounts(s), st = siteStatus(s);

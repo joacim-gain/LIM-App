@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=10">
+<link rel="stylesheet" href="shared.css?v=11">
 <style>
 /* V2 · Sites — explorer: columns (Site › Building › Floor) + live preview, and a Map view of all sites. Explorer ⇄ Map both ways. */
 .ex { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -71,7 +71,7 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .stat span { color: var(--t3); }
 .box { background: #fff; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
 .box-h { height: 40px; display: flex; align-items: center; padding: 0 14px; font-weight: 500; font-size: 13px; border-bottom: 1px solid var(--line-2); gap: 8px; }
-#pmap { height: 340px; }
+#pmap { height: 360px; }
 .box-h .sp + .tbtn { height: 28px; }
 .pinm { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
 .pinm.active { background: var(--blue); } .pinm.upcoming { background: #A9A650; } .pinm.done { background: var(--green); }
@@ -105,7 +105,7 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .lg { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 4px; width: 100%; text-align: left; }
 .lg:hover { background: var(--subtle); } .lg.off { opacity: .4; }
 .lg small { margin-left: auto; color: var(--t3); }
-.fl.nol { right: 16px; top: 16px; width: 272px; padding: 8px 0; max-height: 50%; overflow: auto; }
+.fl.nol { right: 16px; top: 68px; width: 272px; padding: 8px 0; max-height: 50%; overflow: auto; }
 .nol .lg .ms { color: var(--warn); font-size: 18px; }
 .mpop { min-width: 240px; font-family: Roboto, sans-serif; }
 .mpop h4 { margin: 0 0 2px; font-size: 15px; font-weight: 500; }
@@ -150,7 +150,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
         </div>
         <div class="mapv" id="mapv" hidden>
           <div id="bigmap"></div>
-          <div class="fl lyr pills" id="lyr"><button class="pill on" data-l="map">Map</button><button class="pill" data-l="sat">Satellite</button></div>
           <div class="fl leg" id="leg"></div>
           <div class="fl nol" id="nol"></div>
         </div>
@@ -165,8 +164,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   <li>“/” jumps to any site, building or floor</li>
 </ul></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=10"></script>
-<script src="shell.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="shell.js?v=11"></script>
 <script>
 shell('v2-sites.html');
 const Q = new URLSearchParams(location.search);
@@ -227,11 +226,9 @@ let bmap, btl, bmk = {};
 function bigMap() {
   if (!bmap) {
     bmap = L.map('bigmap', { zoomControl: false, attributionControl: true });
-    L.control.zoom({ position: 'bottomright' }).addTo(bmap);
+    mapKit(bmap, bmap.getContainer(), { fitLabel: 'Fit to all sites', fit: () => { const l = SITES.filter(s => s.ll && (filter === 'all' || siteStatus(s) === filter)).map(s => s.ll); if (l.length) bmap.fitBounds(l, { padding: [60, 60], maxZoom: 8 }); },
+      onFound: s => bmk[s.id]?.openPopup() });
   } else bmap.invalidateSize();
-  btl?.remove();
-  btl = (LYR === 'sat' ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' })
-    : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' })).addTo(bmap);
   Object.values(bmk).forEach(m => m.remove()); bmk = {};
   const shown = SITES.filter(s => s.ll && (filter === 'all' || siteStatus(s) === filter));
   shown.forEach(s => {
@@ -244,14 +241,12 @@ function bigMap() {
   });
   const ll = shown.map(s => s.ll);
   if (S.ll && shown.includes(S)) { bmap.setView(S.ll, 6); bmk[S.id].openPopup(); } else if (ll.length) bmap.fitBounds(ll, { padding: [60, 60], maxZoom: 8 }); else bmap.setView([47, 8], 5);
-  $$('#lyr .pill').forEach(b => b.classList.toggle('on', b.dataset.l === LYR));
   const n = k => SITES.filter(s => siteStatus(s) === k).length;
   $('#leg').innerHTML = '<h5>Status · click to filter</h5>' + ['active', 'upcoming', 'done'].map(k => `<button class="lg${filter !== 'all' && filter !== k ? ' off' : ''}" data-lg="${k}"><i class="dot st-${k}"></i>${STATUS_LBL[k]}<small>${n(k)}</small></button>`).join('');
   const nol = SITES.filter(s => !s.ll);
   $('#nol').hidden = !nol.length;
   $('#nol').innerHTML = `<h5>No location yet · ${nol.length}</h5>` + nol.map(s => `<button class="lg" data-open="${s.id}"><span class="ms">location_off</span><span class="ell">${esc(s.name)}</span><small>Open</small></button>`).join('');
 }
-$('#lyr').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { LYR = b.dataset.l; bigMap(); } };
 $('#leg').onclick = e => { const b = e.target.closest('[data-lg]'); if (b) { filter = filter === b.dataset.lg ? 'all' : b.dataset.lg; render(); } };
 document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (!o) return; S = SITES.find(x => x.id === o.dataset.open); Bd = buildings(S)[0] || null; Fl = null; AREA = null; VIEW = 'explorer'; render(); });
 let pmap;
@@ -285,8 +280,8 @@ function preview() {
       { label: 'Delete site', icon: 'delete', danger: true, do: () => toast('Delete asks for confirmation (as live)', 'delete') }], 'right');
     if (!S.ll) return;
     $('#toMap').onclick = () => { VIEW = 'map'; render(); };
-    pmap = L.map('pmap', { zoomControl: true, attributionControl: false }).setView(S.ll, 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(pmap);
+    pmap = L.map('pmap', { zoomControl: false, attributionControl: false }).setView(S.ll, 15);
+    mapKit(pmap, pmap.getContainer(), { compact: true, fitLabel: 'Back to this site', fit: () => pmap.setView(S.ll, 15) });
     SITES.filter(s => s.ll).forEach(s => L.marker(s.ll, { opacity: s === S ? 1 : .5, icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [4, 28], html: `<div class="pinm ${siteStatus(s)}"></div>` }) }).addTo(pmap).bindTooltip(s.name, { direction: 'top', offset: [9, -28] }).on('click', () => pick(s)));
   }
 }

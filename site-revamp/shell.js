@@ -44,3 +44,36 @@ function openMenu(anchor, items, align = 'left') {
 }
 function outside(e) { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }
 function closeMenu() { menuEl?.remove(); menuEl = null; removeEventListener('mousedown', outside); }
+
+// Live map controls, the same on every map (stage: Open Street Map | Google Map · search · Map | Satellite · fit · zoom).
+// Demo note: both providers draw OSM / Esri tiles here; the real app uses its Google key for Google Map.
+function mapKit(m, host, o = {}) {
+  const URL_ = { map: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', sat: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' };
+  const st = { prov: 'osm', lay: 'map', tl: null, q: false };
+  const k = document.createElement('div'); k.className = 'mk' + (o.compact ? ' compact' : ''); host.appendChild(k);
+  ['click', 'dblclick', 'mousedown', 'wheel'].forEach(ev => k.addEventListener(ev, e => { if (e.target !== k) e.stopPropagation(); }));
+  const tiles = () => { st.tl?.remove(); st.tl = L.tileLayer(URL_[st.lay], { maxZoom: 19, attribution: st.lay === 'sat' ? '© Esri' : '© OpenStreetMap' }).addTo(m); st.tl.bringToBack(); };
+  const draw = () => {
+    k.innerHTML = `<div class="mk-tl"><div class="mk-seg"><button data-p="osm" class="${st.prov === 'osm' ? 'on' : ''}" title="Open Street Map"><span class="ms">public</span><span class="t">Open Street Map</span></button><button data-p="google" class="${st.prov === 'google' ? 'on' : ''}" title="Google Map"><span class="ms g">location_on</span><span class="t">Google Map</span></button></div>
+      <div class="mk-srch${st.q ? ' open' : ''}"><button class="mk-b" data-q title="Search address"><span class="ms">search</span></button>${st.q ? '<input placeholder="Search address or site" autocomplete="off">' : ''}</div></div>
+      <div class="mk-seg mk-tr"><button data-l="map" class="${st.lay === 'map' ? 'on' : ''}">Map</button><button data-l="sat" class="${st.lay === 'sat' ? 'on' : ''}">Satellite</button></div>
+      <div class="mk-br"><button class="mk-b" data-fit title="${o.fitLabel || 'Fit to sites'}"><span class="ms">fit_screen</span></button><div class="mk-z"><button data-zi title="Zoom in"><span class="ms">add</span></button><button data-zo title="Zoom out"><span class="ms">remove</span></button></div></div>`;
+    const inp = k.querySelector('input');
+    if (inp) { inp.focus(); inp.onkeydown = e => {
+      if (e.key === 'Escape') { st.q = false; draw(); }
+      if (e.key !== 'Enter' || !inp.value.trim()) return;
+      const q = inp.value.trim().toLowerCase(), hit = SITES.find(s => s.ll && (s.name.toLowerCase().includes(q) || (s.loc || '').toLowerCase().includes(q)));
+      if (hit) { m.setView(hit.ll, 15); o.onFound?.(hit); } else toast(`Address search for “${inp.value.trim()}” (geocoder, as live)`, 'search');
+    }; }
+  };
+  k.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p) { st.prov = b.dataset.p; if (st.prov === 'google') toast('Google Map provider (as live; demo shows the same tiles)', 'map'); draw(); }
+    else if (b.dataset.l) { st.lay = b.dataset.l; tiles(); draw(); }
+    else if ('q' in b.dataset) { st.q = !st.q; draw(); }
+    else if ('fit' in b.dataset) o.fit ? o.fit() : null;
+    else if ('zi' in b.dataset) m.zoomIn(); else if ('zo' in b.dataset) m.zoomOut();
+  };
+  tiles(); draw();
+  return st;
+}

@@ -109,3 +109,26 @@ kbd { font: 500 10px/14px Roboto, sans-serif; color: var(--t3); border: 1px soli
 .toast { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 120; background: var(--raisin); color: #fff; padding: 10px 16px; border-radius: 4px; box-shadow: var(--pop); display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .toast .ms { color: var(--olive-200); font-size: 18px; }
 .toast button { color: var(--olive-200); font-weight: 500; text-transform: uppercase; letter-spacing: .8px; margin-left: 8px; }
+/* live map controls (mapKit in shell.js): provider · search top-left, Map/Satellite top-right, fit + zoom bottom-right */
+.mk { position: absolute; inset: 0; z-index: 550; pointer-events: none; }
+.mk > * { pointer-events: auto; position: absolute; }
+.mk-tl { left: 16px; top: 16px; display: flex; gap: 8px; align-items: flex-start; }
+.mk-tr { right: 16px; top: 16px; }
+.mk-br { right: 16px; bottom: 52px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mk-seg { display: flex; gap: 2px; padding: 3px; background: #fff; border-radius: 8px; box-shadow: var(--pop); }
+.mk-tl .mk-seg { position: static; }
+.mk-seg button { height: 32px; padding: 0 12px; border-radius: 6px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--t2); white-space: nowrap; }
+.mk-seg button:hover:not(.on) { background: var(--subtle); }
+.mk-seg button.on { background: var(--olive-200); color: #1C1C27; }
+.mk-seg .ms { font-size: 18px; color: #4A8F3A; } .mk-seg .ms.g { color: #E0453A; }
+.mk-b { width: 38px; height: 38px; border-radius: 8px; background: #fff; box-shadow: var(--pop); display: grid; place-items: center; color: var(--t1); }
+.mk-b:hover { background: var(--subtle); }
+.mk-srch { display: flex; align-items: center; background: #fff; border-radius: 8px; box-shadow: var(--pop); }
+.mk-srch .mk-b { box-shadow: none; }
+.mk-srch input { width: 220px; height: 38px; border: 0; outline: 0; padding: 0 12px 0 0; font: inherit; background: none; }
+.mk-z { display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: var(--pop); overflow: hidden; }
+.mk-z button { width: 38px; height: 38px; display: grid; place-items: center; color: var(--t1); }
+.mk-z button + button { border-top: 1px solid var(--line-2); }
+.mk-z button:hover { background: var(--subtle); }
+.mk.compact .mk-seg .t { display: none; }
+.mk.compact .mk-tl { left: 8px; top: 8px; } .mk.compact .mk-tr { right: 8px; top: 8px; } .mk.compact .mk-br { right: 8px; bottom: 16px; }
