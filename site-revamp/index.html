@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=3">
+<link rel="stylesheet" href="shared.css?v=4">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: 100vh; }
@@ -56,8 +56,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <p class="lead">A separate proposal; nothing in the live app or the current demos changes. The live stage app (project “Amazon”) was the reference for data and features, so every site, floor, zone field and tool that exists today has a place here. Main goals: <b>easier navigation</b> and a <b>calmer activity-linking flow</b>, using the way Photoshop keeps many tools on one screen.</p>
 
       <div class="cards">
-        <a class="card" href="a01-option-1.html"><span class="tag">A01 · Option 1</span><h3>Sites list + map, polished</h3><p>Today’s layout, kept. Floors sit right under each building, every row shows status and counts, list and map are linked, and every live tool is still there.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
-        <a class="card" href="a01-option-2.html"><span class="tag">A01 · Option 2 · suggestion</span><h3>Site explorer</h3><p>Site › Building › Floor in columns with a live preview: map, floor stack or plan with zones. Search jumps straight to any floor; recent floors are one click away.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
+        <a class="card" href="a01-option-1.html" style="border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)"><span class="tag">A01 · Option 1 + search · chosen</span><h3>Sites list + map, polished</h3><p>Today’s layout, kept, with Option 2’s jump-to search: type, see each match with its path, Enter opens the floor. Floors sit right under each building, every row shows status and counts, list and map are linked, and every live tool is still there.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
+        <a class="card" href="a01-option-2.html"><span class="tag" style="color:var(--t3)">A01 · Option 2 · not chosen (reference)</span><h3>Site explorer</h3><p>Site › Building › Floor in columns with a live preview: map, floor stack or plan with zones. Search jumps straight to any floor; recent floors are one click away.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
         <a class="card" href="a02-workspace.html?site=avebida&b=Building%20A&f=Tet%20Floor"><span class="tag">A02 · main change</span><h3>One floor workspace</h3><p>Zones/Layers · tools · options bar · canvas · Properties · Activities dock. View and edit, drawing and linking all happen on one screen with one Save.</p><span class="go">Open Tet Floor<span class="ms s18">arrow_forward</span></span></a>
       </div>
 
@@ -72,7 +72,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
           <li>For zone fields: pencil → edit layout (form left, details right, toolbar over the form)</li>
           <li>Save the zone separately</li></ol></div>
         <div class="fl new"><h4>Proposal<span class="n">3 steps · 1 layout</span></h4><ol>
-          <li>Click the floor (Option 1: right under the building · Option 2: search or recent floors)</li>
+          <li>Click the floor right under its building, or type its name in search and press Enter</li>
           <li>Click the zone → Properties fill on the right, its activities and date band show in the dock</li>
           <li>Tick or drag activities onto the zone, edit fields if needed → one Save</li></ol>
           <p class="src">Hover an activity to light up the zones it’s linked to. Hover a zone to see it on the plan. “Within zone dates” and “Not linked” filters are one click.</p></div>
@@ -93,7 +93,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <h2><span class="ms">checklist</span>Nothing missed · live feature → where it is now</h2>
       <table>
         <tr><th>Live (stage)</th><th>Proposal</th></tr>
-        <tr><td>Sites list: search, “Filter nach: Namen”, sort, pin, + add, open site</td><td><span class="ms ok">check</span> A01 both options: search, Filter by (name / organisation / location), sort, pin (Pinned group), add per category, open site details</td></tr>
+        <tr><td>Sites list: search, “Filter nach: Namen”, sort, pin, + add, open site</td><td><span class="ms ok">check</span> A01: search (+ jump-to results with path), Filter by (name / organisation / location), sort, pin (Pinned group), add per category, open site details</td></tr>
         <tr><td>Site tree: BUILDING / GATES / LOGISTIC PLATFORM, Boundary in data</td><td><span class="ms ok">check</span> All four categories with counts and a labelled “+”; floors shown with their zone counts</td></tr>
         <tr><td>Map: OSM / Google, Map / Satellite, search, zoom, fit</td><td><span class="ms ok">check</span> A01 Option 1 map toolbar; status-coloured pins; “Show all sites”; sites without a location are flagged</td></tr>
         <tr><td>Map layer list (public space, facilities, green space…)</td><td><span class="ms ok">check</span> A01 right rail → Map layers (same groups and items)</td></tr>
@@ -119,7 +119,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
 
       <h2><span class="ms">help</span>Open questions for you</h2>
       <ol class="qs">
-        <li><b>A01:</b> Option 1 (polished list + map) or Option 2 (explorer)? Or Option 1 with Option 2’s search and recent floors?</li>
+        
         <li><b>View vs. Edit:</b> is one workspace with a View / Edit switch OK for the team, or must view stay a separate screen?</li>
         <li><b>Linking scale:</b> how many activities does a real project have? The dock is built for hundreds; thousands would need server search and paging.</li>
         <li><b>Drag to link:</b> keep it as a second way next to the checkbox, or checkbox only?</li>
@@ -128,8 +128,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=3"></script>
-<script src="shell.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="shell.js?v=4"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=3">
+<link rel="stylesheet" href="shared.css?v=4">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: 400px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -65,6 +65,17 @@
 .area .ms { font-size: 16px; color: var(--t3); }
 .empty-k { margin: 0 8px 6px 36px; padding: 8px 10px; color: var(--t3); border: 1px dashed var(--line); border-radius: 6px; }
 .empty-k button { color: var(--olive); font-weight: 500; }
+.qwrap { flex: 1; position: relative; min-width: 0; }
+.qwrap .search { width: 100%; }
+.results { position: absolute; top: 36px; left: 0; width: 340px; background: #fff; border-radius: 4px; box-shadow: var(--menu); z-index: 50; max-height: 380px; overflow: auto; padding: 4px 0; }
+.res-h { padding: 6px 12px 2px; font-size: 10px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t3); }
+.res { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; text-align: left; }
+.res:hover, .res.act { background: var(--olive-tint); }
+.res .ms { color: var(--t3); font-size: 18px; }
+.res .rt { flex: 1; min-width: 0; }
+.res b { font-weight: 500; display: block; }
+.res small { color: var(--t3); display: block; }
+.res-f { padding: 6px 12px; border-top: 1px solid var(--line-2); color: var(--t3); font-size: 11px; display: flex; gap: 10px; }
 mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 
 /* map */
@@ -131,7 +142,7 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
         <div class="tabs"><button class="tab on">Sites</button><button class="tab">Analysis</button></div>
         <div class="tools">
           <div class="r">
-            <label class="search"><span class="ms s18">search</span><input id="q" placeholder="Search"></label>
+            <div class="qwrap"><label class="search"><span class="ms s18">search</span><input id="q" placeholder="Search or jump to a floor…" autocomplete="off"><kbd>/</kbd></label><div class="results" id="res" hidden></div></div>
             <button class="obtn" id="byBtn" title="Filter by" style="height:32px"><span class="ms s18">filter_list</span><span id="byLbl">Name</span></button>
             <button class="ibtn" id="sortBtn" title="Sort"><span class="ms">sort</span></button>
           </div>
@@ -151,12 +162,13 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
         <div class="legend"><span><i class="dot st-active"></i>Running</span><span><i class="dot st-upcoming"></i>Upcoming</span><span><i class="dot st-done"></i>Finished</span></div>
         <div class="card" id="card" hidden></div>
         <div class="side" id="side" hidden></div>
-        <div class="note" id="note"><b>Option 1 · what changed vs. live</b><ul>
+        <div class="note" id="note"><b>Chosen · Option 1 + search · what changed vs. live</b><ul>
           <li>Floors listed right under each building (no 2nd "Geschoss" toggle) → 1 click less</li>
           <li>Status, organisation and counts on every site row</li>
           <li>Row actions on hover; “+” names what it adds (building / gate / platform / boundary)</li>
           <li>List ↔ map linked; sites without a location are flagged</li>
-          <li>Search also finds buildings & floors. Everything from live kept: filter by, sort, pin, map layers, OSM/Google, timeline, project overview</li>
+          <li><b>Jump-to search</b> (from Option 2): type, see sites / buildings / floors with their path, ↵ opens the floor. “/” focuses it. The list filters as you type too</li>
+          <li>Everything from live kept: filter by, sort, pin, map layers, OSM/Google, timeline, project overview</li>
         </ul></div>
       </section>
       <nav class="rail">
@@ -168,8 +180,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=3"></script>
-<script src="shell.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="shell.js?v=4"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
@@ -316,6 +328,41 @@ $('.rail').onclick = e => {
   $$('.cb', side).forEach(c => c.parentNode.onclick = () => c.classList.toggle('on'));
   $$('[data-ov]', side).forEach(r => r.onclick = () => { open.add(r.dataset.ov); select(r.dataset.ov, true); });
 };
+
+// ---------- jump-to search (from Option 2): results with their path; Enter on a floor opens the workspace ----------
+const INDEX = SITES.flatMap(s => [{ k: 'site', t: s.name, p: s.loc || 'Site', s },
+  ...s.shapes.flatMap(b => [{ k: b.cat, t: b.name, p: s.name, s, b }, ...b.floors.map(f => ({ k: 'floor', t: f.name, p: `${b.name} · ${s.name}`, s, b, f }))])]);
+const KIND = { site: ['location_on', 'Sites'], floor: ['layers', 'Floors'], Building: ['apartment', 'Buildings'], Gates: ['door_sliding', 'Gates'], 'Logistic platform': ['widgets', 'Logistic platforms'], Boundary: ['crop_free', 'Boundaries'] };
+let hits = [], ri = 0;
+function results() {
+  const q = $('#q').value.trim().toLowerCase(), box = $('#res');
+  if (!q || by !== 'name') { box.hidden = true; return; }
+  const order = ['floor', 'site', 'Building', 'Gates', 'Logistic platform', 'Boundary'];
+  hits = INDEX.filter(x => x.t.toLowerCase().includes(q)).sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).slice(0, 14);
+  ri = Math.min(ri, Math.max(0, hits.length - 1));
+  let last = '';
+  box.innerHTML = hits.map((h, i) => (h.k !== last ? `<div class="res-h">${KIND[last = h.k][1]}</div>` : '') +
+    `<button class="res${i === ri ? ' act' : ''}" data-i="${i}"><span class="ms">${KIND[h.k][0]}</span><span class="rt"><b class="ell">${hl(h.t, q)}</b><small class="ell">${esc(h.p)}${h.f ? ' · ' + pl(h.f.zones, 'zone') : ''}</small></span>${h.k === 'floor' ? '<span class="ms s18" style="color:var(--olive)">arrow_forward</span>' : ''}</button>`).join('')
+    + (hits.length ? '<div class="res-f"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open floor / show site</span><span><kbd>Esc</kbd> close</span></div>' : '<div class="res-h" style="padding:10px 12px;text-transform:none;letter-spacing:0;font-size:12px">Nothing found</div>');
+  box.hidden = false;
+}
+function choose(h) {
+  $('#res').hidden = true;
+  if (h.k === 'floor') return go(h.s.id, h.b.name, h.f.name);
+  $('#q').value = ''; open.add(h.s.id); select(h.s.id, true);
+  setTimeout(() => $(`.site[data-id="${h.s.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
+}
+$('#q').addEventListener('input', () => { ri = 0; results(); });
+$('#q').addEventListener('focus', results);
+$('#q').addEventListener('keydown', e => {
+  if ($('#res').hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ri = (ri + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; results(); $('.res.act')?.scrollIntoView({ block: 'nearest' }); }
+  if (e.key === 'Enter' && hits[ri]) { e.preventDefault(); choose(hits[ri]); }
+  if (e.key === 'Escape') { $('#res').hidden = true; }
+});
+$('#res').addEventListener('mousedown', e => { const r = e.target.closest('[data-i]'); if (r) { e.preventDefault(); choose(hits[+r.dataset.i]); } });
+$('#q').addEventListener('blur', () => setTimeout(() => $('#res').hidden = true, 120));
+addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); } });
 render(); fitAll();
 </script>
 </body>
