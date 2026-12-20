@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=4">
+<link rel="stylesheet" href="shared.css?v=5">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: 100vh; }
@@ -86,7 +86,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <div><b>Properties panel</b><span>Follows the selection: zone, activity or floor. Grouped, collapsible sections; folds to an icon strip</span></div>
         <div><b>Timeline panel</b><span>Activities dock with the zone dates as a band, today line, week/month/quarter</span></div>
         <div><b>Contextual task bar</b><span>Under the selected zone: Link activities, Duplicate, Bring to front, Delete</span></div>
-        <div><b>Workspaces</b><span>Draw (big canvas) and Link activities (tall dock) presets; the dock can be resized</span></div>
+        <div><b>Task workspaces</b><span>One switch: View · Edit zones · Link activities. Each task shows only its own tools; nothing else on screen</span></div>
         <div><b>History + status bar</b><span>Undo/redo, unsaved state, zoom %, cursor, layer, mode, week filter</span></div>
       </div>
 
@@ -120,7 +120,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <h2><span class="ms">help</span>Open questions for you</h2>
       <ol class="qs">
         
-        <li><b>View vs. Edit:</b> is one workspace with a View / Edit switch OK for the team, or must view stay a separate screen?</li>
+        <li><b>Tasks:</b> is one workspace with a View · Edit zones · Link activities switch OK for the team, or must View stay a separate screen?</li>
         <li><b>Linking scale:</b> how many activities does a real project have? The dock is built for hundreds; thousands would need server search and paging.</li>
         <li><b>Drag to link:</b> keep it as a second way next to the checkbox, or checkbox only?</li>
         <li><b>Status list:</b> stage only shows Preparation (Avor) and In Progress (In Arbeit). Are there more statuses?</li>
@@ -128,8 +128,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=4"></script>
-<script src="shell.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="shell.js?v=5"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

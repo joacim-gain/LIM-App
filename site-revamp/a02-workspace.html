@@ -7,12 +7,20 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=4">
+<link rel="stylesheet" href="shared.css?v=5">
 <style>
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
 .ws { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
 /* workspace header */
-.wh { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; background: #fff; border-bottom: 1px solid var(--line); z-index: 6; }
+.wh { height: 52px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; background: #fff; border-bottom: 1px solid var(--line); z-index: 6; position: relative; }
+.modes { position: absolute; left: 50%; transform: translateX(-50%); background: var(--subtle); border: 0; border-radius: 8px; padding: 3px; gap: 2px; }
+.modes button { height: 32px; padding: 0 14px; border-radius: 6px; border: 0 !important; color: var(--t2); }
+.modes button.on { background: #fff; color: var(--t1); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.modes button.on .ms { color: var(--olive); }
+.saved { display: flex; align-items: center; gap: 4px; color: var(--t3); padding: 0 8px; white-space: nowrap; }
+.saved .ms { font-size: 16px; color: var(--green); }
+.unsaved { display: flex; align-items: center; gap: 6px; color: var(--warn); white-space: nowrap; font-size: 12px; margin-right: 4px; }
+.unsaved i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .crumb { display: flex; align-items: center; gap: 0; font-size: 14px; color: var(--t2); min-width: 0; }
 .crumb > button { padding: 4px 6px; border-radius: 4px; white-space: nowrap; display: flex; align-items: center; gap: 2px; }
 .crumb > button:hover { background: var(--subtle); }
@@ -35,11 +43,11 @@
 .ptabs button { flex: 1; font-weight: 500; color: var(--t2); border-bottom: 2px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .ptabs button.on { color: var(--olive); border-color: var(--olive); }
 .ptabs .n { font-weight: 400; color: var(--t3); }
-.lp-tools { padding: 8px; display: flex; gap: 6px; border-bottom: 1px solid var(--line-2); }
+.lp-tools { padding: 10px 10px 4px; display: flex; gap: 6px; }
 .lp-tools .search { flex: 1; height: 30px; }
 .lp-b { flex: 1; min-height: 0; overflow: auto; padding-bottom: 8px; }
-.tg { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 12px; font-size: 11px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; color: var(--t3); position: sticky; top: 0; background: #fff; z-index: 1; }
-.zr { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px 0 10px; cursor: pointer; position: relative; border-left: 3px solid transparent; }
+.tg { display: flex; align-items: center; gap: 6px; height: 32px; padding: 8px 8px 0 14px; font-size: 12px; font-weight: 500; color: var(--t3); position: sticky; top: 0; background: #fff; z-index: 1; }
+.zr { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 4px 0 10px; cursor: pointer; position: relative; border-left: 3px solid transparent; }
 .zr:hover { background: #F7F7F7; }
 .zr.sel { background: var(--olive-tint); border-left-color: var(--olive); }
 .zr.hov { background: #FFF8E1; }
@@ -48,7 +56,8 @@
 .zr .tx { flex: 1; min-width: 0; }
 .zr .tx b { display: block; font-weight: 500; font-size: 13px; line-height: 16px; }
 .zr .tx small { color: var(--t3); font-size: 11px; }
-.zr .lk { display: flex; align-items: center; gap: 2px; color: var(--olive-600); font-size: 11px; font-weight: 500; }
+.zr .lk { display: flex; align-items: center; gap: 2px; color: var(--t3); font-size: 11px; }
+.zr:hover .lk { display: none; }
 .zr .lk .ms { font-size: 14px; }
 .zr .tg-b { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; color: var(--t3); opacity: 0; }
 .zr:hover .tg-b, .zr .tg-b.act { opacity: 1; }
@@ -72,10 +81,10 @@
 .lr .ib .ms { font-size: 16px; }
 .lr .ib.off { color: #C9C9CD; }
 .lr.base .tx b::after { content: 'BASE'; font-size: 9px; letter-spacing: .6px; color: var(--t3); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; margin-left: 6px; vertical-align: 1px; }
-.lp-f { padding: 8px; border-top: 1px solid var(--line-2); display: flex; gap: 6px; }
+.lp-f { padding: 10px; display: flex; gap: 6px; }
 .lp-f .obtn { flex: 1; height: 30px; font-size: 12px; }
 /* tool strip */
-.tools { width: 48px; flex: none; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 2px; z-index: 3; }
+.tools { width: 48px; flex: none; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 10px 0; gap: 4px; z-index: 3; }
 .tool { width: 36px; height: 36px; border-radius: 6px; display: grid; place-items: center; color: var(--t2); position: relative; }
 .tool:hover { background: var(--subtle); color: var(--t1); }
 .tool.on { background: var(--olive); color: #fff; }
@@ -90,8 +99,8 @@
 .tip kbd { background: none; color: #B9B9C0; border-color: #55555F; }
 /* centre column */
 .cc { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
-.opt { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; z-index: 2; }
-.opt .lbl { color: var(--t3); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; font-weight: 500; }
+.opt { height: 44px; transition: none; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; z-index: 2; }
+.opt .lbl { color: var(--t3); font-size: 12px; }
 .dd { height: 30px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--t1); }
 .dd:hover { border-color: var(--olive-200); }
 .dd .ms { font-size: 18px; color: var(--t2); }
@@ -100,10 +109,10 @@
 .hintx { color: var(--t3); display: flex; align-items: center; gap: 6px; }
 .hintx .ms { font-size: 16px; }
 .mid { flex: 1; min-height: 0; display: flex; }
-.canvas { flex: 1; min-width: 0; position: relative; overflow: hidden; background: var(--canvas) radial-gradient(#E4E4E6 1px, transparent 1px) 0 0/16px 16px; }
+.canvas { flex: 1; min-width: 0; position: relative; overflow: hidden; background: #ECECEE; }
 .canvas.pan { cursor: grab; } .canvas.panning { cursor: grabbing; }
 .canvas.draw { cursor: crosshair; }
-.stage { position: absolute; left: 0; top: 0; width: 702px; height: 696px; transform-origin: 0 0; box-shadow: 0 1px 4px rgba(0,0,0,.12); background: #fff; }
+.stage { position: absolute; left: 0; top: 0; width: 702px; height: 696px; transform-origin: 0 0; box-shadow: 0 2px 12px rgba(0,0,0,.08); background: #fff; border-radius: 2px; }
 .stage canvas, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .zone { cursor: pointer; }
@@ -114,7 +123,7 @@
 .zone.drop .shp { stroke: var(--olive); stroke-width: 5; fill-opacity: .8; }
 .zone.faded { opacity: .18; }
 .zone.locked { cursor: default; }
-.zone text { font: 700 13px Roboto; fill: var(--t1); pointer-events: none; }
+.zone text { font: 500 12px Roboto; fill: var(--t1); pointer-events: none; }
 .handle { fill: #fff; stroke: #3D7CE0; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .ghost { fill: rgba(61,124,224,.25); stroke: #3D7CE0; stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; pointer-events: none; }
 .ctx { position: absolute; z-index: 5; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 6px; box-shadow: var(--menu); padding: 4px; white-space: nowrap; transform: translateX(-50%); }
@@ -135,22 +144,25 @@
 .scrub input { flex: 1; accent-color: var(--olive); }
 .scrub small { color: var(--t3); }
 /* right panel: Properties */
-.rp { width: 330px; flex: none; display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line); transition: width .15s; position: relative; }
+.rp { width: 320px; flex: none; display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line); transition: width .15s; position: relative; }
 .rp.min { width: 44px; }
 .rp.min .rp-b, .rp.min .rp-h > :not(.rp-col) { display: none; }
-.rp-h { height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--line); }
+.rp-h { height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--line); }
 .rp-h .no { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); flex: none; }
 .rp-h .t { flex: 1; min-width: 0; }
 .rp-h .t b { display: block; font-weight: 500; font-size: 15px; line-height: 20px; }
 .rp-h .t small { color: var(--t3); }
 .rp-b { flex: 1; min-height: 0; overflow: auto; }
 .sec { border-bottom: 1px solid var(--line-2); }
-.sec-h { width: 100%; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-weight: 500; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: var(--t2); }
+.sec:last-of-type { border-bottom: 0; }
+.sec-h { width: 100%; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-weight: 500; font-size: 13px; color: var(--t1); }
+.sec-h:hover { background: #FAFAFA; }
 .sec-h .ms { font-size: 18px; color: var(--t3); transition: transform .15s; }
-.sec-h .n { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--t3); }
+.sec-h .n { margin-left: auto; font-weight: 400; color: var(--t3); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec:not(.closed) .sec-h .n { visibility: hidden; }
 .sec.closed .sec-h .chev { transform: rotate(-90deg); }
 .sec.closed .sec-b { display: none; }
-.sec-b { padding: 2px 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+.sec-b { padding: 0 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .fld > label { font-size: 11px; color: var(--t2); display: flex; justify-content: space-between; }
 .fld > label .req { color: var(--red); }
@@ -166,7 +178,7 @@ select.inp { padding-right: 4px; }
 .radios { display: flex; gap: 16px; }
 .radio { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
 .radio .ms { color: var(--t3); font-size: 18px; } .radio.on .ms { color: var(--olive); }
-.warnl { display: flex; gap: 6px; align-items: flex-start; color: #A36200; background: #FFF6E5; border-radius: 4px; padding: 6px 8px; font-size: 12px; }
+.warnl { display: flex; gap: 6px; align-items: center; color: #A36200; font-size: 12px; margin-top: -4px; }
 .warnl .ms { font-size: 16px; }
 .infol { display: flex; gap: 6px; align-items: center; color: var(--t2); font-size: 12px; }
 .infol .ms { font-size: 16px; color: var(--t3); }
@@ -197,13 +209,18 @@ select.inp { padding-right: 4px; }
 .rp-col { width: 32px; height: 32px; }
 .rp.min .rp-h { padding: 0 6px; justify-content: center; }
 /* bottom dock: Activities (timeline) */
-.dock { flex: none; height: 300px; display: flex; flex-direction: column; background: #fff; border-top: 1px solid var(--line); position: relative; z-index: 3; }
-.dock.min { height: 40px !important; }
+.dock { flex: none; height: 320px; display: flex; flex-direction: column; background: #fff; border-top: 1px solid var(--line); position: relative; z-index: 3; }
+.dock.min { height: 48px !important; }
 .dock.min .dk-b, .dock.min .dk-t { display: none; }
 .grip { position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: ns-resize; z-index: 4; }
 .grip::after { content: ''; position: absolute; left: 50%; top: 2px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line); }
 .grip:hover::after { background: var(--olive-200); }
-.dk-h { height: 40px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.dk-h { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line-2); white-space: nowrap; cursor: default; }
+.dk-h .search { width: 170px; height: 32px; }
+.dk-h #scale button { padding: 0 9px; }
+.dock.min .dk-h .search, .dock.min #dFilter, .dock.min #scale { display: none; }
+.dock.min .dk-h { border-bottom: 0; cursor: pointer; }
+.fbadge { min-width: 16px; height: 16px; border-radius: 8px; background: var(--olive); color: #fff; font-size: 10px; display: grid; place-items: center; padding: 0 4px; }
 .dk-h .ttl { font-weight: 500; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .dk-h .tgt { display: flex; align-items: center; gap: 6px; color: var(--t2); min-width: 0; }
 .dk-h .tgt .no { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; flex: none; }
@@ -216,15 +233,15 @@ select.inp { padding-right: 4px; }
 .months { position: relative; height: 36px; }
 .months .m { position: absolute; top: 0; height: 36px; border-left: 1px solid var(--line-2); padding: 4px 6px 0; font-size: 11px; color: var(--t2); overflow: hidden; white-space: nowrap; }
 .months .m small { display: block; color: var(--t3); font-size: 10px; }
-.lc { width: 360px; flex: none; }
-.gsec { display: flex; height: 30px; background: #FAFAFA; border-bottom: 1px solid var(--line-2); position: relative; }
-.gsec .lc { position: sticky; left: 0; z-index: 2; background: #FAFAFA; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; font-weight: 500; font-size: 12px; color: var(--t2); border-right: 1px solid var(--line); cursor: pointer; }
-.gsec.linked, .gsec.linked .lc { background: #F3F3DE; color: #5E5C00; }
+.lc { width: 280px; flex: none; }
+.gsec { display: flex; height: 32px; background: #FAFAFA; border-bottom: 1px solid var(--line-2); position: relative; }
+.gsec .lc { position: sticky; left: 0; z-index: 2; background: #FAFAFA; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; font-weight: 500; font-size: 12px; color: var(--t1); border-right: 1px solid var(--line); cursor: pointer; }
+.gsec.linked, .gsec.linked .lc { background: var(--olive-50); color: var(--olive-600); }
 .gsec .lc .ms { font-size: 18px; transition: transform .15s; }
 .gsec.closed .lc .ms.chev { transform: rotate(-90deg); }
-.gr { display: flex; height: 32px; border-bottom: 1px solid #F0F0F1; position: relative; }
+.gr { display: flex; height: 36px; border-bottom: 1px solid #F0F0F1; position: relative; }
 .gr:hover, .gr:hover .lc { background: #FAFAFA; }
-.gr.linked, .gr.linked .lc { background: #FBFBF0; }
+.gr.linked, .gr.linked .lc { background: #fff; }
 .gr.sel, .gr.sel .lc { background: #EEF3FC !important; }
 .gr .lc { position: sticky; left: 0; z-index: 2; background: #fff; display: flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid var(--line); cursor: pointer; }
 .gr .lc .cbw { width: 36px; display: grid; place-items: center; flex: none; }
@@ -233,12 +250,12 @@ select.inp { padding-right: 4px; }
 .gr .lc .tw.closed .ms { transform: rotate(-90deg); }
 .gr .lc .nm { flex: 1; min-width: 0; font-size: 12px; }
 .gr .lc .nm.par { font-weight: 500; }
-.gr .lc .oz { font-size: 10px; color: var(--t2); background: var(--subtle); border-radius: 8px; padding: 1px 6px; display: inline-flex; gap: 2px; align-items: center; flex: none; }
+.gr .lc .oz { font-size: 10px; color: var(--t3); background: var(--subtle); border-radius: 8px; padding: 1px 6px; display: inline-flex; gap: 2px; align-items: center; flex: none; }
 .gr .lc .oz .ms { font-size: 12px; }
 .gr .lc .drag { color: #C3C3C8; cursor: grab; font-size: 16px; opacity: 0; }
 .gr:hover .lc .drag { opacity: 1; }
 .gr .tr { position: relative; flex: none; }
-.bar { position: absolute; top: 8px; height: 16px; border-radius: 3px; overflow: hidden; font-size: 10px; color: #fff; line-height: 16px; padding-left: 6px; white-space: nowrap; }
+.bar { position: absolute; top: 10px; height: 16px; border-radius: 3px; overflow: hidden; font-size: 10px; color: #fff; line-height: 16px; padding-left: 6px; white-space: nowrap; }
 .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(0,0,0,.18); }
 .bar span { position: relative; }
 .bar.st-ip { background: #6E9FE8; } .bar.st-done { background: #81C784; } .bar.st-ns { background: #BEBEC2; }
@@ -248,7 +265,7 @@ select.inp { padding-right: 4px; }
 .today { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--red); z-index: 1; pointer-events: none; }
 .dk-empty { padding: 32px; text-align: center; color: var(--t3); position: sticky; left: 0; width: max-content; max-width: 100%; }
 /* status bar */
-.sbar { height: 26px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: #fff; border-top: 1px solid var(--line); color: var(--t2); font-size: 11px; white-space: nowrap; overflow: hidden; z-index: 3; }
+.sbar { height: 28px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: #fff; border-top: 1px solid var(--line); color: var(--t2); font-size: 11px; white-space: nowrap; overflow: hidden; z-index: 3; }
 .sbar span { display: flex; align-items: center; gap: 4px; }
 .sbar .ms { font-size: 14px; color: var(--t3); }
 .sbar button { display: flex; align-items: center; gap: 4px; color: var(--t2); }
@@ -260,6 +277,11 @@ select.inp { padding-right: 4px; }
 .pop .li { display: flex; align-items: center; gap: 10px; padding: 6px 12px; cursor: pointer; }
 .pop .li:hover { background: #F7F7F7; }
 .pop-f { display: flex; justify-content: flex-end; gap: 6px; padding: 8px; border-top: 1px solid var(--line-2); }
+.help-pop { position: fixed; z-index: 120; width: 300px; background: #fff; border-radius: 8px; box-shadow: var(--menu); padding: 14px 16px; }
+.help-pop h4 { margin: 0 0 8px; font-size: 13px; font-weight: 500; }
+.help-pop p { margin: 0 0 12px; color: var(--t2); line-height: 18px; }
+.help-pop dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; color: var(--t2); }
+.help-pop dd { margin: 0; }
 .note { position: fixed; right: 342px; top: 170px; z-index: 60; width: 290px; background: #FFFDE7; border: 1px solid #EEE7A6; border-radius: 6px; padding: 10px 12px; color: var(--t2); box-shadow: var(--pop); }
 .note b { color: var(--t1); } .note ul { margin: 6px 0 0; padding-left: 16px; } .note li { margin: 3px 0; }
 .note .x { position: absolute; right: 2px; top: 2px; }
@@ -276,19 +298,13 @@ select.inp { padding-right: 4px; }
         <div class="wh">
           <button class="ibtn" id="back" title="Back to sites"><span class="ms">arrow_back</span></button>
           <div class="crumb" id="crumb"></div>
-          <span class="fmeta" id="fmeta"></span>
           <span class="sp"></span>
-          <div class="seg" id="preset" title="Workspace layout"><button data-p="draw"><span class="ms">draw</span>Draw</button><button data-p="link"><span class="ms">link</span>Link activities</button></div>
-          <span class="vsep"></span>
-          <div class="seg" id="mode"><button data-m="view"><span class="ms">visibility</span>View</button><button data-m="edit"><span class="ms">edit</span>Edit</button></div>
-          <span class="vsep"></span>
-          <button class="ibtn" id="undo" title="Undo (⌘Z)"><span class="ms">undo</span></button>
-          <button class="ibtn" id="redo" title="Redo (⇧⌘Z)"><span class="ms">redo</span></button>
-          <button class="ibtn" id="floorMenu" title="Floor menu"><span class="ms">more_vert</span></button>
-          <span class="vsep"></span>
-          <span class="dirty" id="dirty"><i class="dot"></i><span>All changes saved</span></span>
-          <button class="tbtn" id="discard" disabled>Discard</button>
-          <button class="pbtn" id="save" disabled><span class="ms s18">save</span>Save</button>
+          <div class="seg modes" id="mode"><button data-m="view"><span class="ms">visibility</span>View</button><button data-m="edit"><span class="ms">edit</span>Edit zones</button><button data-m="link"><span class="ms">link</span>Link activities</button></div>
+          <span id="histBtns" style="display:flex"><button class="ibtn" id="undo" title="Undo (⌘Z)"><span class="ms">undo</span></button>
+          <button class="ibtn" id="redo" title="Redo (⇧⌘Z)"><span class="ms">redo</span></button></span>
+          <button class="ibtn" id="help" title="How it works · shortcuts"><span class="ms">help_outline</span></button>
+          <button class="ibtn" id="floorMenu" title="Floor: report, copy shapes, export…"><span class="ms">more_vert</span></button>
+          <span id="saveBox" style="display:flex;align-items:center;gap:6px;margin-left:4px"></span>
         </div>
         <div class="wrow">
           <aside class="lp">
@@ -319,7 +335,6 @@ select.inp { padding-right: 4px; }
             <div class="dock" id="dock">
               <div class="grip" id="grip"></div>
               <div class="dk-h" id="dkh"></div>
-              <div class="dk-t" id="dkt"></div>
               <div class="dk-b" id="dkb"></div>
             </div>
             <div class="sbar" id="sbar"></div>
@@ -330,16 +345,9 @@ select.inp { padding-right: 4px; }
     </div>
   </div>
 </div>
-<div class="note mini" id="note" onclick="if(this.classList.contains('mini'))this.classList.remove('mini')"><button class="ibtn x" onclick="event.stopPropagation();this.parentNode.classList.add('mini')"><span class="ms s18">close</span></button><b><span class="ms s16" style="vertical-align:-3px;color:var(--olive)">lightbulb</span> What changed · A02 floor workspace</b><ul>
-  <li><b>Zones | Layers</b> panel left (live Layer Manager moves here)</li>
-  <li><b>Tool strip</b> + <b>options bar</b> that changes with the tool</li>
-  <li><b>Properties</b> right: every zone field, grouped, follows the selection (zone, activity or floor)</li>
-  <li><b>Activities dock</b> bottom = linking on a timeline with the zone's dates as a band; drag an activity onto a zone, or tick it</li>
-  <li>View / Edit is a switch, not another screen. One Save for zone + links</li>
-  <li><b>Draw</b> / <b>Link activities</b> = layout presets</li>
-</ul></div>
-<script src="data.js?v=4"></script>
-<script src="shell.js?v=4"></script>
+
+<script src="data.js?v=5"></script>
+<script src="shell.js?v=5"></script>
 <script>
 shell('a02-workspace.html');
 const P = new URLSearchParams(location.search);
@@ -354,9 +362,9 @@ if (!REAL) acts.forEach(a => a.zones = []);
 let floorNote = FLOOR_NOTE;
 
 // ---------- state ----------
-const S = { mode: 'edit', tool: 'select', sel: REAL ? 'z2' : null, actSel: null, preset: REAL ? 'link' : 'draw', layer: REAL ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
+const S = { mode: REAL ? 'view' : 'edit', tool: 'select', sel: null, actSel: null, dockOpen: false, layer: REAL ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
   zoom: 1, tx: 0, ty: 0, hidden: new Set(), lockedZ: new Set(), typeFilter: null, q: '', aq: '', aflt: { within: false, notlinked: false }, group: 'none', scale: 'month',
-  closed: new Set(), secClosed: new Set(), dockH: 300, rpMin: false, week: null, multi: false };
+  closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, week: null, multi: false };
 let saved = snapshot(), hist = [saved], hi = 0;
 function snapshot() { return JSON.stringify({ zones, layers, links: acts.map(a => a.zones), floorNote }); }
 function restore(js) { const o = JSON.parse(js); zones = o.zones; layers = o.layers; acts.forEach((a, i) => a.zones = o.links[i]); floorNote = o.floorNote; if (S.sel && !zones.find(z => z.id === S.sel)) S.sel = null; }
@@ -369,37 +377,46 @@ const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const weekend = d => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6; };
 const EDIT = () => S.mode === 'edit';
+const CANLINK = () => S.mode !== 'view';
 
 // ---------- header ----------
 function header() {
   const floors = BLD ? BLD.floors : [];
   $('#crumb').innerHTML = `<button id="cSite">${esc(SITE.name)}</button><span class="ms">chevron_right</span><button id="cB">${esc(BLD ? BLD.name : '')}</button><span class="ms">chevron_right</span>
     <button class="cur" id="cF">${esc(FLOOR.name)}<span class="ms s18">expand_more</span></button>`;
-  $('#fmeta').textContent = `${pl(zones.length, 'zone')} · ${pl(acts.filter(a => a.zones.length).length, 'linked activity').replace('activitys', 'activities')}`;
   $('#cF').onclick = e => openMenu(e.currentTarget, floors.map(f => ({ label: `${f.name}  ·  ${pl(f.zones, 'zone')}`, icon: f === FLOOR ? 'check' : 'layers', do: () => location.href = `?site=${SITE.id}&b=${encodeURIComponent(BLD.name)}&f=${encodeURIComponent(f.name)}` })));
   $('#cB').onclick = e => openMenu(e.currentTarget, buildings(SITE).map(b => ({ label: b.name, icon: b === BLD ? 'check' : 'apartment', do: () => location.href = `?site=${SITE.id}&b=${encodeURIComponent(b.name)}` })));
   $('#cSite').onclick = () => location.href = 'a01-option-1.html';
-  $$('#preset button').forEach(b => b.classList.toggle('on', b.dataset.p === S.preset));
   $$('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
   const dirty = snapshot() !== saved;
-  $('#dirty').className = 'dirty' + (dirty ? ' on' : ''); $('#dirty span').textContent = dirty ? 'Unsaved changes' : 'All changes saved';
-  $('#save').disabled = $('#discard').disabled = !dirty;
+  $('#saveBox').innerHTML = dirty ? '<span class="unsaved"><i></i>Unsaved</span><button class="tbtn" id="discard">Discard</button><button class="pbtn" id="save">Save</button>'
+    : '<span class="saved"><span class="ms">check_circle</span>Saved</span>';
+  if (dirty) { $('#save').onclick = save; $('#discard').onclick = discard; }
+  $('#histBtns').style.display = S.mode === 'view' && hi === 0 ? 'none' : 'flex';
   $('#undo').disabled = hi === 0; $('#redo').disabled = hi === hist.length - 1;
   $('#undo').style.opacity = hi === 0 ? .35 : 1; $('#redo').style.opacity = hi === hist.length - 1 ? .35 : 1;
 }
 $('#back').onclick = () => location.href = 'a01-option-1.html';
-$('#preset').onclick = e => { const b = e.target.closest('[data-p]'); if (b) setPreset(b.dataset.p); };
-function setPreset(p) { S.preset = p; const d = $('#dock'); d.classList.toggle('min', p === 'draw'); if (p === 'link') d.style.height = Math.max(S.dockH, 280) + 'px'; if (p === 'draw' && S.tool === 'select' && EDIT()) {} renderAll(); setTimeout(fit, 0); }
-$('#mode').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; S.mode = b.dataset.m; if (!EDIT()) S.tool = S.tool === 'pan' ? 'pan' : 'select'; renderAll(); };
+// one task switch: View · Edit zones · Link activities. Each task shows only what it needs.
+function setTask(m) { S.mode = m; S.dockOpen = m === 'link'; if (!EDIT()) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; } applyDock(); renderAll(); setTimeout(() => { fit(); scrollToday(); }, 0); }
+function applyDock() { const d = $('#dock'); d.classList.toggle('min', !S.dockOpen); if (S.dockOpen) d.style.height = Math.max(S.dockH, 300) + 'px'; }
+function setPreset(p) { if (p === 'link') return setTask('link'); S.dockOpen = false; applyDock(); renderAll(); }
+$('#mode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setTask(b.dataset.m); };
 $('#undo').onclick = undo; $('#redo').onclick = redo;
-$('#save').onclick = () => { saved = snapshot(); renderAll(); toast('Zone, shapes and activity links saved'); };
-$('#discard').onclick = () => { restore(saved); hist.push(saved); hi = hist.length - 1; renderAll(); toast('Changes discarded', 'undo'); };
+function save() { saved = snapshot(); renderAll(); toast('Zones and activity links saved'); }
+function discard() { restore(saved); hist.push(saved); hi = hist.length - 1; renderAll(); toast('Changes discarded', 'undo'); }
+$('#help').onclick = e => { e.stopPropagation(); const old = $('.help-pop'); if (old) return old.remove();
+  const p = document.createElement('div'); p.className = 'help-pop'; const r = e.currentTarget.getBoundingClientRect(); p.style.right = (innerWidth - r.right) + 'px'; p.style.top = (r.bottom + 6) + 'px';
+  p.innerHTML = `<h4>Pick a task at the top</h4><p><b>View</b> to look around · <b>Edit zones</b> to draw and fill in details · <b>Link activities</b> to tick activities for the selected zone, or drag one onto any zone.</p>
+    <h4>Shortcuts</h4><dl><dt>Select · Pan</dt><dd><kbd>V</kbd> <kbd>H</kbd></dd><dt>Rectangle · Circle · Polygon · Arrow</dt><dd><kbd>R</kbd> <kbd>C</kbd> <kbd>P</kbd> <kbd>A</kbd></dd>
+    <dt>Zones active in a week</dt><dd><kbd>T</kbd></dd><dt>Undo · Redo</dt><dd><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></dd><dt>Duplicate · Delete</dt><dd><kbd>⌘D</kbd> <kbd>⌫</kbd></dd><dt>Save</dt><dd><kbd>⌘S</kbd></dd><dt>Cancel · deselect</dt><dd><kbd>Esc</kbd></dd></dl>`;
+  document.body.appendChild(p); setTimeout(() => addEventListener('mousedown', function f(ev) { if (!p.contains(ev.target)) { p.remove(); removeEventListener('mousedown', f); } }), 0); };
 $('#floorMenu').onclick = e => openMenu(e.currentTarget, [
   { label: 'Report', icon: 'file_download', do: () => toast('Floor report downloads (as live)', 'file_download') },
   { label: 'Recurring reports', icon: 'sync', do: () => toast('Recurring reports (as live)', 'sync') },
   { label: 'Copy shapes', icon: 'content_copy', do: () => toast('Copy shapes to another floor (as live)', 'content_copy') },
   { label: 'Export zone info', icon: 'save', do: () => toast('Zone info exported (as live)', 'save') }, '-',
-  { label: 'Floor note', icon: 'note_add', do: () => { S.sel = null; S.actSel = null; renderAll(); $('#floorNoteIn')?.focus(); } }], 'right');
+  { label: 'Floor note', icon: 'sticky_note_2', do: () => { S.sel = null; S.actSel = null; S.secClosed.delete('fNote'); renderAll(); $('#floorNoteIn')?.focus(); } }], 'right');
 
 // ---------- left panel ----------
 $('#ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; $$('#ptabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -411,7 +428,8 @@ function zlist() {
   const vis = zones.filter(z => (!S.q || z.name.toLowerCase().includes(S.q)) && (!S.typeFilter || S.typeFilter.has(z.type)));
   const types = [...new Set(vis.map(z => z.type))];
   $('#ztype').classList.toggle('on', !!S.typeFilter);
-  $('#zlist').innerHTML = types.map(t => `<div class="tg">${esc(t)}<span style="font-weight:400">· ${vis.filter(z => z.type === t).length}</span></div>` + vis.filter(z => z.type === t).sort((a, b) => a.no - b.no).map(z => {
+  $('#newZone').parentNode.style.display = EDIT() ? 'flex' : 'none'; $('#addShapeL').parentNode.style.display = EDIT() ? 'flex' : 'none';
+  $('#zlist').innerHTML = types.map(t => `<div class="tg">${esc(t)}<span style="font-weight:400">${vis.filter(z => z.type === t).length}</span></div>` + vis.filter(z => z.type === t).sort((a, b) => a.no - b.no).map(z => {
     const n = linked(z.id).length, hid = S.hidden.has(z.id), lck = S.lockedZ.has(z.id);
     return `<div class="zr${S.sel === z.id ? ' sel' : ''}${hid ? ' hidden' : ''}${activeIn(z) ? '' : ' faded'}" data-z="${z.id}">
       <span class="no" style="background:${z.color}">${z.no}</span>
@@ -435,8 +453,8 @@ $('#zlist').onmouseleave = () => $$('.zone.hl').forEach(g => g.classList.remove(
 function zoneMenu(anchor, id) {
   const z = zone(id);
   openMenu(anchor, [
-    { label: 'Link activities', icon: 'link', do: () => { select(id); setPreset('link'); } },
-    { label: 'Edit details', icon: 'edit', do: () => { S.mode = 'edit'; select(id); } },
+    { label: 'Link activities', icon: 'link', do: () => { select(id); setTask('link'); } },
+    { label: 'Edit zone', icon: 'edit', do: () => { select(id); setTask('edit'); } },
     { label: 'Duplicate', icon: 'content_copy', kbd: '⌘D', do: () => duplicate(id) },
     { label: 'Bring to front', icon: 'flip_to_front', do: () => { zones = zones.filter(x => x !== z).concat(z); commit(); } }, '-',
     { label: 'Delete zone', icon: 'delete', danger: true, kbd: '⌫', do: () => del(id) }], 'right');
@@ -466,7 +484,7 @@ function llist() {
     <button class="ib" data-op title="Opacity"><span class="ms">opacity</span></button>
     <button class="ib${l.locked ? '' : ' off'}" data-lk title="${l.locked ? 'Unlock' : 'Lock'}"><span class="ms">${l.locked ? 'lock' : 'lock_open'}</span></button>
     <button class="ib${l.visible ? '' : ' off'}" data-vi title="${l.visible ? 'Hide' : 'Show'}"><span class="ms">${l.visible ? 'visibility' : 'visibility_off'}</span></button></div>`).join('')
-    + '<div class="infol" style="padding:10px 12px"><span class="ms">info</span>New shapes go to the selected shape layer.</div>';
+    + (EDIT() ? '<div class="infol" style="padding:12px 14px"><span class="ms">info</span>New zones go on the highlighted shape layer.</div>' : '');
 }
 $('#llist').onclick = e => {
   const r = e.target.closest('[data-l]'); if (!r) return; const l = layers.find(x => x.id === r.dataset.l);
@@ -477,15 +495,16 @@ $('#llist').onclick = e => {
 };
 $('#addShapeL').onclick = () => { const n = layers.filter(l => l.kind === 'shape' && !l.base).length + 1; layers.unshift({ id: 'L' + Date.now(), name: 'Shape Layer ' + n, kind: 'shape', locked: false, visible: true, opacity: 100 }); S.layer = layers[0].id; commit(); };
 $('#addImgL').onclick = () => toast('Upload a drawing as a new image layer (as live)', 'image');
-$('#newZone').onclick = () => { S.mode = 'edit'; setTool('rect'); toast('Draw the new zone on the plan', 'gesture'); };
+$('#newZone').onclick = () => { setTool('rect'); toast('Draw the new zone on the plan', 'gesture'); };
 
 // ---------- tools + options bar ----------
 const TOOLS = [['select', 'Select & move', 'V', '<span class="ms">near_me</span>'], ['pan', 'Pan', 'H', '<span class="ms">pan_tool</span>'], '-',
   ['rect', 'Rectangle', 'R', '<img src="assets/tb/rect.svg" alt="">'], ['circle', 'Circle', 'C', '<img src="assets/tb/circle.svg" alt="">'],
-  ['poly', 'Polygon', 'P', '<span class="ms">pentagon</span>'], ['arrow', 'Arrow', 'A', '<img src="assets/tb/arrow.svg" alt="">'], '-', ['color', 'Fill colour', '', ''], '-', ['week', 'Timeline · zones active in a week', 'T', '<span class="ms">access_time</span>']];
+  ['poly', 'Polygon', 'P', '<span class="ms">pentagon</span>'], ['arrow', 'Arrow', 'A', '<img src="assets/tb/arrow.svg" alt="">'], '-', ['week', 'Zones active in a week', 'T', '<span class="ms">date_range</span>']];
 const DRAW = ['rect', 'circle', 'poly', 'arrow'];
 function tools() {
-  $('#tools').innerHTML = TOOLS.map(t => t === '-' ? '<div class="tsep"></div>' : t[0] === 'color'
+  const list = EDIT() ? TOOLS : TOOLS.filter((t, i) => t === '-' ? i === 2 : !DRAW.includes(t[0]));
+  $('#tools').innerHTML = list.filter((t, i, a) => !(t === '-' && a[i - 1] === '-')).map(t => t === '-' ? '<div class="tsep"></div>' : t[0] === 'color'
     ? `<button class="tool" data-t="color" ${EDIT() ? '' : 'disabled'} data-tip="${t[1]}"><span class="sw-c" style="background:${S.fill}"></span></button>`
     : `<button class="tool${S.tool === t[0] || (t[0] === 'week' && S.week) ? ' on' : ''}" data-t="${t[0]}" data-tip="${t[1]}" data-k="${t[2]}" ${DRAW.includes(t[0]) && !EDIT() ? 'disabled' : ''}>${t[3]}</button>`).join('');
 }
@@ -502,6 +521,7 @@ $('#tools').onmouseover = e => { const b = e.target.closest('[data-tip]'); tipEl
 $('#tools').onmouseleave = () => tipEl?.remove();
 function opt() {
   const z = zone(S.sel), L = layers.find(l => l.id === S.layer);
+  $('#opt').style.display = EDIT() ? 'flex' : 'none';
   let h = '';
   if (DRAW.includes(S.tool)) {
     h = `<span class="lbl">${{ rect: 'Rectangle', circle: 'Circle', poly: 'Polygon', arrow: 'Arrow' }[S.tool]}</span><span class="vsep"></span>
@@ -512,13 +532,12 @@ function opt() {
       ${z && S.multi ? `<span class="vsep"></span><span class="hintx"><span class="ms">add_circle</span>Adds a shape to “${esc(z.name)}”</span>` : ''}`;
   } else if (z) {
     h = `<span class="no" style="width:20px;height:20px;border-radius:50%;background:${z.color};color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700">${z.no}</span><b style="font-weight:500">${esc(z.name)}</b>
-      <span class="muted">${pl(z.shapes.length, 'shape')} · ${esc(layers.find(l => l.id === z.layer)?.name || '')}</span><span class="vsep"></span>
-      ${EDIT() ? `<span class="radios"><span class="radio${!S.multi ? ' on' : ''}" data-multi="0"><span class="ms">${!S.multi ? 'radio_button_checked' : 'radio_button_unchecked'}</span>Single shape</span><span class="radio${S.multi ? ' on' : ''}" data-multi="1"><span class="ms">${S.multi ? 'radio_button_checked' : 'radio_button_unchecked'}</span>Multi shape</span></span>
-      <span class="vsep"></span><span class="lbl">Fill</span><button class="dd" id="oFill"><span class="sw-c" style="background:${z.color};width:16px;height:16px"></span><span class="ms">expand_more</span></button>
+      <span class="muted">${esc(layers.find(l => l.id === z.layer)?.name || '')}</span><span class="vsep"></span>
+      ${EDIT() ? `<span class="lbl">Fill</span><button class="dd" id="oFill"><span class="sw-c" style="background:${z.color};width:16px;height:16px"></span><span class="ms">expand_more</span></button>
       <button class="dd" id="oStyle">${S.style}<span class="ms">expand_more</span></button>
       <span class="rng">Border <input type="range" min="1" max="12" value="${S.border}" id="oBorder"><b id="oBv">${S.border}px</b></span>` : '<span class="hintx"><span class="ms">visibility</span>View mode · switch to Edit to change shapes and fields</span>'}`;
   } else {
-    h = `<span class="hintx"><span class="ms">near_me</span>${EDIT() ? 'Select a zone on the plan or in the list, or pick a shape tool to draw a new one.' : 'View mode · click a zone to see its details and linked activities.'}</span>
+    h = `<span class="hintx"><span class="ms">near_me</span>Select a zone to edit it, or pick a shape on the left to draw a new one.</span>
       <span class="sp"></span><span class="lbl">Active layer</span><button class="dd" id="oLayer">${esc(L ? L.name : '–')}<span class="ms">expand_more</span></button>`;
   }
   $('#opt').innerHTML = h;
@@ -548,7 +567,7 @@ function bbox(z) { let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; z.shapes.forEac
   pts.forEach(([x, y]) => { x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x); y2 = Math.max(y2, y); }); }); return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }; }
 function centroid(s) { return s.k === 'circle' ? [s.cx, s.cy] : s.k === 'rect' ? [s.x + s.w / 2, s.y + s.h / 2] : [s.pts.reduce((a, p) => a + p[0], 0) / s.pts.length, s.pts.reduce((a, p) => a + p[1], 0) / s.pts.length]; }
 function shapeEl(s, z, cls = 'shp') {
-  const op = S.style === 'Outline' ? 0 : .5, fill = S.style === 'Hatched' ? `url(#hatch-${z.id})` : z.color;
+  const op = S.style === 'Outline' ? 0 : .38, fill = S.style === 'Hatched' ? `url(#hatch-${z.id})` : z.color;
   const a = `class="${cls}" fill="${fill}" fill-opacity="${op}" stroke="${z.color}" style="stroke-width:${S.border}px"`;
   if (s.k === 'circle') return `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" ${a}/>`;
   if (s.k === 'rect') return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" ${a}/>`;
@@ -629,20 +648,20 @@ function duplicate(id) { const z = zone(id); const n = structuredClone(z); n.id 
   n.shapes = n.shapes.map(s => s.k === 'circle' ? { ...s, cx: s.cx + 20, cy: s.cy + 20 } : s.k === 'rect' ? { ...s, x: s.x + 20, y: s.y + 20 } : { ...s, pts: s.pts.map(([x, y]) => [x + 20, y + 20]) });
   zones.push(n); S.sel = n.id; commit(); toast(`“${z.name}” duplicated`, 'content_copy'); }
 function del(id) { const z = zone(id); zones = zones.filter(x => x !== z); acts.forEach(a => a.zones = a.zones.filter(x => x !== id)); if (S.sel === id) S.sel = null; commit(); toast(`Zone “${z.name || z.no}” deleted`, 'delete', ['Undo', undo]); }
-function select(id) { S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); }
+function select(id) { const ch = S.sel !== id; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); if (ch) scrollToday(); }
 // contextual task bar under the selected zone
 function placeCtx() {
   const c = $('#ctx'), z = zone(S.sel);
-  if (!z || drag || S.hidden.has(z.id)) { c.hidden = true; return; }
+  if (!z || drag || S.hidden.has(z.id) || S.mode === 'link') { c.hidden = true; return; }
   const b = bbox(z); const x = (b.x + b.w / 2) * S.zoom + S.tx, y = (b.y + b.h) * S.zoom + S.ty + 12;
   const n = linked(z.id).length;
   c.hidden = false; c.style.left = x + 'px'; c.style.top = Math.min(y, cv.clientHeight - 52) + 'px';
   c.innerHTML = `<button class="pri" data-c="link"><span class="ms">link</span>Link activities${n ? ` · ${n}` : ''}</button>
     ${EDIT() ? `<button data-c="dup" title="Duplicate"><span class="ms">content_copy</span></button><button data-c="front" title="Bring to front"><span class="ms">flip_to_front</span></button><span class="vsep"></span><button data-c="del" title="Delete"><span class="ms">delete</span></button>`
-      : `<button data-c="edit"><span class="ms">edit</span>Edit</button>`}`;
+      : `<button data-c="edit"><span class="ms">edit</span>Edit zone</button>`}`;
 }
 $('#ctx').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const id = S.sel;
-  ({ link: () => setPreset('link'), dup: () => duplicate(id), del: () => del(id), edit: () => { S.mode = 'edit'; renderAll(); },
+  ({ link: () => setTask('link'), dup: () => duplicate(id), del: () => del(id), edit: () => setTask('edit'),
      front: () => { const z = zone(id); zones = zones.filter(x => x !== z).concat(z); commit(); } })[b.dataset.c](); };
 // timeline scrubber (live "Time Line": show zones active in week …)
 function wk(d) { const x = new Date(d + 'T00:00:00Z'), day = (x.getUTCDay() + 6) % 7; x.setUTCDate(x.getUTCDate() - day); const start = x.toISOString().slice(0, 10);
@@ -683,6 +702,19 @@ function props() {
     const inp = (id, v, ph = '', max = 50) => E ? `<input class="inp" id="${id}" value="${esc(v)}" placeholder="${ph}" maxlength="${max}">` : ro(v);
     const sel = (id, v, opts, ph) => E ? `<select class="inp" id="${id}"><option value="">${ph}</option>${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>` : ro(v);
     $('#rph').innerHTML = `<span class="no" style="background:${z.color}">${z.no}</span><span class="t"><b class="ell">${esc(z.name || 'Untitled zone')}</b><small>${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</small></span>${colBtn}`;
+    if (!E) {
+      const fl = z.files.length;
+      $('#rpb').innerHTML = `<div class="sec-b" style="padding-top:14px"><dl class="kv" style="grid-template-columns:96px 1fr;font-size:13px;gap:10px 12px">
+          <dt>Dates</dt><dd>${fmt(z.start)} – ${fmt(z.end)}<br><small class="muted">${days(z.start, z.end) + 1} days${z.locked ? ' · locked' : ''}</small></dd>
+          <dt>Status</dt><dd>${esc(z.status || '—')}</dd><dt>Organisation</dt><dd>${esc(z.org || '—')}</dd><dt>Layer</dt><dd>${esc(layers.find(l => l.id === z.layer)?.name || '—')}</dd>
+          <dt>Activities</dt><dd>${lk.length ? `${pl(lk.length, 'linked activity').replace('activitys', 'activities')}<br><small class="muted">${fmt(actRange[0])} – ${fmt(actRange[1])}</small>` : '<span class="muted">None yet</span>'}</dd></dl>
+          ${wkStart || wkEnd ? `<div class="warnl" style="margin-top:4px"><span class="ms s16">event_busy</span>${wkStart && wkEnd ? 'Starts and ends' : wkStart ? 'Starts' : 'Ends'} on a weekend</div>` : ''}
+          <div style="display:flex;gap:8px;margin-top:4px">${S.mode === 'link' ? '' : `<button class="pbtn" id="pLink"><span class="ms s18">link</span>Link activities</button>`}<button class="obtn" id="pEdit"><span class="ms s18">edit</span>Edit zone</button></div></div>`
+        + sec('zPerson', 'Responsible person', `<dl class="kv"><dt>Name</dt><dd>${esc(z.person.name || '—')}</dd><dt>Phone</dt><dd>${esc(z.person.phone || '—')}</dd><dt>Email</dt><dd>${esc(z.person.email || '—')}</dd></dl>`, z.person.name || '—')
+        + sec('zFiles', 'Photos & documents', `<div class="thumbs">${z.files.filter(f => f.t === 'image').map(f => `<div class="th" title="${esc(f.n)}" style="${f.src ? `background-image:url(${f.src})` : ''}">${f.src ? '' : esc(f.n.slice(0, 14))}</div>`).join('')}</div>${z.files.filter(f => f.t !== 'image').map(f => `<div class="file"><span class="ms">picture_as_pdf</span><span class="n ell">${esc(f.n)}</span></div>`).join('')}${fl ? '' : '<span class="muted">No files</span>'}`, fl || '—')
+        + sec('zDesc', 'Description', ro(z.desc), z.desc ? '' : '—') + sec('zNotes', 'Notes', ro(z.notes), z.notes ? '' : '—');
+      $('#pEdit').onclick = () => setTask('edit'); $('#pLink') && ($('#pLink').onclick = () => setTask('link'));
+    } else
     $('#rpb').innerHTML =
       sec('zZone', 'Zone', `<div class="fld"><label>Name <span>${E ? `<span class="cnt" id="cntN">${z.name.length}/50</span>` : ''}</span></label>${inp('fName', z.name, 'Zone name')}</div>
         <div class="fld"><label>Shape</label>${E ? `<div class="radios"><span class="radio${z.shapes.length > 1 || S.multi ? '' : ' on'}" data-m2="0"><span class="ms">${z.shapes.length > 1 || S.multi ? 'radio_button_unchecked' : 'radio_button_checked'}</span>Single shape</span><span class="radio${z.shapes.length > 1 || S.multi ? ' on' : ''}" data-m2="1"><span class="ms">${z.shapes.length > 1 || S.multi ? 'radio_button_checked' : 'radio_button_unchecked'}</span>Multi shape</span></div>` : ro(z.shapes.length > 1 ? `Multi shape (${z.shapes.length})` : 'Single shape')}</div>
@@ -692,25 +724,24 @@ function props() {
       + sec('zDates', 'Zone dates', `<div class="g3"><div class="fld"><label>Start <span class="req">*</span></label>${E ? `<input class="inp" type="date" id="fStart" value="${z.start}">` : ro(fmt(z.start))}</div>
           <div class="fld"><label>Days</label>${E ? `<input class="inp" type="number" min="1" id="fDur" value="${days(z.start, z.end) + 1}">` : ro(String(days(z.start, z.end) + 1))}</div>
           <div class="fld"><label>End <span class="req">*</span></label>${E ? `<input class="inp" type="date" id="fEnd" value="${z.end}">` : ro(fmt(z.end))}</div></div>
-        ${wkStart || wkEnd ? `<div class="warnl"><span class="ms">event_busy</span>The zone ${wkStart && wkEnd ? 'start and end fall' : wkStart ? 'start falls' : 'end falls'} on a non-working day (weekend).</div>` : ''}
-        <div class="lockrow" ${E ? 'id="fLock"' : 'style="cursor:default"'}>${E ? `<span class="sw${z.locked ? ' on' : ''}"></span>` : `<span class="ms s18" style="color:var(--t3)">${z.locked ? 'lock' : 'lock_open'}</span>`}<span><b>Lock zone dates${E ? '' : z.locked ? ' · On' : ' · Off'}</b><small>When on, linked activities can't move the zone dates (live: “Steuerung Zonendatum”).</small></span></div>
+        ${wkStart || wkEnd ? `<div class="warnl"><span class="ms s16">event_busy</span>${wkStart && wkEnd ? 'Starts and ends' : wkStart ? 'Starts' : 'Ends'} on a weekend</div>` : ''}
+        <div class="lockrow" id="fLock" title="Live: “Steuerung Zonendatum”"><span class="sw${z.locked ? ' on' : ''}"></span><span><b>Lock zone dates</b><small>Linked activities can't move these dates.</small></span></div>
         <div class="infol"><span class="ms">insights</span>${actRange ? `Linked activities run ${fmt(actRange[0])} – ${fmt(actRange[1])}` : 'No linked activities yet'}</div>`)
       + sec('zPerson', 'Responsible person', `<div class="fld"><label>Name ${E ? `<span class="cnt">${z.person.name.length}/50</span>` : ''}</label>${inp('fPN', z.person.name, 'Name')}</div>
-        <div class="g2"><div class="fld"><label>Phone</label>${inp('fPP', z.person.phone, 'Phone')}</div><div class="fld"><label>Email</label>${inp('fPE', z.person.email, 'Email')}</div></div>`)
+        <div class="g2"><div class="fld"><label>Phone</label>${inp('fPP', z.person.phone, 'Phone')}</div><div class="fld"><label>Email</label>${inp('fPE', z.person.email, 'Email')}</div></div>`, z.person.name || '—')
       + sec('zFiles', 'Photos & documents', `<div class="thumbs">${z.files.filter(f => f.t === 'image').map((f, i) => `<div class="th" title="${esc(f.n)}" style="${f.src ? `background-image:url(${f.src})` : ''}">${f.src ? '' : esc(f.n.slice(0, 14))}${E ? `<button class="x" data-rmf="${esc(f.n)}"><span class="ms">close</span></button>` : ''}</div>`).join('')}</div>
         ${z.files.filter(f => f.t !== 'image').map(f => `<div class="file"><span class="ms">picture_as_pdf</span><span class="n ell">${esc(f.n)}</span>${E ? `<button class="del" data-rmf="${esc(f.n)}"><span class="ms s18">delete</span></button>` : ''}</div>`).join('')}
         ${E ? '<div class="g2"><button class="addl" id="addPh"><span class="ms">add_a_photo</span>Add photos</button><button class="addl" id="addDoc"><span class="ms">attach_file</span>Add documents</button></div>' : (z.files.length ? '' : '<span class="muted">No files</span>')}`, z.files.length || '')
-      + sec('zDesc', 'Description', `${E ? `<textarea class="inp" id="fDesc" maxlength="500">${esc(z.desc)}</textarea><div class="infol" style="justify-content:flex-end">${z.desc.length}/500</div>` : ro(z.desc)}`)
-      + sec('zNotes', 'Notes', `${E ? `<textarea class="inp" id="fNotes" placeholder="Add a note for this zone">${esc(z.notes)}</textarea>` : ro(z.notes)}`)
-      + `<div style="padding:12px;display:flex;gap:8px">${E ? `<button class="tbtn" id="pDel" style="color:var(--red)"><span class="ms s18">delete</span>Delete zone</button>` : `<button class="obtn" id="pEdit"><span class="ms s18">edit</span>Edit zone</button>`}</div>`;
+      + sec('zDesc', 'Description', `<textarea class="inp" id="fDesc" maxlength="500">${esc(z.desc)}</textarea><div class="infol" style="justify-content:flex-end">${z.desc.length}/500</div>`, z.desc ? '' : '—')
+      + sec('zNotes', 'Notes', `<textarea class="inp" id="fNotes" placeholder="Add a note for this zone">${esc(z.notes)}</textarea>`, z.notes ? '' : '—')
+      + `<div style="padding:12px 14px"><button class="tbtn" id="pDel" style="color:var(--red)"><span class="ms s18">delete</span>Delete zone</button></div>`;
     if (E) bindZoneForm(z);
-    $('#pEdit') && ($('#pEdit').onclick = () => { S.mode = 'edit'; renderAll(); });
   } else {
     $('#rph').innerHTML = `<span class="ms" style="color:var(--t3)">layers</span><span class="t"><b class="ell">${esc(FLOOR.name)}</b><small>Floor · ${esc(BLD?.name || '')}</small></span>${colBtn}`;
     $('#rpb').innerHTML = sec('fInfo', 'Floor', `<dl class="kv"><dt>Site</dt><dd>${esc(SITE.name)}</dd><dt>Building</dt><dd>${esc(BLD?.name || '')}</dd><dt>Zones</dt><dd>${zones.length}</dd><dt>Layers</dt><dd>${layers.length}</dd>
         <dt>Linked activities</dt><dd>${acts.filter(x => x.zones.length).length}</dd></dl>`)
       + sec('fNote', 'Floor note', `<textarea class="inp" id="floorNoteIn" placeholder="Note: ${esc(FLOOR.name)}">${esc(floorNote)}</textarea><div><button class="obtn" id="fnSave"><span class="ms s18">note_add</span>Save note</button></div>`)
-      + `<div class="empty-p"><span class="ms">touch_app</span>Select a zone to see and edit its details,<br>or an activity in the dock below.</div>`;
+      + `<div class="empty-p"><span class="ms">touch_app</span>Click a zone on the plan or in the list.</div>`;
     $('#fnSave').onclick = () => { floorNote = $('#floorNoteIn').value; commit(); toast('Floor note saved to draft', 'note_add'); };
   }
   $('#rpCol').onclick = () => { S.rpMin = !S.rpMin; props(); setTimeout(() => placeCtx(), 200); };
@@ -747,22 +778,24 @@ const xOf = d => days(ORIGIN, d) * PX[S.scale];
 function toggleLink(aid, zid) { const a = acts.find(x => x.id === aid); a.zones.includes(zid) ? a.zones = a.zones.filter(x => x !== zid) : a.zones.push(zid); commit(); }
 function dock() {
   const z = zone(S.sel), n = z ? linked(z.id).length : 0;
+  const nf = (S.aflt.within ? 1 : 0) + (S.aflt.notlinked ? 1 : 0) + (S.group !== 'none' ? 1 : 0), all = acts.filter(a => a.zones.length).length;
   $('#dkh').innerHTML = `<span class="ttl"><span class="ms s18" style="color:var(--olive)">link</span>Activities</span>
-    ${z ? `<span class="tgt">for <span class="no" style="background:${z.color}">${z.no}</span><b class="ell" style="font-weight:500;max-width:220px">${esc(z.name || 'Untitled zone')}</b><span class="muted">· ${fmt(z.start)} – ${fmt(z.end)} · ${n} linked</span></span>` : `<span class="tgt muted">Select a zone to link activities — or drag an activity onto a zone</span>`}
+    ${z ? `<span class="tgt" title="${esc(z.name || 'Untitled zone')}">for <span class="no" style="background:${z.color}">${z.no}</span><span class="muted">${n} linked</span></span>`
+        : `<span class="tgt muted">${all} linked on this floor${S.mode === 'link' ? ' · select a zone, or drag an activity onto one' : ''}</span>`}
     <span class="sp"></span>
+    <label class="search"><span class="ms s18">search</span><input id="aq" placeholder="Search activities" value="${esc(S.aq)}"></label>
+    <button class="obtn" id="dFilter" style="height:32px"><span class="ms s18">tune</span>Filter${nf ? `<span class="fbadge">${nf}</span>` : ''}</button>
     <div class="seg" id="scale">${['week', 'month', 'quarter'].map(k => `<button data-s="${k}" class="${S.scale === k ? 'on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
-    <button class="ibtn" id="dToday" title="Scroll to today"><span class="ms s18">today</span></button>
-    <button class="ibtn" id="dMin" title="${S.preset === 'draw' ? 'Open' : 'Minimise'} dock"><span class="ms">${S.preset === 'draw' ? 'expand_less' : 'expand_more'}</span></button>`;
-  $('#dkt').innerHTML = `<label class="search"><span class="ms s18">search</span><input id="aq" placeholder="Search activities" value="${esc(S.aq)}"></label>
-    <button class="chip${S.aflt.within ? ' on' : ''}" data-f="within" ${z ? '' : 'disabled'}><span class="ms">date_range</span>Within zone dates</button>
-    <button class="chip${S.aflt.notlinked ? ' on' : ''}" data-f="notlinked"><span class="ms">link_off</span>Not linked to any zone</button>
-    <span class="sp"></span><span class="muted">Group</span><button class="dd" id="grp">${{ none: 'Activity tree', org: 'Organisation', discipline: 'Discipline', status: 'Status' }[S.group]}<span class="ms">expand_more</span></button>`;
+    <button class="ibtn" id="dMin" title="${S.dockOpen ? 'Collapse' : 'Expand'}"><span class="ms">${S.dockOpen ? 'expand_more' : 'expand_less'}</span></button>`;
   $('#scale').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { S.scale = b.dataset.s; dock(); scrollToday(); } };
-  $('#dToday').onclick = scrollToday;
-  $('#dMin').onclick = () => setPreset(S.preset === 'draw' ? 'link' : 'draw');
+  $('#dMin').onclick = e => { e.stopPropagation(); S.dockOpen = !S.dockOpen; applyDock(); dock(); placeCtx(); scrollToday(); };
+  $('#dkh').onclick = e => { if (!S.dockOpen && !e.target.closest('button,input')) { S.dockOpen = true; applyDock(); dock(); scrollToday(); } };
   $('#aq').oninput = e => { S.aq = e.target.value; gantt(); };
-  $$('#dkt [data-f]').forEach(b => b.onclick = () => { S.aflt[b.dataset.f] = !S.aflt[b.dataset.f]; dock(); });
-  $('#grp').onclick = e => openMenu(e.currentTarget, [['none', 'Activity tree'], ['org', 'Organisation'], ['discipline', 'Discipline'], ['status', 'Status']].map(([k, t]) => ({ label: t, icon: S.group === k ? 'check' : '', do: () => { S.group = k; dock(); } })), 'right');
+  $('#dFilter').onclick = e => openMenu(e.currentTarget, [
+    { label: 'Only within zone dates', icon: S.aflt.within ? 'check_box' : 'check_box_outline_blank', do: () => { if (!z) return toast('Select a zone first', 'info'); S.aflt.within = !S.aflt.within; dock(); } },
+    { label: 'Only not linked to any zone', icon: S.aflt.notlinked ? 'check_box' : 'check_box_outline_blank', do: () => { S.aflt.notlinked = !S.aflt.notlinked; dock(); } }, '-',
+    ...[['none', 'Group: activity tree'], ['org', 'Group: organisation'], ['discipline', 'Group: discipline'], ['status', 'Group: status']].map(([k, t]) => ({ label: t, icon: S.group === k ? 'radio_button_checked' : 'radio_button_unchecked', do: () => { S.group = k; dock(); } })),
+    ...(nf ? ['-', { label: 'Clear filters', icon: 'close', do: () => { S.aflt = { within: false, notlinked: false }; S.group = 'none'; dock(); } }] : [])], 'right');
   gantt();
 }
 function gantt() {
@@ -774,18 +807,18 @@ function gantt() {
     const on = z && a.zones.includes(z.id), oth = a.zones.filter(x => !z || x !== z.id), hasK = tree && kids(a.id).length, cl = S.closed.has(a.id);
     const st = a.status === 'Completed' ? 'st-done' : a.status === 'Not Started' ? 'st-ns' : 'st-ip', out = z && (a.end < z.start || a.start > z.end);
     return `<div class="gr${on ? ' linked' : ''}${S.actSel === a.id ? ' sel' : ''}" data-a="${a.id}">
-      <div class="lc" draggable="true"><span class="cbw">${z ? `<span class="cb${on ? ' on' : ''}" data-cb></span>` : ''}</span>
+      <div class="lc" draggable="${CANLINK()}"><span class="cbw">${z && CANLINK() ? `<span class="cb${on ? ' on' : ''}" data-cb></span>` : on ? '<span class="ms s16" style="color:var(--olive)">link</span>' : ''}</span>
         <span style="width:${depth * 16}px;flex:none"></span><span class="tw${cl ? ' closed' : ''}" ${hasK ? 'data-tw' : ''}>${hasK ? '<span class="ms">expand_more</span>' : ''}</span>
         <span class="nm ell${hasK ? ' par' : ''}" title="${esc(a.name)}">${esc(a.name)}</span>
         ${oth.length ? `<span class="oz" title="Linked to ${oth.map(id => zone(id)?.name).join(', ')}"><span class="ms">link</span>${oth.map(id => zone(id)?.no).join(', ')}</span>` : ''}
-        <span class="ms drag" title="Drag onto a zone">drag_indicator</span></div>
+        ${CANLINK() ? '<span class="ms drag" title="Drag onto a zone">drag_indicator</span>' : ''}</div>
       <div class="tr" style="width:${W}px"><div class="bar ${st}${out ? ' out' : ''}" style="left:${xOf(a.start)}px;width:${Math.max(4, xOf(a.end) - xOf(a.start))}px" title="${esc(a.name)} · ${fmt(a.start)} – ${fmt(a.end)}"><i style="width:${a.progress}%"></i><span>${a.progress}%</span></div></div></div>`;
   };
   const treeRows = (parent, depth) => acts.filter(a => a.parent === parent && passT(a)).map(a => row(a, depth, true) + (S.closed.has(a.id) ? '' : treeRows(a.id, depth + 1))).join('');
   const secH = (id, t, n, cls = '') => `<div class="gsec ${cls}${S.closed.has(id) ? ' closed' : ''}" data-sec="${id}"><div class="lc"><span class="ms chev">expand_more</span>${t}<span style="font-weight:400" class="muted">${n}</span></div><div style="width:${W}px"></div></div>`;
   let body = '';
   const lk = z ? acts.filter(a => a.zones.includes(z.id) && pass(a)) : [];
-  if (z) body += secH('s-linked', 'Linked to this zone', lk.length, 'linked') + (S.closed.has('s-linked') ? '' : lk.map(a => row(a, 0, false)).join('') || `<div class="dk-empty" style="padding:10px 24px;text-align:left">Nothing linked yet — tick an activity below or drag it onto the zone.</div>`);
+  if (z) body += secH('s-linked', 'Linked to this zone', lk.length, 'linked') + (S.closed.has('s-linked') ? '' : lk.map(a => row(a, 0, false)).join('') || `<div class="dk-empty" style="padding:10px 24px;text-align:left">${CANLINK() ? 'Nothing linked yet. Tick an activity below.' : 'Nothing linked yet.'}</div>`);
   if (S.group === 'none') body += secH('s-all', 'All activities', acts.filter(pass).length) + (S.closed.has('s-all') ? '' : treeRows(null, 0));
   else { const key = S.group === 'org' ? 'org' : S.group; const groups = [...new Set(acts.filter(pass).map(a => a[key] || '—'))].sort();
     body += groups.map(g => secH('g-' + g, esc(g), acts.filter(a => pass(a) && (a[key] || '—') === g).length) + (S.closed.has('g-' + g) ? '' : acts.filter(a => pass(a) && (a[key] || '—') === g).map(a => row(a, 0, false)).join(''))).join(''); }
@@ -794,16 +827,16 @@ function gantt() {
   while (d.toISOString().slice(0, 10) < END) { const s = d.toISOString().slice(0, 10), n = new Date(d); n.setUTCMonth(n.getUTCMonth() + (S.scale === 'quarter' ? 3 : 1)); const e = n.toISOString().slice(0, 10);
     const lbl = S.scale === 'quarter' ? `Q${Math.floor(d.getUTCMonth() / 3) + 1}` : d.toLocaleString('en', { month: 'short', timeZone: 'UTC' });
     months += `<div class="m" style="left:${xOf(s)}px;width:${xOf(e) - xOf(s)}px">${lbl}<small>${d.getUTCMonth() < (S.scale === 'quarter' ? 3 : 1) || s === ORIGIN ? d.getUTCFullYear() : ''}</small></div>`; d = n; }
-  const band = z ? `<div class="zband" style="left:${360 + xOf(z.start)}px;width:${xOf(addDays(z.end, 1)) - xOf(z.start)}px"><b>Zone ${z.no} dates</b></div>` : '';
-  $('#dkb').innerHTML = `<div class="gt" style="width:${360 + W}px"><div class="g-head"><div class="lc">${z ? '<span class="ms s18" style="color:var(--t3)">check_box_outline_blank</span>' : ''}Activity / Group</div><div class="months" style="width:${W}px">${months}</div></div>
-    ${body || '<div class="dk-empty">No activity matches.</div>'}${band}<div class="today" style="left:${360 + xOf(TODAY)}px"></div></div>`;
+  const band = z ? `<div class="zband" style="left:${280 + xOf(z.start)}px;width:${xOf(addDays(z.end, 1)) - xOf(z.start)}px"><b>Zone ${z.no} dates</b></div>` : '';
+  $('#dkb').innerHTML = `<div class="gt" style="width:${280 + W}px"><div class="g-head"><div class="lc">${z ? '<span class="ms s18" style="color:var(--t3)">check_box_outline_blank</span>' : ''}Activity / Group</div><div class="months" style="width:${W}px">${months}</div></div>
+    ${body || '<div class="dk-empty">No activity matches.</div>'}${band}<div class="today" style="left:${280 + xOf(TODAY)}px"></div></div>`;
 }
 function scrollToday() { const b = $('#dkb'); b.scrollLeft = Math.max(0, xOf(zone(S.sel)?.start || TODAY) - 80); }
 $('#dkb').addEventListener('click', e => {
   const sh = e.target.closest('.gsec'); if (sh) { const id = sh.dataset.sec; S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id); return gantt(); }
   const r = e.target.closest('[data-a]'); if (!r) return; const id = +r.dataset.a;
   if (e.target.closest('[data-tw]')) { S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id); return gantt(); }
-  if (e.target.closest('[data-cb]')) return toggleLink(id, S.sel);
+  if (e.target.closest('[data-cb]') && CANLINK()) return toggleLink(id, S.sel);
   S.actSel = S.actSel === id ? null : id; props(); gantt();
 });
 $('#dkb').addEventListener('mouseover', e => { const r = e.target.closest('[data-a]'); const a = r && acts.find(x => x.id === +r.dataset.a);
@@ -811,7 +844,7 @@ $('#dkb').addEventListener('mouseover', e => { const r = e.target.closest('[data
 $('#dkb').addEventListener('mouseleave', () => $$('.zone.hl').forEach(g => g.classList.remove('hl')));
 // drag an activity onto a zone (canvas or zone list) to link
 let dragAct = null, dghost;
-$('#dkb').addEventListener('dragstart', e => { const r = e.target.closest('[data-a]'); if (!r) return; dragAct = acts.find(x => x.id === +r.dataset.a);
+$('#dkb').addEventListener('dragstart', e => { const r = e.target.closest('[data-a]'); if (!r || !CANLINK()) return; dragAct = acts.find(x => x.id === +r.dataset.a);
   e.dataTransfer.setData('text/plain', dragAct.name); const im = new Image(); im.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; e.dataTransfer.setDragImage(im, 0, 0);
   dghost = document.createElement('div'); dghost.className = 'dragghost'; dghost.innerHTML = `<span class="ms s16">link</span>${esc(dragAct.name)}`; document.body.appendChild(dghost); });
 addEventListener('dragover', e => { if (!dragAct) return; dghost.style.left = e.clientX + 14 + 'px'; dghost.style.top = e.clientY + 10 + 'px';
@@ -821,7 +854,7 @@ addEventListener('drop', e => { if (!dragAct) return; e.preventDefault(); const 
   if (g) { const z = zone(g.dataset.z); if (!dragAct.zones.includes(z.id)) { dragAct.zones.push(z.id); commit(); toast(`“${dragAct.name}” linked to ${z.name}`, 'link', ['Undo', undo]); } else toast(`Already linked to ${z.name}`, 'info'); } });
 addEventListener('dragend', () => { dragAct = null; dghost?.remove(); $$('.drop').forEach(x => x.classList.remove('drop')); });
 // dock resize
-$('#grip').onmousedown = e => { e.preventDefault(); const y0 = e.clientY, h0 = $('#dock').offsetHeight; if (S.preset === 'draw') { S.preset = 'link'; $('#dock').classList.remove('min'); header(); }
+$('#grip').onmousedown = e => { e.preventDefault(); const y0 = e.clientY, h0 = $('#dock').offsetHeight; if (!S.dockOpen) { S.dockOpen = true; applyDock(); dock(); }
   const mv = ev => { S.dockH = Math.max(120, Math.min(innerHeight - 260, h0 + y0 - ev.clientY)); $('#dock').style.height = S.dockH + 'px'; placeCtx(); };
   const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
   addEventListener('mousemove', mv); addEventListener('mouseup', up); };
@@ -829,11 +862,9 @@ $('#grip').onmousedown = e => { e.preventDefault(); const y0 = e.clientY, h0 = $
 // ---------- status bar ----------
 function sbar() {
   const L = layers.find(l => l.id === S.layer);
-  $('#sbar').innerHTML = `<span><span class="ms">zoom_in</span>${Math.round(S.zoom * 100)}%</span><span><span class="ms">my_location</span><span id="sxy">${cursor.join(', ')}</span></span>
-    <span><span class="ms">category</span>${esc(L?.name || '')}</span><span><span class="ms">${S.mode === 'edit' ? 'edit' : 'visibility'}</span>${S.mode === 'edit' ? 'Edit mode' : 'View mode'}</span>
-    <button id="sWeek"><span class="ms">access_time</span>${S.week ? S.week.label + ' · ' + zones.filter(activeIn).length + ' of ' + zones.length + ' zones active' : 'All dates'}</button>
-    <span class="sp"></span><span>${pl(zones.length, 'zone')} · ${acts.filter(a => a.zones.length).length} linked activities</span>
-    <span class="muted">Shortcuts: V select · H pan · R C P A draw · Del delete · ⌘Z undo · Esc cancel</span>`;
+  $('#sbar').innerHTML = `<span>${Math.round(S.zoom * 100)}%</span>${EDIT() ? `<span><span class="ms">category</span>${esc(L?.name || '')}</span>` : ''}
+    <button id="sWeek"><span class="ms">date_range</span>${S.week ? S.week.label + ' · ' + zones.filter(activeIn).length + ' of ' + zones.length + ' zones active' : 'All dates'}</button>
+    <span class="sp"></span><span>${pl(zones.length, 'zone')} · ${acts.filter(a => a.zones.length).length} linked activities</span>`;
   $('#sWeek').onclick = toggleScrub;
 }
 
@@ -841,17 +872,18 @@ function sbar() {
 addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#save').click(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (snapshot() !== saved) save(); return; }
   if (typing) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && S.sel && EDIT()) { e.preventDefault(); duplicate(S.sel); return; }
   if (e.key === 'Escape') { if (poly) { poly = null; $('#ghost').innerHTML = ''; } else if (DRAW.includes(S.tool)) setTool('select'); else if (S.actSel) { S.actSel = null; renderAll(); } else if (S.sel) { S.sel = null; renderAll(); } closeMenu(); $('.pop')?.remove(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel && EDIT()) { del(S.sel); return; }
   const k = { v: 'select', h: 'pan', r: 'rect', c: 'circle', p: 'poly', a: 'arrow' }[e.key.toLowerCase()]; if (k && !e.metaKey && !e.ctrlKey) setTool(k);
+  if (e.key === '?') $('#help').click();
   if (e.key.toLowerCase() === 't') toggleScrub();
 });
 
 function renderAll() { header(); zlist(); llist(); tools(); opt(); drawSvg(); props(); dock(); sbar(); }
-renderAll(); setPreset(S.preset); requestAnimationFrame(() => { fit(); scrollToday(); });
+applyDock(); renderAll(); requestAnimationFrame(() => { fit(); scrollToday(); });
 new ResizeObserver(() => placeCtx()).observe(cv);
 </script>
 </body>

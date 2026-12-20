@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=4">
+<link rel="stylesheet" href="shared.css?v=5">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: 400px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -22,11 +22,13 @@
 .tools { padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
 .tools .r { display: flex; gap: 8px; align-items: center; }
 .tools .search { flex: 1; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips { display: flex; gap: 2px; background: var(--subtle); border-radius: 8px; padding: 3px; }
+.chips .chip { flex: 1; justify-content: center; border: 0; background: none; height: 28px; border-radius: 6px; padding: 0 6px; font-size: 12px; }
+.chips .chip.on { background: #fff; color: var(--t1); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 500; }
 .list { flex: 1; min-height: 0; overflow: auto; padding-bottom: 72px; }
-.lh { padding: 12px 16px 6px; font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t3); display: flex; align-items: center; gap: 6px; }
-.site { border-bottom: 1px solid var(--line-2); }
-.s-row { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 8px; cursor: pointer; position: relative; }
+.lh { padding: 14px 16px 4px; font-size: 12px; font-weight: 500; color: var(--t3); display: flex; align-items: center; gap: 6px; }
+.site { border-bottom: 1px solid #F0F0F1; }
+.s-row { display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 8px; cursor: pointer; position: relative; }
 .s-row:hover { background: #FAFAFA; }
 .site.sel > .s-row { background: var(--olive-tint); box-shadow: inset 3px 0 0 var(--olive); }
 .s-row .chev { color: var(--t3); transition: transform .15s; }
@@ -42,28 +44,31 @@
 .pin.on { color: var(--olive); opacity: 1; }
 .s-pin-fixed { color: var(--olive); }
 .s-row:hover .s-pin-fixed { display: none; }
-.kids { display: none; padding: 0 0 8px 0; background: #FCFCFC; }
+.kids { display: none; padding: 0 0 10px 0; }
 .site.open .kids { display: block; }
-.g-h { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 36px; font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t2); }
+.g-h { display: flex; align-items: center; gap: 8px; height: 30px; padding: 4px 8px 0 40px; font-size: 12px; font-weight: 500; color: var(--t3); }
 .g-h .ms { font-size: 16px; color: var(--t3); }
 .g-h .n { color: var(--t3); }
-.g-h .add { margin-left: auto; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--olive); }
+.g-h .add { opacity: 0; margin-left: auto; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--olive); }
 .g-h .add:hover { background: var(--olive-50); }
-.bld { margin: 0 8px 6px 36px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; }
-.bld-h { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 4px 0 10px; font-weight: 500; font-size: 13px; }
+.kids:hover .g-h .add { opacity: 1; }
+.bld { margin: 0 8px 2px 36px; }
+.bld-h { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 4px; font-weight: 500; font-size: 13px; }
 .bld-h .n { font-weight: 400; color: var(--t3); font-size: 12px; }
-.fl { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 28px; border-top: 1px solid var(--line-2); cursor: pointer; }
+.fl { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 26px; border-radius: 6px; cursor: pointer; }
 .fl:hover { background: var(--olive-tint); }
 .fl .ms { font-size: 16px; color: var(--t3); }
 .fl .zc { margin-left: auto; font-size: 11px; color: var(--t2); background: var(--subtle); border-radius: 10px; padding: 1px 8px; }
 .fl .zc.zero { color: var(--t3); background: none; }
 .fl .go { color: var(--olive); opacity: 0; }
 .fl:hover .go { opacity: 1; }
-.fl.add { color: var(--olive); font-weight: 500; }
-.fl.add .ms { color: var(--olive); }
-.area { display: flex; align-items: center; gap: 8px; height: 30px; margin: 0 8px 4px 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; }
+.fl.add { color: var(--t3); font-weight: 400; }
+.fl.add:hover { color: var(--olive); }
+.fl.add .ms { color: inherit; }
+.area { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 8px 2px 36px; padding: 0 4px; border-radius: 6px; font-weight: 500; }
+.area:hover { background: #F7F7F7; }
 .area .ms { font-size: 16px; color: var(--t3); }
-.empty-k { margin: 0 8px 6px 36px; padding: 8px 10px; color: var(--t3); border: 1px dashed var(--line); border-radius: 6px; }
+.empty-k { margin: 0 8px 4px 40px; padding: 4px 0 6px; color: var(--t3); }
 .empty-k button { color: var(--olive); font-weight: 500; }
 .qwrap { flex: 1; position: relative; min-width: 0; }
 .qwrap .search { width: 100%; }
@@ -105,6 +110,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .card .stats b { display: block; font-size: 18px; line-height: 22px; font-weight: 500; }
 .card .stats span { color: var(--t3); font-size: 11px; }
 .card .c-f { display: flex; gap: 8px; padding: 12px 16px; justify-content: flex-end; }
+.note.mini { width: auto; padding: 6px 12px; cursor: pointer; } .note.mini ul, .note.mini .x { display: none; }
+.note .x { position: absolute; right: 2px; top: 2px; }
 .note { position: absolute; right: 12px; bottom: 12px; z-index: 500; width: 300px; background: #FFFDE7; border: 1px solid #EEE7A6; border-radius: 6px; padding: 10px 12px; color: var(--t2); box-shadow: var(--pop); }
 .note b { color: var(--t1); }
 .note ul { margin: 6px 0 0; padding-left: 16px; } .note li { margin: 2px 0; }
@@ -153,22 +160,21 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
       <section class="mapwrap">
         <div id="map"></div>
         <div class="m-top">
-          <div class="prov" id="prov"><button class="on" data-p="osm">Open Street Map</button><button data-p="google">Google Map</button></div>
           <label class="search msearch"><span class="ms s18">search</span><input placeholder="Search address"></label>
           <span class="sp"></span>
-          <button class="m-btn" id="fit"><span class="ms s18">zoom_out_map</span>Show all sites</button>
-          <div class="seg" id="layer"><button class="on" data-l="map">Map</button><button data-l="sat">Satellite</button></div>
+          <button class="m-btn" id="fit" title="Show all sites"><span class="ms s18">zoom_out_map</span>All sites</button>
+          <button class="m-btn" id="mstyle" title="Map provider and style"><span class="ms s18">map</span><span id="mstyleL">OpenStreetMap · Map</span><span class="ms s18">expand_more</span></button>
         </div>
         <div class="legend"><span><i class="dot st-active"></i>Running</span><span><i class="dot st-upcoming"></i>Upcoming</span><span><i class="dot st-done"></i>Finished</span></div>
         <div class="card" id="card" hidden></div>
         <div class="side" id="side" hidden></div>
-        <div class="note" id="note"><b>Chosen · Option 1 + search · what changed vs. live</b><ul>
+        <div class="note mini" id="note" onclick="this.classList.contains('mini')&&this.classList.remove('mini')"><button class="ibtn x" onclick="event.stopPropagation();this.parentNode.classList.add('mini')"><span class="ms s18">close</span></button><b>Chosen · Option 1 + search · what changed vs. live</b><ul>
           <li>Floors listed right under each building (no 2nd "Geschoss" toggle) → 1 click less</li>
           <li>Status, organisation and counts on every site row</li>
           <li>Row actions on hover; “+” names what it adds (building / gate / platform / boundary)</li>
           <li>List ↔ map linked; sites without a location are flagged</li>
           <li><b>Jump-to search</b> (from Option 2): type, see sites / buildings / floors with their path, ↵ opens the floor. “/” focuses it. The list filters as you type too</li>
-          <li>Everything from live kept: filter by, sort, pin, map layers, OSM/Google, timeline, project overview</li>
+          <li>Everything from live kept: filter by, sort, pin, map layers, OSM/Google + Map/Satellite (one “map style” menu), timeline, project overview</li>
         </ul></div>
       </section>
       <nav class="rail">
@@ -180,8 +186,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=4"></script>
-<script src="shell.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="shell.js?v=5"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
@@ -192,7 +198,7 @@ const go = (s, b, f) => location.href = `a02-workspace.html?site=${s}&b=${encode
 function chips() {
   const n = k => SITES.filter(s => k === 'all' || siteStatus(s) === k).length;
   $('#chips').innerHTML = [['all', 'All'], ['active', 'Running'], ['upcoming', 'Upcoming'], ['done', 'Finished']]
-    .map(([k, t]) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${k}">${k !== 'all' ? `<i class="dot st-${k}"></i>` : ''}${t} · ${n(k)}</button>`).join('');
+    .map(([k, t]) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${k}">${k !== 'all' ? `<i class="dot st-${k}"></i>` : ''}${t}<span style="color:var(--t3);font-weight:400;margin-left:4px">${n(k)}</span></button>`).join('');
 }
 $('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; render(); };
 
@@ -280,8 +286,11 @@ const tiles = {
   sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' }),
 };
 tiles.map.addTo(map);
-$('#layer').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#layer button').forEach(x => x.classList.toggle('on', x === b)); Object.values(tiles).forEach(t => map.removeLayer(t)); tiles[b.dataset.l].addTo(map); };
-$('#prov').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#prov button').forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.p === 'google') toast('Google Map provider (as live)', 'map'); };
+let prov = 'OpenStreetMap', mlay = 'map';
+const msl = () => $('#mstyleL').textContent = `${prov} · ${mlay === 'sat' ? 'Satellite' : 'Map'}`;
+$('#mstyle').onclick = e => openMenu(e.currentTarget, [
+  ...['OpenStreetMap', 'Google Maps'].map(p => ({ label: p, icon: prov === p ? 'radio_button_checked' : 'radio_button_unchecked', do: () => { prov = p; if (p === 'Google Maps') toast('Google Maps provider (as live)', 'map'); msl(); } })), '-',
+  ...[['map', 'Map'], ['sat', 'Satellite']].map(([k, t]) => ({ label: t, icon: mlay === k ? 'radio_button_checked' : 'radio_button_unchecked', do: () => { mlay = k; Object.values(tiles).forEach(x => map.removeLayer(x)); tiles[k].addTo(map); msl(); } }))], 'right');
 let markers = {};
 function drawPins() {
   Object.values(markers).forEach(m => m.remove()); markers = {};
