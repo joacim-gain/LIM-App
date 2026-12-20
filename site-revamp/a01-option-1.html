@@ -8,27 +8,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=5">
+<link rel="stylesheet" href="shared.css?v=6">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
-.panel { width: 400px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
+.panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
 .p-head { padding: 16px 16px 0; display: flex; align-items: flex-start; gap: 12px; }
+.p-head > .sp { min-width: 0; }
 .p-head h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; }
 .p-head .addr { display: flex; align-items: center; gap: 4px; color: var(--t2); margin-top: 2px; }
 .p-head .addr .ms { font-size: 16px; color: var(--t3); }
-.tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 12px; }
-.tab { flex: 1; height: 40px; font-weight: 500; font-size: 13px; color: var(--t2); border-bottom: 2px solid transparent; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 16px; }
+.tab { flex: 1; height: 48px; font-weight: 500; font-size: 13px; color: var(--t2); border-bottom: 2px solid transparent; }
 .tab.on { color: var(--olive); border-color: var(--olive); }
-.tools { padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+.tools { padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
 .tools .r { display: flex; gap: 8px; align-items: center; }
 .tools .search { flex: 1; }
-.chips { display: flex; gap: 2px; background: var(--subtle); border-radius: 8px; padding: 3px; }
-.chips .chip { flex: 1; justify-content: center; border: 0; background: none; height: 28px; border-radius: 6px; padding: 0 6px; font-size: 12px; }
-.chips .chip.on { background: #fff; color: var(--t1); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 500; }
+.chips { display: flex; height: 32px; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.chips .chip { flex: 1; justify-content: center; border: 0; border-radius: 0; background: none; height: 100%; padding: 0 6px; font-size: 12px; color: #46494C; }
+.chips .chip + .chip { border-left: 1px solid var(--line); }
+.chips .chip:hover:not(.on) { background: var(--subtle); }
+.chips .chip.on { background: var(--olive-200); color: #46494C; font-weight: 500; }
+.chips .chip.on span { color: #46494C !important; }
 .list { flex: 1; min-height: 0; overflow: auto; padding-bottom: 72px; }
-.lh { padding: 14px 16px 4px; font-size: 12px; font-weight: 500; color: var(--t3); display: flex; align-items: center; gap: 6px; }
+.lh { padding: 16px 16px 8px; font-size: 12px; font-weight: 500; color: var(--t3); display: flex; align-items: center; gap: 6px; }
 .site { border-bottom: 1px solid #F0F0F1; }
-.s-row { display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 8px; cursor: pointer; position: relative; }
+.s-row { display: flex; align-items: center; gap: 8px; padding: 12px 8px; cursor: pointer; position: relative; }
 .s-row:hover { background: #FAFAFA; }
 .site.sel > .s-row { background: var(--olive-tint); box-shadow: inset 3px 0 0 var(--olive); }
 .s-row .chev { color: var(--t3); transition: transform .15s; }
@@ -44,16 +48,16 @@
 .pin.on { color: var(--olive); opacity: 1; }
 .s-pin-fixed { color: var(--olive); }
 .s-row:hover .s-pin-fixed { display: none; }
-.kids { display: none; padding: 0 0 10px 0; }
+.kids { display: none; padding: 0 0 8px 0; }
 .site.open .kids { display: block; }
-.g-h { display: flex; align-items: center; gap: 8px; height: 30px; padding: 4px 8px 0 40px; font-size: 12px; font-weight: 500; color: var(--t3); }
+.g-h { display: flex; align-items: center; gap: 8px; height: 32px; padding: 8px 8px 0 40px; font-size: 12px; font-weight: 500; color: var(--t3); }
 .g-h .ms { font-size: 16px; color: var(--t3); }
 .g-h .n { color: var(--t3); }
 .g-h .add { opacity: 0; margin-left: auto; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--olive); }
 .g-h .add:hover { background: var(--olive-50); }
 .kids:hover .g-h .add { opacity: 1; }
 .bld { margin: 0 8px 2px 36px; }
-.bld-h { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 4px; font-weight: 500; font-size: 13px; }
+.bld-h { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px; font-weight: 500; font-size: 13px; }
 .bld-h .n { font-weight: 400; color: var(--t3); font-size: 12px; }
 .fl { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 26px; border-radius: 6px; cursor: pointer; }
 .fl:hover { background: var(--olive-tint); }
@@ -86,21 +90,21 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 /* map */
 .mapwrap { flex: 1; min-width: 0; position: relative; }
 #map { position: absolute; inset: 0; background: #E8EBE4; }
-.m-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 500; display: flex; gap: 8px; pointer-events: none; }
+.m-top { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 500; display: flex; gap: 8px; pointer-events: none; }
 .m-top > * { pointer-events: auto; }
 .seg { display: flex; background: #fff; border-radius: 4px; box-shadow: var(--pop); overflow: hidden; }
 .seg button { height: 32px; padding: 0 12px; font-weight: 500; color: var(--t2); }
-.seg button.on { background: var(--olive); color: #fff; }
+.seg button.on { background: var(--olive-200); color: #46494C; }
 .m-btn { height: 32px; padding: 0 10px; background: #fff; border-radius: 4px; box-shadow: var(--pop); display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--t2); }
-.leaflet-top.leaflet-right { top: 46px; }
-.legend { position: absolute; left: 12px; bottom: 12px; z-index: 500; background: #fff; border-radius: 4px; box-shadow: var(--pop); padding: 8px 12px; display: flex; gap: 14px; color: var(--t2); }
+.leaflet-top.leaflet-right { top: 56px; right: 6px; }
+.legend { position: absolute; left: 16px; bottom: 16px; z-index: 500; background: #fff; border-radius: 4px; box-shadow: var(--pop); padding: 8px 12px; display: flex; gap: 14px; color: var(--t2); }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .pinm { width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.35); display: grid; place-items: center; }
 .pinm b { transform: rotate(45deg); color: #fff; font: 500 11px Roboto; }
 .pinm.active { background: var(--blue); } .pinm.upcoming { background: #A9A650; } .pinm.done { background: var(--green); }
 .pinm.sel { outline: 3px solid rgba(150,147,0,.55); outline-offset: 1px; }
 .leaflet-tooltip.lbl { font: 500 12px Roboto; color: var(--t1); border: 0; box-shadow: var(--pop); padding: 4px 8px; }
-.card { position: absolute; right: 12px; top: 56px; z-index: 600; width: 300px; background: #fff; border-radius: 6px; box-shadow: var(--menu); overflow: hidden; }
+.card { position: absolute; right: 16px; top: 64px; z-index: 600; width: 296px; background: #fff; border-radius: 6px; box-shadow: var(--menu); overflow: hidden; }
 .card .c-h { padding: 14px 16px 10px; display: flex; gap: 8px; align-items: flex-start; }
 .card h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 22px; }
 .card .c-s { display: flex; align-items: center; gap: 6px; color: var(--t2); margin-top: 2px; }
@@ -186,8 +190,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=5"></script>
-<script src="shell.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="shell.js?v=6"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
