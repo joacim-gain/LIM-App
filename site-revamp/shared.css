@@ -68,8 +68,8 @@ a { color: inherit; text-decoration: none; }
 .pill:hover:not(.on) { background: #DFDFE1; }
 .pill.on { background: var(--olive-200); color: #1C1C27; font-weight: 500; letter-spacing: .15px; }
 /* DS Navigation/Tabs/Tab · page-level · UPPERCASE type/button/uppercase 14/700/1.25 · selected surface olive-50 + olive underline */
-.dtab { height: 48px; padding: 0 16px; font-size: 14px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; color: #818187; border-bottom: 2px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.dtab.on { background: var(--olive-50); color: var(--olive); border-color: var(--olive); }
+.dtab { height: 40px; padding: 0 12px; font-size: 13px; font-weight: 500; letter-spacing: .4px; text-transform: uppercase; color: #818187; border-bottom: 2px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.dtab.on { color: var(--olive); font-weight: 600; border-color: var(--olive); } /* lighter than DS 14/700 + fill: user asked to match nearby text */
 /* DS Navigation/Breadcrumb · caption/medium 12 · links text-brand · current text-secondary, not a link */
 .bc { display: flex; align-items: center; gap: 2px; font-size: 12px; letter-spacing: .2px; color: rgba(0,0,0,.6); min-width: 0; }
 .bc a, .bc button { color: var(--olive); white-space: nowrap; }
@@ -115,11 +115,12 @@ kbd { font: 500 10px/14px Roboto, sans-serif; color: var(--t3); border: 1px soli
 .mk-tl { left: 16px; top: 16px; display: flex; gap: 8px; align-items: flex-start; }
 .mk-tr { right: 16px; top: 16px; }
 .mk-br { right: 16px; bottom: 52px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.mk-seg { display: flex; gap: 2px; padding: 3px; background: #fff; border-radius: 8px; box-shadow: var(--pop); }
+.mk-seg { display: flex; gap: 2px; padding: 3px; background: #EDF1F4; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.18); } /* = live LIM map-view-toggle */
 .mk-tl .mk-seg { position: static; }
-.mk-seg button { height: 32px; padding: 0 12px; border-radius: 6px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--t2); white-space: nowrap; }
-.mk-seg button:hover:not(.on) { background: var(--subtle); }
-.mk-seg button.on { background: var(--olive-200); color: #1C1C27; }
+.mk-seg button { height: 32px; padding: 0 16px; border-radius: 4px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; color: #262633; white-space: nowrap; }
+.mk-tl .mk-seg button { height: 28px; padding: 0 10px; font-size: 12px; color: #000; }
+.mk-seg button:hover:not(.on) { background: rgba(255,255,255,.6); }
+.mk-seg button.on { background: #FEFDFF; }
 .mk-seg .ms { font-size: 18px; color: #4A8F3A; } .mk-seg .ms.g { color: #E0453A; }
 .mk-b { width: 38px; height: 38px; border-radius: 8px; background: #fff; box-shadow: var(--pop); display: grid; place-items: center; color: var(--t1); }
 .mk-b:hover { background: var(--subtle); }

@@ -8,14 +8,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=12">
+<link rel="stylesheet" href="shared.css?v=13">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
 .v2 { flex: 1; min-width: 0; min-height: 0; display: flex; }
 /* navigator */
 .nv { width: 288px; flex: none; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; transition: width .15s; }
-.nv.min { width: 0; overflow: hidden; border: 0; }
+.nv.min { width: 0 !important; overflow: hidden; border: 0; }
+.nv-rz { width: 8px; margin: 0 -4px; flex: none; position: relative; z-index: 5; cursor: col-resize; }
+.nv-rz::after { content: ''; position: absolute; inset: 0 3px; background: transparent; transition: background .12s; }
+.nv-rz:hover::after, .nv-rz.on::after { background: var(--olive); }
+.nv.min + .nv-rz { display: none; }
+.v2.rz, .v2.rz * { cursor: col-resize !important; user-select: none; }
+.v2.rz .nv { transition: none; }
 .nv-h { padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
 .nv-h .r { display: flex; gap: 8px; align-items: center; }
 .nv-h .search { flex: 1; }
@@ -121,7 +127,7 @@
 .ins-h h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 22px; word-break: break-word; }
 .ins-h .sub { color: var(--t3); margin-top: 2px; }
 .ins-tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
-.ins-tabs .dtab { flex: 1; padding: 0 4px; font-size: 13px; letter-spacing: 1px; }
+.ins-tabs .dtab { flex: 1; padding: 0 4px; }
 .ins-b { flex: 1; min-height: 0; overflow: auto; }
 .blk { padding: 16px; border-bottom: 1px solid #F0F0F1; }
 .blk h4 { margin: 0 0 12px; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--t3); display: flex; align-items: center; gap: 6px; }
@@ -266,6 +272,7 @@ select.inp { padding-right: 4px; }
           </div>
           <div class="tree" id="tree"></div>
         </aside>
+        <div class="nv-rz" id="nvRz" title="Drag to resize · double-click to reset"></div>
         <div class="mc">
           <div class="bar" id="bar"></div>
           <div class="stg" id="stg"></div>
@@ -275,8 +282,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=12"></script>
-<script src="shell.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="shell.js?v=13"></script>
 <script>
 shell('v2-studio.html');
 // ================= state =================
@@ -861,6 +868,20 @@ addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; if (S.t
 addEventListener('resize', () => { if (S.level === 'floor' && S.lens === 'plan') fit(); });
 function renderAll() { renderNav(); renderBar(); renderStage(); renderSave(); popEl?.remove(); popEl = null; }
 route();
+// drag the navigator's right edge to resize it (220–560px), remembered per browser
+(() => {
+  const nv = $('#nv'), h = $('#nvRz'), v2 = $('.v2'), KEY = 'v2-nv-w';
+  const set = w => { nv.style.width = Math.max(220, Math.min(560, w)) + 'px'; };
+  const after = () => { S.fitNext = true; layoutStage(); map?.invalidateSize(); };
+  const saved = +localStorage.getItem(KEY); if (saved) set(saved);
+  h.onpointerdown = e => {
+    e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('on'); v2.classList.add('rz');
+    const x0 = e.clientX, w0 = nv.getBoundingClientRect().width;
+    h.onpointermove = ev => { set(w0 + ev.clientX - x0); layoutStage(); };
+    h.onpointerup = () => { h.onpointermove = h.onpointerup = null; h.classList.remove('on'); v2.classList.remove('rz'); localStorage.setItem(KEY, parseInt(nv.style.width)); after(); };
+  };
+  h.ondblclick = () => { nv.style.width = ''; localStorage.removeItem(KEY); after(); };
+})();
 </script>
 </body>
 </html>

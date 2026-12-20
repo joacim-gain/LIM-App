@@ -75,6 +75,8 @@ function mapKit(m, host, o = {}) {
     else if ('zi' in b.dataset) m.zoomIn(); else if ('zo' in b.dataset) m.zoomOut();
   };
   m.setMaxBounds(L.latLngBounds(SITE_REGION).pad(0.05)); m.setMinZoom(4); // only CH, DE, AT, FR
+  // narrow map: icon-only providers so the two top groups never overlap
+  new ResizeObserver(() => k.classList.toggle('compact', !!o.compact || host.clientWidth < 640)).observe(host);
   tiles(); draw();
   return st;
 }

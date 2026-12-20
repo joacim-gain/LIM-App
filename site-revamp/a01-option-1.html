@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=12">
+<link rel="stylesheet" href="shared.css?v=13">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -18,7 +18,7 @@
 .p-head .addr { display: flex; align-items: center; gap: 4px; color: var(--t2); margin-top: 2px; }
 .p-head .addr .ms { font-size: 16px; color: var(--t3); }
 .tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 16px; }
-.tabs .dtab { flex: 1; }
+.tabs .dtab { height: 40px; }
 .tools { padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
 .tools .r { display: flex; gap: 8px; align-items: center; }
 .tools .search { flex: 1; }
@@ -175,8 +175,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=12"></script>
-<script src="shell.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="shell.js?v=13"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
