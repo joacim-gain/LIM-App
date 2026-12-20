@@ -1,16 +1,16 @@
 // Shared shell: left nav, top bar, proposal switcher, toast, menu helpers.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const pl = (n, w) => `${n} ${n === 1 ? w : w.endsWith('y') && !/[aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'}`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function shell(page) {
   const nav = [['planning', 'Planning'], ['sites', 'Sites'], ['analysis', 'Analysis'], ['project', 'Project'], ['team', 'Team'], ['admin', 'Administrator'], ['upload', 'File Upload'], ['dms', 'DMS']];
   $('#sidenav').innerHTML = `<div class="sn-logo"><img src="assets/nav/lim-mark.svg" alt="LIM"></div><div class="sn-items">${
-    nav.map(([k, t]) => `<a class="sn-item${k === 'sites' ? ' active' : ''}" title="${t}" href="${k === 'sites' ? 'a01-option-1.html' : '#'}"><img src="assets/nav/${k}.svg" alt=""></a>`).join('')}</div>`;
+    nav.map(([k, t]) => `<a class="sn-item${k === 'sites' ? ' active' : ''}" title="${t}" href="${k === 'sites' ? (page.startsWith('v2') ? 'v2-sites.html' : 'a01-option-1.html') : '#'}"><img src="assets/nav/${k}.svg" alt=""></a>`).join('')}</div>`;
   $('#appbar').innerHTML = `<div class="ab-project">Viewing Project :<button class="ab-pick">Amazon<img src="assets/nav/caret-project.svg" alt=""></button></div>
     <div class="ab-right"><button class="ab-lang">EN<img src="assets/nav/caret-lang.svg" alt=""></button><div class="ab-user"><img src="assets/nav/avatar.png" alt=""></div></div>`;
-  const pages = [['index.html', 'Overview'], ['a01-option-1.html', 'V1 · Sites'], ['a02-workspace.html', 'V1 · Floor'], ['v2-studio.html', 'V2 · Site studio']];
+  const pages = [['index.html', 'Overview'], ['a01-option-1.html', 'V1 · Sites'], ['a02-workspace.html', 'V1 · Floor'], ['v2-sites.html', 'V2 · Sites'], ['v2-studio.html', 'V2 · Floor']];
   const p = document.createElement('div'); p.className = 'prop';
   p.innerHTML = `<span class="tag">Proposal<b></b></span>${pages.map(([h, t]) => `<a href="${h}" class="${h === page ? 'on' : ''}">${t}</a>`).join('')}<button class="x" title="Hide / show"><span class="ms s18">unfold_less</span></button>`;
   p.querySelector('.x').onclick = () => p.classList.toggle('min');

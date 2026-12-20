@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=8">
+<link rel="stylesheet" href="shared.css?v=9">
 <style>
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
 .ws { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
@@ -74,6 +74,33 @@
 .lr.base .tx b::after { content: 'BASE'; font-size: 9px; letter-spacing: .6px; color: var(--t3); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; margin-left: 6px; vertical-align: 1px; }
 .lp-f { padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
 .lp-f .obtn { flex: 1; }
+/* right: sticky icon rail (48) + docked panel (296) that opens to its left */
+.rail { width: 48px; flex: none; background: #fff; border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 4px; z-index: 4; }
+.rail button { width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center; color: var(--t2); position: relative; }
+.rail button:hover { background: var(--subtle); color: var(--t1); }
+.rail button.on { background: var(--olive-50); color: var(--olive-600); }
+.rail button.on::before { content: ''; position: absolute; right: -4px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--olive); }
+.rail .bdg { position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--olive); border: 2px solid #fff; display: none; }
+.rail button.flt .bdg { display: block; }
+.rail .rsep { width: 24px; height: 1px; background: var(--line); margin: 4px 0; }
+.dp { width: 296px; flex: none; display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line); min-height: 0; }
+.dp[hidden] { display: none; }
+.dp .pg { display: none; flex: 1; min-height: 0; flex-direction: column; }
+.dp .pg.on { display: flex; }
+.pg-h { height: 48px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; color: var(--t1); }
+.pg-h .n { font-weight: 400; color: var(--t3); letter-spacing: .4px; }
+.pg-tip { padding: 8px 16px 12px; color: var(--t3); font-size: 12px; border-top: 1px solid var(--line-2); }
+.fon { margin: 8px 8px 0; padding: 6px 6px 6px 10px; border-radius: 4px; background: var(--olive-50); color: var(--olive-600); display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.fon[hidden] { display: none; }
+.dp .rp { width: auto; border-left: 0; flex: 1; }
+.hr { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px 0 16px; cursor: pointer; border-left: 3px solid transparent; }
+.hr:hover { background: #F7F7F7; }
+.hr .ms { font-size: 18px; color: var(--t3); }
+.hr.cur { background: var(--olive-tint); border-left-color: var(--olive); font-weight: 500; }
+.hr.fut { color: var(--t3); }
+.hr small { margin-left: auto; color: var(--green); display: flex; align-items: center; gap: 2px; }
+.li-f { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px; cursor: pointer; }
+.li-f:hover { background: #F7F7F7; }
 /* tool strip */
 .tools { width: 56px; flex: none; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 8px; z-index: 3; }
 .tool { width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center; color: var(--t2); position: relative; }
@@ -298,19 +325,6 @@ select.inp { padding-right: 4px; }
           <span id="saveBox" style="display:flex;align-items:center;gap:6px;margin-left:4px"></span>
         </div>
         <div class="wrow">
-          <aside class="lp">
-            <div class="ptabs" id="ptabs"><button data-t="zones" class="dtab on">Zones <span class="n" id="nz"></span></button><button data-t="layers" class="dtab">Layers <span class="n" id="nl"></span></button></div>
-            <div id="tabZones" style="display:flex;flex-direction:column;flex:1;min-height:0">
-              <div class="lp-tools"><label class="search"><span class="ms s18">search</span><input id="zq" placeholder="Search zones"></label>
-                <button class="ibtn" id="ztype" title="Filter by zone type"><span class="ms s18">filter_alt</span></button></div>
-              <div class="lp-b" id="zlist"></div>
-              <div class="lp-f"><button class="obtn" id="newZone"><span class="ms s18">add</span>New zone</button></div>
-            </div>
-            <div id="tabLayers" style="display:none;flex-direction:column;flex:1;min-height:0">
-              <div class="lp-b" id="llist"></div>
-              <div class="lp-f"><button class="obtn" id="addShapeL"><span class="ms s18">category</span>Shape layer</button><button class="obtn" id="addImgL"><span class="ms s18">image</span>Image layer</button></div>
-            </div>
-          </aside>
           <div class="tools" id="tools"></div>
           <div class="cc">
             <div class="opt" id="opt"></div>
@@ -330,15 +344,49 @@ select.inp { padding-right: 4px; }
             </div>
             <div class="sbar" id="sbar"></div>
           </div>
-          <aside class="rp" id="rp"><div class="rp-h" id="rph"></div><div class="rp-b" id="rpb"></div></aside>
+          <!-- right side, like Photocraft: panels open to the LEFT of a sticky icon rail; the rail is never covered -->
+          <aside class="dp" id="dp">
+            <div class="pg" data-pg="props"><div class="rp" id="rp"><div class="rp-h" id="rph"></div><div class="rp-b" id="rpb"></div></div></div>
+            <div class="pg" data-pg="zones">
+              <div class="pg-h">Zones <span class="n" id="nz"></span><span class="sp"></span><button class="ibtn" data-close title="Close panel"><span class="ms s18">close</span></button></div>
+              <div class="lp-tools"><label class="search"><span class="ms s18">search</span><input id="zq" placeholder="Search zones"></label></div>
+              <div class="fon" id="fon" hidden></div>
+              <div class="lp-b" id="zlist"></div>
+              <div class="lp-f"><button class="obtn" id="newZone"><span class="ms s18">add</span>New zone</button></div>
+            </div>
+            <div class="pg" data-pg="layers">
+              <div class="pg-h">Layers <span class="n" id="nl"></span><span class="sp"></span><button class="ibtn" data-close title="Close panel"><span class="ms s18">close</span></button></div>
+              <div class="lp-b" id="llist"></div>
+              <div class="lp-f"><button class="obtn" id="addShapeL"><span class="ms s18">category</span>Shape layer</button><button class="obtn" id="addImgL"><span class="ms s18">image</span>Image layer</button></div>
+            </div>
+            <div class="pg" data-pg="filter">
+              <div class="pg-h">Zone type filter<span class="sp"></span><button class="ibtn" data-close title="Close panel"><span class="ms s18">close</span></button></div>
+              <div class="lp-b" id="fpage"></div>
+              <div class="lp-f"><button class="tbtn" id="fReset">Reset</button><span class="sp"></span><button class="pbtn" id="fApply">Apply</button></div>
+            </div>
+            <div class="pg" data-pg="history">
+              <div class="pg-h">History<span class="sp"></span><button class="ibtn" data-close title="Close panel"><span class="ms s18">close</span></button></div>
+              <div class="lp-b" id="hlist"></div>
+              <div class="pg-tip">Click a step to go back to it. Saving keeps the step you are on.</div>
+            </div>
+          </aside>
+          <nav class="rail" id="rail">
+            <button data-p="props" title="Properties"><span class="ms">view_sidebar</span></button>
+            <button data-p="zones" title="Zones"><span class="ms">format_list_numbered</span></button>
+            <button data-p="layers" title="Layers"><span class="ms">layers</span></button>
+            <button data-p="filter" title="Zone type filter"><span class="ms">filter_alt</span><i class="bdg"></i></button>
+            <i class="rsep"></i>
+            <button data-p="history" title="History"><span class="ms">history</span></button>
+            <button data-p="note" title="Floor note"><span class="ms">note_add</span></button>
+          </nav>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<script src="data.js?v=8"></script>
-<script src="shell.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="shell.js?v=9"></script>
 <script>
 shell('a02-workspace.html');
 const P = new URLSearchParams(location.search);
@@ -355,11 +403,11 @@ let floorNote = FLOOR_NOTE;
 // ---------- state ----------
 const S = { mode: REAL ? 'view' : 'edit', tool: 'select', sel: null, actSel: null, dockOpen: false, layer: REAL ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
   zoom: 1, tx: 0, ty: 0, hidden: new Set(), lockedZ: new Set(), typeFilter: null, q: '', aq: '', aflt: { within: false, notlinked: false }, group: 'none', scale: 'month',
-  closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, week: null, multi: false };
-let saved = snapshot(), hist = [saved], hi = 0;
+  closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, pane: 'zones', fsel: null, week: null, multi: false };
+let saved = snapshot(), hist = [saved], hi = 0, histL = ['Opened floor'];
 function snapshot() { return JSON.stringify({ zones, layers, links: acts.map(a => a.zones), floorNote }); }
 function restore(js) { const o = JSON.parse(js); zones = o.zones; layers = o.layers; acts.forEach((a, i) => a.zones = o.links[i]); floorNote = o.floorNote; if (S.sel && !zones.find(z => z.id === S.sel)) S.sel = null; }
-function commit() { const s = snapshot(); if (s === hist[hi]) return; hist = hist.slice(0, hi + 1); hist.push(s); hi = hist.length - 1; renderAll(); }
+function commit() { const s = snapshot(); if (s === hist[hi]) return; const l = hlabel(hist[hi], s); hist = hist.slice(0, hi + 1); histL = histL.slice(0, hi + 1); hist.push(s); histL.push(l); hi = hist.length - 1; renderAll(); }
 function undo() { if (hi > 0) { hi--; restore(hist[hi]); renderAll(); } }
 function redo() { if (hi < hist.length - 1) { hi++; restore(hist[hi]); renderAll(); } }
 const zone = id => zones.find(z => z.id === id);
@@ -397,7 +445,7 @@ function setPreset(p) { if (p === 'link') return setTask('link'); S.dockOpen = f
 $('#mode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setTask(b.dataset.m); };
 $('#undo').onclick = undo; $('#redo').onclick = redo;
 function save() { saved = snapshot(); renderAll(); toast('Zones and activity links saved'); }
-function discard() { restore(saved); hist.push(saved); hi = hist.length - 1; renderAll(); toast('Changes discarded', 'undo'); }
+function discard() { restore(saved); hist = hist.slice(0, hi + 1); histL = histL.slice(0, hi + 1); hist.push(saved); histL.push('Changes discarded'); hi = hist.length - 1; renderAll(); toast('Changes discarded', 'undo'); }
 $('#help').onclick = e => { e.stopPropagation(); const old = $('.help-pop'); if (old) return old.remove();
   const p = document.createElement('div'); p.className = 'help-pop'; const r = e.currentTarget.getBoundingClientRect(); p.style.right = (innerWidth - r.right) + 'px'; p.style.top = (r.bottom + 6) + 'px';
   p.innerHTML = `<h4>Pick a task at the top</h4><p><b>View</b> to look around · <b>Edit zones</b> to draw and fill in details · <b>Link activities</b> to tick activities for the selected zone, or drag one onto any zone.</p>
@@ -409,18 +457,52 @@ $('#floorMenu').onclick = e => openMenu(e.currentTarget, [
   { label: 'Recurring reports', icon: 'sync', do: () => toast('Recurring reports (as live)', 'sync') },
   { label: 'Copy shapes', icon: 'content_copy', do: () => toast('Copy shapes to another floor (as live)', 'content_copy') },
   { label: 'Export zone info', icon: 'save', do: () => toast('Zone info exported (as live)', 'save') }, '-',
-  { label: 'Floor note', icon: 'sticky_note_2', do: () => { S.sel = null; S.actSel = null; S.secClosed.delete('fNote'); renderAll(); $('#floorNoteIn')?.focus(); } }], 'right');
+  { label: 'Floor note', icon: 'sticky_note_2', do: () => setPane('note') }], 'right');
 
 // ---------- left panel ----------
-$('#ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; $$('#ptabs button').forEach(x => x.classList.toggle('on', x === b));
-  $('#tabZones').style.display = b.dataset.t === 'zones' ? 'flex' : 'none'; $('#tabLayers').style.display = b.dataset.t === 'layers' ? 'flex' : 'none'; };
+// ---------- right rail: one panel at a time, opens to the left of the rail ----------
+function setPane(p) {
+  if (p === 'note') { S.sel = null; S.actSel = null; S.secClosed.delete('fNote'); S.pane = 'props'; renderAll(); setTimeout(() => $('#floorNoteIn')?.focus(), 0); return; }
+  S.pane = S.pane === p ? null : p; if (S.pane === 'filter') S.fsel = S.typeFilter ? new Set(S.typeFilter) : new Set(ZTYPES);
+  renderAll(); requestAnimationFrame(() => placeCtx());
+}
+function rail() {
+  $('#dp').hidden = !S.pane;
+  $$('#dp .pg').forEach(g => g.classList.toggle('on', g.dataset.pg === S.pane));
+  $$('#rail [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === S.pane));
+  $('#rail [data-p="filter"]').classList.toggle('flt', !!S.typeFilter);
+  if (S.pane === 'filter') fpage();
+  if (S.pane === 'history') hlist();
+}
+$('#rail').onclick = e => { const b = e.target.closest('[data-p]'); if (b) setPane(b.dataset.p); };
+$('#dp').addEventListener('click', e => { if (e.target.closest('[data-close]')) { S.pane = null; renderAll(); requestAnimationFrame(() => placeCtx()); } });
+function fpage() {
+  const sel = S.fsel;
+  $('#fpage').innerHTML = `<div class="li-f" data-all><span class="cb${sel.size === ZTYPES.length ? ' on' : sel.size ? ' mix' : ''}"></span><b style="font-weight:500">Select all</b></div>
+    ${ZTYPES.map(t => { const n = zones.filter(z => z.type === t).length; return `<div class="li-f" data-t="${esc(t)}"><span class="cb${sel.has(t) ? ' on' : ''}"></span><span class="sp">${esc(t)}</span><small class="muted">${n || ''}</small></div>`; }).join('')}`;
+}
+$('#fpage').onclick = e => { const sel = S.fsel;
+  if (e.target.closest('[data-all]')) { sel.size === ZTYPES.length ? sel.clear() : ZTYPES.forEach(t => sel.add(t)); return fpage(); }
+  const t = e.target.closest('[data-t]'); if (t) { sel.has(t.dataset.t) ? sel.delete(t.dataset.t) : sel.add(t.dataset.t); fpage(); } };
+$('#fReset').onclick = () => { S.typeFilter = null; S.fsel = new Set(ZTYPES); renderAll(); toast('Showing all zone types', 'filter_alt_off'); };
+$('#fApply').onclick = () => { S.typeFilter = S.fsel.size === ZTYPES.length ? null : new Set(S.fsel); S.pane = 'zones'; renderAll(); };
+const HIC = { 'Opened floor': 'folder_open', 'Zone added': 'add_box', 'Zone deleted': 'delete', 'Zone edited': 'edit', 'Activity links changed': 'link', 'Layers changed': 'layers', 'Floor note edited': 'sticky_note_2', 'Changes discarded': 'undo' };
+function hlabel(a, b) { const o = JSON.parse(a), n = JSON.parse(b);
+  if (n.zones.length > o.zones.length) return 'Zone added'; if (n.zones.length < o.zones.length) return 'Zone deleted';
+  if (JSON.stringify(n.links) !== JSON.stringify(o.links)) return 'Activity links changed'; if (JSON.stringify(n.layers) !== JSON.stringify(o.layers)) return 'Layers changed';
+  if (n.floorNote !== o.floorNote) return 'Floor note edited'; return 'Zone edited'; }
+function hlist() {
+  $('#hlist').innerHTML = hist.map((h, i) => `<div class="hr${i === hi ? ' cur' : ''}${i > hi ? ' fut' : ''}" data-h="${i}"><span class="ms">${HIC[histL[i]] || 'edit'}</span>${histL[i]}${h === saved ? '<small><span class="ms" style="font-size:14px;color:var(--green)">check_circle</span>Saved</small>' : ''}</div>`).join('');
+}
+$('#hlist').onclick = e => { const r = e.target.closest('[data-h]'); if (!r) return; hi = +r.dataset.h; restore(hist[hi]); renderAll(); };
 $('#zq').oninput = e => { S.q = e.target.value.trim().toLowerCase(); zlist(); };
 function activeIn(z) { if (!S.week) return true; return z.start <= S.week.end && z.end >= S.week.start; }
 function zlist() {
   $('#nz').textContent = zones.length; $('#nl').textContent = layers.length;
   const vis = zones.filter(z => (!S.q || z.name.toLowerCase().includes(S.q)) && (!S.typeFilter || S.typeFilter.has(z.type)));
   const types = [...new Set(vis.map(z => z.type))];
-  $('#ztype').classList.toggle('on', !!S.typeFilter);
+  $('#fon').hidden = !S.typeFilter; if (S.typeFilter) $('#fon').innerHTML = `<span class="ms s16">filter_alt</span>${S.typeFilter.size} of ${ZTYPES.length} zone types<span class="sp"></span><button class="tbtn" id="fClr" style="height:24px;padding:0 6px">Clear</button>`;
+  if (S.typeFilter) $('#fClr').onclick = () => { S.typeFilter = null; renderAll(); };
   $('#newZone').parentNode.style.display = EDIT() ? 'flex' : 'none'; $('#addShapeL').parentNode.style.display = EDIT() ? 'flex' : 'none';
   $('#zlist').innerHTML = types.map(t => `<div class="tg">${esc(t)}<span style="font-weight:400">${vis.filter(z => z.type === t).length}</span></div>` + vis.filter(z => z.type === t).sort((a, b) => a.no - b.no).map(z => {
     const n = linked(z.id).length, hid = S.hidden.has(z.id), lck = S.lockedZ.has(z.id);
@@ -439,7 +521,7 @@ $('#zlist').onclick = e => {
   if (e.target.closest('[data-eye]')) { S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); if (S.hidden.has(id) && S.sel === id) S.sel = null; return renderAll(); }
   if (e.target.closest('[data-lock]')) { S.lockedZ.has(id) ? S.lockedZ.delete(id) : S.lockedZ.add(id); return renderAll(); }
   if (e.target.closest('[data-zm]')) return zoneMenu(e.target.closest('[data-zm]'), id);
-  select(id); focusZone(id);
+  select(id, true); focusZone(id);
 };
 $('#zlist').onmouseover = e => { const r = e.target.closest('[data-z]'); $$('.zone').forEach(g => g.classList.toggle('hl', !!r && g.dataset.z === r.dataset.z && S.sel !== r.dataset.z)); };
 $('#zlist').onmouseleave = () => $$('.zone.hl').forEach(g => g.classList.remove('hl'));
@@ -452,24 +534,6 @@ function zoneMenu(anchor, id) {
     { label: 'Bring to front', icon: 'flip_to_front', do: () => { zones = zones.filter(x => x !== z).concat(z); commit(); } }, '-',
     { label: 'Delete zone', icon: 'delete', danger: true, kbd: '⌫', do: () => del(id) }], 'right');
 }
-$('#ztype').onclick = e => {
-  closeMenu(); $('.pop')?.remove();
-  const p = document.createElement('div'); p.className = 'pop'; const r = e.currentTarget.getBoundingClientRect();
-  p.style.left = r.left + 'px'; p.style.top = (r.bottom + 4) + 'px';
-  const sel = S.typeFilter ? new Set(S.typeFilter) : new Set(ZTYPES);
-  const draw = () => p.innerHTML = `<div class="pop-h">Zone type<span class="sp"></span><button class="ibtn" data-x><span class="ms s18">close</span></button></div><div class="pop-b">
-    <div class="li" data-all><span class="cb${sel.size === ZTYPES.length ? ' on' : sel.size ? ' mix' : ''}"></span><b style="font-weight:500">Select all</b></div>
-    ${ZTYPES.map(t => { const n = zones.filter(z => z.type === t).length; return `<div class="li" data-t="${esc(t)}"><span class="cb${sel.has(t) ? ' on' : ''}"></span><span class="sp">${esc(t)}</span><small class="muted">${n || ''}</small></div>`; }).join('')}</div>
-    <div class="pop-f"><button class="tbtn" data-reset>Reset</button><button class="pbtn" data-apply>Apply</button></div>`;
-  draw(); document.body.appendChild(p);
-  p.onclick = ev => {
-    if (ev.target.closest('[data-x]')) return p.remove();
-    if (ev.target.closest('[data-all]')) { sel.size === ZTYPES.length ? sel.clear() : ZTYPES.forEach(t => sel.add(t)); return draw(); }
-    const t = ev.target.closest('[data-t]'); if (t) { sel.has(t.dataset.t) ? sel.delete(t.dataset.t) : sel.add(t.dataset.t); return draw(); }
-    if (ev.target.closest('[data-reset]')) { S.typeFilter = null; p.remove(); return renderAll(); }
-    if (ev.target.closest('[data-apply]')) { S.typeFilter = sel.size === ZTYPES.length ? null : sel; p.remove(); renderAll(); }
-  };
-};
 function llist() {
   $('#llist').innerHTML = layers.map(l => `<div class="lr${S.layer === l.id ? ' sel' : ''}${l.base ? ' base' : ''}" data-l="${l.id}" title="${esc(l.name)}">
     <span class="th"><span class="ms s18">${l.kind === 'image' ? 'image' : 'category'}</span></span>
@@ -641,7 +705,7 @@ function duplicate(id) { const z = zone(id); const n = structuredClone(z); n.id 
   n.shapes = n.shapes.map(s => s.k === 'circle' ? { ...s, cx: s.cx + 20, cy: s.cy + 20 } : s.k === 'rect' ? { ...s, x: s.x + 20, y: s.y + 20 } : { ...s, pts: s.pts.map(([x, y]) => [x + 20, y + 20]) });
   zones.push(n); S.sel = n.id; commit(); toast(`“${z.name}” duplicated`, 'content_copy'); }
 function del(id) { const z = zone(id); zones = zones.filter(x => x !== z); acts.forEach(a => a.zones = a.zones.filter(x => x !== id)); if (S.sel === id) S.sel = null; commit(); toast(`Zone “${z.name || z.no}” deleted`, 'delete', ['Undo', undo]); }
-function select(id) { const ch = S.sel !== id; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); if (ch) scrollToday(); }
+function select(id, keep) { const ch = S.sel !== id; if (!keep && S.pane !== 'props' && id) S.pane = 'props'; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); if (ch) scrollToday(); }
 // contextual task bar under the selected zone
 function placeCtx() {
   const c = $('#ctx'), z = zone(S.sel);
@@ -676,8 +740,7 @@ function toggleScrub() {
 function sec(id, title, body, n = '') { return `<div class="sec${S.secClosed.has(id) ? ' closed' : ''}" data-sec="${id}"><button class="sec-h"><span class="ms chev">expand_more</span>${title}<span class="n">${n}</span></button><div class="sec-b">${body}</div></div>`; }
 const ro = v => `<div class="ro${v ? '' : ' empty'}">${v ? esc(v) : '—'}</div>`;
 function props() {
-  const rp = $('#rp'); rp.classList.toggle('min', S.rpMin);
-  const colBtn = `<button class="ibtn rp-col" id="rpCol" title="${S.rpMin ? 'Expand' : 'Collapse'} panel"><span class="ms s18">${S.rpMin ? 'chevron_left' : 'chevron_right'}</span></button>`;
+  const colBtn = `<button class="ibtn rp-col" data-close title="Close panel"><span class="ms s18">close</span></button>`;
   const a = acts.find(x => x.id === S.actSel), z = zone(S.sel);
   if (a) {
     $('#rph').innerHTML = `<span class="ms" style="color:var(--t3)">assignment</span><span class="t"><b class="ell">${esc(a.name)}</b><small>Activity · ${a.status}</small></span>${colBtn}`;
@@ -737,7 +800,6 @@ function props() {
       + `<div class="empty-p"><span class="ms">touch_app</span>Click a zone on the plan or in the list.</div>`;
     $('#fnSave').onclick = () => { floorNote = $('#floorNoteIn').value; commit(); toast('Floor note saved to draft', 'note_add'); };
   }
-  $('#rpCol').onclick = () => { S.rpMin = !S.rpMin; props(); setTimeout(() => placeCtx(), 200); };
   $$('#rpb [data-sec] > .sec-h').forEach(h => h.onclick = () => { const id = h.parentNode.dataset.sec; S.secClosed.has(id) ? S.secClosed.delete(id) : S.secClosed.add(id); h.parentNode.classList.toggle('closed'); });
   $$('#rpb [data-unlink]').forEach(b => b.onclick = () => { a.zones = a.zones.filter(x => x !== b.dataset.unlink); commit(); });
   $('#aToggle') && ($('#aToggle').onclick = () => { toggleLink(a.id, z.id); });
@@ -875,7 +937,7 @@ addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 't') toggleScrub();
 });
 
-function renderAll() { header(); zlist(); llist(); tools(); opt(); drawSvg(); props(); dock(); sbar(); }
+function renderAll() { header(); rail(); zlist(); llist(); tools(); opt(); drawSvg(); props(); dock(); sbar(); }
 applyDock(); renderAll(); requestAnimationFrame(() => { fit(); scrollToday(); });
 new ResizeObserver(() => placeCtx()).observe(cv);
 </script>

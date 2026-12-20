@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=8">
+<link rel="stylesheet" href="shared.css?v=9">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: 100vh; }
@@ -55,28 +55,27 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <h1>LIM Site module · Revamp proposal</h1>
       <p class="lead">A separate proposal; nothing in the live app or the current demos changes. The live stage app (project “Amazon”) was the reference for data and features, so every site, floor, zone field and tool that exists today has a place here. Main goals: <b>easier navigation</b> and a <b>calmer activity-linking flow</b>, using the way Photoshop keeps many tools on one screen.</p>
 
-      <h2 style="margin-top:32px"><span class="ms">looks_one</span>Version 1 · Polished: today’s screens, made calmer</h2>
+      <h2 style="margin-top:32px"><span class="ms">looks_one</span>Version 1 · Polished: Sites → Floor, today’s screens made calmer</h2>
       <div class="cards" style="grid-template-columns:repeat(2,1fr);margin-top:0">
         <a class="card" href="a01-option-1.html"><span class="tag">V1 · Sites</span><h3>Sites list + map, polished</h3><p>Today’s layout kept, with jump-to search: type, see each match with its path, Enter opens the floor. Floors sit right under each building, every row shows status and counts, list and map are linked.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
-        <a class="card" href="a02-workspace.html?site=avebida&b=Building%20A&f=Tet%20Floor"><span class="tag">V1 · Floor</span><h3>One floor workspace</h3><p>Photoshop model: Zones/Layers · tool strip · options bar · canvas · Properties · Activities dock, with one task switch View · Edit zones · Link activities and one Save.</p><span class="go">Open Tet Floor<span class="ms s18">arrow_forward</span></span></a>
+        <a class="card" href="a02-workspace.html?site=avebida&b=Building%20A&f=Tet%20Floor"><span class="tag">V1 · Floor</span><h3>One floor workspace</h3><p>Photocraft model: tool strip left · canvas · Activities dock, and a <b>sticky icon rail on the right</b> (Properties, Zones, Layers, Zone type filter, History, Floor note). Each icon opens its panel to the left of the rail, so the rail is never covered. One task switch View · Edit zones · Link activities and one Save.</p><span class="go">Open Tet Floor<span class="ms s18">arrow_forward</span></span></a>
       </div>
-      <h2><span class="ms">looks_two</span>Version 2 · Site studio: one page for the whole module</h2>
-      <div class="cards" style="grid-template-columns:1fr;margin-top:0">
-        <a class="card" href="v2-studio.html#/avebida/Building%20A/Tet%20Floor/plan" style="border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)"><span class="tag">V2 · Site studio · my own direction</span><h3>Navigator + one stage that changes with the level</h3>
-          <p>A Navigator tree on the left stays on every screen (Project › Site › Building › Floor › Zones), so you never go back to a list. The stage shows the level you are on: <b>Project</b> = map of sites · <b>Site</b> = buildings as floor stacks · <b>Floor</b> = three lenses on the same zones: <b>Plan</b> (draw, drag an activity onto a zone), <b>Schedule</b> (one row per zone over time, drop activities into a row) and <b>Matrix</b> (activities × zones, one tick links). ⌘K jumps to any site, floor, zone or activity. One floating Save for the floor.</p>
-          <span class="go">Open Tet Floor in V2<span class="ms s18">arrow_forward</span></span></a>
+      <h2><span class="ms">looks_two</span>Version 2 · Explorer: Sites → Floor, a different way in and a different workspace</h2>
+      <div class="cards" style="grid-template-columns:repeat(2,1fr);margin-top:0">
+        <a class="card" href="v2-sites.html"><span class="tag">V2 · Sites</span><h3>Explorer ⇄ Map</h3><p>Site › Building › Floor side by side in columns with a live preview (site map and counts, building as a floor stack, floor plan with zones). Switch to <b>Map</b> at the top to see every site on the map; pick one and you are back in the explorer on that site. “/” jumps to any site, building or floor; recent floors are one click.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
+        <a class="card" href="v2-studio.html#/avebida/Building%20A/Tet%20Floor/plan"><span class="tag">V2 · Floor</span><h3>Floor workspace with three lenses</h3><p>The same zones three ways: <b>Plan</b> (draw, drag an activity onto a zone), <b>Schedule</b> (one row per zone over time, drop activities into a row) and <b>Matrix</b> (activities × zones, one tick links). Navigator tree on the left, inspector on the right, ⌘K for zones and activities, one floating Save.</p><span class="go">Open Tet Floor<span class="ms s18">arrow_forward</span></span></a>
       </div>
 
       <h2><span class="ms">compare</span>V1 and V2 side by side</h2>
       <table>
-        <tr><th></th><th>Version 1 · Polished</th><th>Version 2 · Site studio</th></tr>
-        <tr><td>Idea</td><td>Keep today’s two screens, make each calmer (Photoshop model)</td><td>One page; the level you are on decides what the stage shows</td></tr>
-        <tr><td>Find a floor</td><td>Sites list → building → floor, or jump-to search (/)</td><td>Navigator tree on every screen, or ⌘K from anywhere (also zones and activities)</td></tr>
-        <tr><td>Site overview</td><td>List row + map; details in a card</td><td>Site page: status, dates, location, map, buildings as floor stacks with zone counts</td></tr>
+        <tr><th></th><th>Version 1 · Polished</th><th>Version 2 · Explorer</th></tr>
+        <tr><td>Idea</td><td>Keep today’s two screens, make each calmer (Photocraft model)</td><td>Columns to drill in, a map to look around, and a floor you can see three ways</td></tr>
+        <tr><td>Find a floor</td><td>Sites list → building → floor, or jump-to search (/)</td><td>Explorer columns Site › Building › Floor, or Map → pick a site, or “/” search; in the floor, ⌘K and the Navigator</td></tr>
+        <tr><td>Site overview</td><td>List row + map; details in a card</td><td>Explorer preview: status, dates, location map, counts; building as a floor stack</td></tr>
         <tr><td>Floor modes</td><td>Tasks: View · Edit zones · Link activities</td><td>Lenses: Plan · Schedule · Matrix (editing happens in Plan, linking in all three)</td></tr>
         <tr><td>Linking</td><td>Select zone → Activities dock (tree + timeline), tick or drag</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · tick in the zone’s Activities tab</td></tr>
         <tr><td>Best for</td><td>Teams who know today’s app; smallest change for dev</td><td>Planners linking many activities to many zones at once; fewer clicks, more new to learn</td></tr>
-        <tr><td>Zone fields</td><td>Properties panel (right), sections</td><td>Inspector (right) with tabs Details · Activities · Files</td></tr>
+        <tr><td>Zone fields</td><td>Properties panel from the right rail, sections</td><td>Inspector (right) with tabs Details · Activities · Files</td></tr>
         <tr><td>Saving</td><td>Save / Discard in the header</td><td>Floating save bar with the number of changes; ⌘S; undo/redo</td></tr>
       </table>
 
@@ -112,16 +111,16 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <h2><span class="ms">checklist</span>Nothing missed · live feature → where it is now</h2>
       <table>
         <tr><th>Live (stage)</th><th>Version 1</th><th>Version 2</th></tr>
-        <tr><td>Sites list: search, “Filter nach: Namen”, sort, pin, + add, open site</td><td><span class="ms ok">check</span> A01: search (+ jump-to results with path), Filter by (name / organisation / location), sort, pin (Pinned group), add per category, open site details</td><td><span class="ms ok">check</span> Navigator filter + status menu, ⌘K jump, Pinned group, + Site (dialog), site ⋮: pin, edit, add, delete</td></tr>
-        <tr><td>Site tree: BUILDING / GATES / LOGISTIC PLATFORM, Boundary in data</td><td><span class="ms ok">check</span> All four categories with counts and a labelled “+”; floors shown with their zone counts</td><td><span class="ms ok">check</span> Site page: Buildings (floor stacks) + Gates / logistic platforms / boundaries, Add menu</td></tr>
-        <tr><td>Map: OSM / Google, Map / Satellite, search, zoom, fit</td><td><span class="ms ok">check</span> A01 Option 1 map toolbar; status-coloured pins; “Show all sites”; sites without a location are flagged</td><td><span class="ms ok">check</span> Project map: Map / Satellite, address search, status pins with popup → Open site</td></tr>
+        <tr><td>Sites list: search, “Filter nach: Namen”, sort, pin, + add, open site</td><td><span class="ms ok">check</span> A01: search (+ jump-to results with path), Filter by (name / organisation / location), sort, pin (Pinned group), add per category, open site details</td><td><span class="ms ok">check</span> V2 Sites column: status pills, sort, pinned first, “/” jump with path, + Site, site ⋮: pin, edit, add, delete</td></tr>
+        <tr><td>Site tree: BUILDING / GATES / LOGISTIC PLATFORM, Boundary in data</td><td><span class="ms ok">check</span> All four categories with counts and a labelled “+”; floors shown with their zone counts</td><td><span class="ms ok">check</span> Explorer column 2: Buildings, Gates, Logistic platforms with counts and “+”; building preview = floor stack</td></tr>
+        <tr><td>Map: OSM / Google, Map / Satellite, search, zoom, fit</td><td><span class="ms ok">check</span> A01 Option 1 map toolbar; status-coloured pins; “Show all sites”; sites without a location are flagged</td><td><span class="ms ok">check</span> Map view: Map / Satellite, zoom, status pins with popup → Open in explorer, legend filters by status, sites without a location listed</td></tr>
         <tr><td>Map layer list (public space, facilities, green space…)</td><td><span class="ms ok">check</span> A01 right rail → Map layers (same groups and items)</td><td><span class="ms ok" style="color:var(--t3)">remove</span> Not in V2 yet (would sit on the project map like V1)</td></tr>
-        <tr><td>Project overview tree (right rail)</td><td><span class="ms ok">check</span> V1 Sites rail. Floor breadcrumb switches building / floor</td><td><span class="ms ok">check</span> The Navigator is this tree, on every screen</td></tr>
-        <tr><td>Floor: zone list grouped by type, search, legend numbers</td><td><span class="ms ok">check</span> A02 Zones tab (+ show/hide, lock, linked count, ⋮ menu)</td><td><span class="ms ok">check</span> Navigator lists the floor’s zones; Plan inspector lists them with linked counts</td></tr>
-        <tr><td>Zone type filter (18 types, Select all)</td><td><span class="ms ok">check</span> A02 Zones tab filter pop-up with Select all / Reset / Apply</td><td><span class="ms ok" style="color:var(--t3)">remove</span> Not in V2 yet (Navigator filter covers names)</td></tr>
-        <tr><td>Layer Manager (image / shape layers, opacity, lock, visibility, add)</td><td><span class="ms ok">check</span> A02 Layers tab; active layer in the options bar and status bar</td><td><span class="ms ok">check</span> Plan toolbar → Layers pop-up: lock, show/hide, active layer, add shape / image layer</td></tr>
+        <tr><td>Project overview tree (right rail)</td><td><span class="ms ok">check</span> V1 Sites rail. Floor breadcrumb switches building / floor</td><td><span class="ms ok">check</span> The explorer columns are this tree; in the floor the Navigator keeps it on screen</td></tr>
+        <tr><td>Floor: zone list grouped by type, search, legend numbers</td><td><span class="ms ok">check</span> V1 Floor right rail → Zones (+ show/hide, lock, linked count, ⋮ menu)</td><td><span class="ms ok">check</span> Navigator lists the floor’s zones; Plan inspector lists them with linked counts</td></tr>
+        <tr><td>Zone type filter (18 types, Select all)</td><td><span class="ms ok">check</span> V1 Floor right rail → Zone type filter with Select all / Reset / Apply</td><td><span class="ms ok" style="color:var(--t3)">remove</span> Not in V2 yet (Navigator filter covers names)</td></tr>
+        <tr><td>Layer Manager (image / shape layers, opacity, lock, visibility, add)</td><td><span class="ms ok">check</span> V1 Floor right rail → Layers; active layer in the options bar and status bar</td><td><span class="ms ok">check</span> Plan toolbar → Layers pop-up: lock, show/hide, active layer, add shape / image layer</td></tr>
         <tr><td>Time Line (zones active in week X, Week 40/2026 – Week 52/2028)</td><td><span class="ms ok">check</span> A02 tool strip clock / status bar / key T: week slider, inactive zones fade</td><td><span class="ms ok">check</span> Schedule lens shows every zone over time with a today line</td></tr>
-        <tr><td>Floor note (Notiz, Notieren)</td><td><span class="ms ok">check</span> A02 Properties when nothing is selected; also in the floor ⋮ menu</td><td><span class="ms ok">check</span> Floor ⋮ → Floor note (dialog); shown in the floor inspector</td></tr>
+        <tr><td>Floor note (Notiz, Notieren)</td><td><span class="ms ok">check</span> V1 Floor right rail → Floor note; also in the floor ⋮ menu</td><td><span class="ms ok">check</span> Floor ⋮ → Floor note (dialog); shown in the floor inspector</td></tr>
         <tr><td>Floor ⋮: Report, Recurring reports, Copy shapes, Export zone info</td><td><span class="ms ok">check</span> A02 header ⋮, same four items</td><td><span class="ms ok">check</span> Floor ⋮, same four items + Layers</td></tr>
         <tr><td>Toolbar: arrow, polygon, rectangle, circle, colour, Solid, Border slider</td><td><span class="ms ok">check</span> Tool strip + options bar (adds Hatched/Outline, select/move, pan)</td><td><span class="ms ok">check</span> Floating plan toolbar: select, pan, rectangle, circle, polygon; colour, fill, border in the inspector</td></tr>
         <tr><td>Zone: Name (50), Single / Multi shape, Type*, Status, Organisation</td><td><span class="ms ok">check</span> Properties › Zone (+ Layer)</td><td><span class="ms ok">check</span> Inspector › Details (+ Layer)</td></tr>
@@ -139,7 +138,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <h2><span class="ms">help</span>Open questions for you</h2>
       <ol class="qs">
         
-        <li><b>Which version</b> goes to the team: V1, V2, or V1 now with V2’s Matrix lens as the linking view?</li>
+        <li><b>Which version</b> goes to the team: V1, V2, or V1 now with V2’s Matrix lens as the linking view? Map view for V1 too?</li>
         <li><b>Tasks:</b> is one workspace with a View · Edit zones · Link activities switch OK for the team, or must View stay a separate screen?</li>
         <li><b>Linking scale:</b> how many activities does a real project have? The dock is built for hundreds; thousands would need server search and paging.</li>
         <li><b>Drag to link:</b> keep it as a second way next to the checkbox, or checkbox only?</li>
@@ -148,8 +147,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=8"></script>
-<script src="shell.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="shell.js?v=9"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

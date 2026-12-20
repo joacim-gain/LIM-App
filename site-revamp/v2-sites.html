@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIM Site revamp · V2 · Sites (explorer + map)</title>
+<link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="shared.css?v=9">
+<style>
+/* V2 · Sites — explorer: columns (Site › Building › Floor) + live preview, and a Map view of all sites. Explorer ⇄ Map both ways. */
+.ex { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ex-top { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.ttlb { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.ttlb .ttl { font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc span.cur { color: var(--t2); white-space: nowrap; }
+.views { margin: 0 8px; }
+.views .pill .ms { font-size: 18px; margin-right: 6px; }
+.col-f .pills { flex: 1; min-width: 0; flex-wrap: wrap; gap: 6px; }
+.col-f .pill { height: 32px; padding: 0 12px; font-size: 14px; }
+.col-f .pill .dot { margin-right: 6px; }
+.gsearch { width: 320px; position: relative; }
+.gsearch .search { width: 100%; }
+.results { position: absolute; top: 36px; left: 0; right: 0; background: #fff; border-radius: 4px; box-shadow: var(--menu); z-index: 50; max-height: 360px; overflow: auto; padding: 4px 0; }
+.res { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; text-align: left; }
+.res:hover, .res.act { background: var(--olive-tint); }
+.res .ms { color: var(--t3); font-size: 18px; }
+.res b { font-weight: 500; display: block; }
+.res small { color: var(--t3); }
+.res kbd { margin-left: auto; }
+mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
+.recent { display: flex; align-items: center; gap: 6px; height: 44px; flex: none; padding: 0 16px; border-bottom: 1px solid var(--line); background: #FCFCFC; color: var(--t3); overflow: hidden; }
+.recent .lbl { font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; margin-right: 4px; }
+.cols { flex: 1; min-height: 0; display: flex; }
+.col { width: 280px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; }
+.col.c2, .col.c3 { width: 250px; }
+.col-h { height: 44px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 16px; font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t2); border-bottom: 1px solid var(--line-2); }
+.col-h .n { color: var(--t3); }
+.col-b { flex: 1; min-height: 0; overflow: auto; padding: 4px 0 64px; }
+.col-f { padding: 8px 12px; display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line-2); }
+.it { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 8px 8px 14px; text-align: left; border-left: 3px solid transparent; position: relative; }
+.it:hover { background: #FAFAFA; }
+.it.sel { background: var(--olive-tint); border-left-color: var(--olive); }
+.it .ic { width: 28px; height: 28px; border-radius: 6px; background: var(--subtle); display: grid; place-items: center; color: var(--t2); flex: none; }
+.it.sel .ic { background: var(--olive-100); color: var(--olive-600); }
+.it .tx { flex: 1; min-width: 0; }
+.it b { font-weight: 500; font-size: 13px; display: block; }
+.it small { color: var(--t3); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.it .chev { color: var(--t3); font-size: 18px; }
+.it .pinI { color: var(--olive); font-size: 14px; }
+.grp { padding: 12px 16px 4px; font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t3); display: flex; align-items: center; }
+.grp button { margin-left: auto; color: var(--olive); width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; }
+.grp button:hover { background: var(--olive-50); }
+.addrow { display: flex; align-items: center; gap: 8px; padding: 8px 16px; color: var(--olive); font-weight: 500; width: 100%; }
+.addrow:hover { background: var(--olive-tint); }
+.none { padding: 12px 16px; color: var(--t3); }
+.zc { font-size: 11px; color: var(--t2); background: var(--subtle); border-radius: 10px; padding: 1px 8px; }
+.zc.zero { background: none; color: var(--t3); }
+
+/* preview */
+.pv { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); position: relative; }
+.pv-h { padding: 16px 20px 12px; display: flex; align-items: flex-start; gap: 12px; background: #fff; border-bottom: 1px solid var(--line); }
+.pv-h h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; }
+.pv-h .sub { color: var(--t2); display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.pv-b { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px 72px; display: flex; flex-direction: column; gap: 16px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat { background: #fff; border: 1px solid var(--line-2); border-radius: 6px; padding: 12px 14px; }
+.stat b { display: block; font-size: 22px; line-height: 28px; font-weight: 500; }
+.stat span { color: var(--t3); }
+.box { background: #fff; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+.box-h { height: 40px; display: flex; align-items: center; padding: 0 14px; font-weight: 500; font-size: 13px; border-bottom: 1px solid var(--line-2); gap: 8px; }
+#pmap { height: 340px; }
+.box-h .sp + .tbtn { height: 28px; }
+.pinm { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.pinm.active { background: var(--blue); } .pinm.upcoming { background: #A9A650; } .pinm.done { background: var(--green); }
+.stack { padding: 14px; display: flex; flex-direction: column-reverse; gap: 6px; }
+.lvl { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 4px; background: #fff; cursor: pointer; }
+.lvl:hover { border-color: var(--olive-200); background: var(--olive-tint); }
+.lvl .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--subtle); overflow: hidden; }
+.lvl .bar i { display: block; height: 100%; background: var(--olive-200); }
+.lvl b { width: 90px; font-weight: 500; }
+.plan { position: relative; background: #fff; display: flex; justify-content: center; padding: 8px; }
+.plan .st { position: relative; height: 360px; aspect-ratio: 702/696; }
+.plan img { width: 100%; height: 100%; display: block; filter: grayscale(1) contrast(1.1); opacity: .8; }
+.plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zl { display: flex; flex-direction: column; }
+.zr { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--line-2); }
+.zr:first-child { border: 0; }
+.no { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 500; font-size: 11px; flex: none; }
+.cta { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; }
+.two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
+.empty { flex: 1; display: grid; place-items: center; color: var(--t3); text-align: center; }
+.empty .ms { font-size: 48px; color: var(--line); }
+/* map view */
+.mapv { flex: 1; min-height: 0; position: relative; }
+.mapv[hidden], .exv[hidden] { display: none !important; }
+#bigmap { position: absolute; inset: 0; }
+.fl { position: absolute; z-index: 500; background: #fff; border-radius: 8px; box-shadow: var(--pop); }
+.fl.lyr { left: 16px; top: 16px; padding: 4px; }
+.fl.lyr .pill { height: 32px; font-size: 14px; padding: 0 12px; }
+.fl.leg { left: 16px; bottom: 24px; padding: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.fl.leg h5, .fl.nol h5 { margin: 4px 8px 6px; font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t3); }
+.lg { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 4px; width: 100%; text-align: left; }
+.lg:hover { background: var(--subtle); } .lg.off { opacity: .4; }
+.lg small { margin-left: auto; color: var(--t3); }
+.fl.nol { right: 16px; top: 16px; width: 272px; padding: 8px 0; max-height: 50%; overflow: auto; }
+.nol .lg .ms { color: var(--warn); font-size: 18px; }
+.mpop { min-width: 240px; font-family: Roboto, sans-serif; }
+.mpop h4 { margin: 0 0 2px; font-size: 15px; font-weight: 500; }
+.mpop .sub { color: var(--t2); display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.mpop .cnt { display: flex; gap: 12px; margin: 10px 0; color: var(--t2); font-size: 12px; } .mpop .cnt b { color: var(--t1); font-size: 14px; font-weight: 500; display: block; }
+.mpop .act { display: flex; gap: 8px; justify-content: flex-end; }
+.leaflet-popup-content { margin: 14px 16px; }
+.pv-h { flex-wrap: wrap; }
+.lens { display: flex; gap: 8px; flex-basis: 100%; }
+.lens #edF { margin-right: auto; }
+.pv .two { grid-template-columns: 1fr; }
+.plan .st { height: auto; width: 100%; max-width: 440px; }
+.lens .obtn .ms, .lens .sbtn .ms { font-size: 18px; }
+.note { position: absolute; right: 16px; bottom: 16px; width: 300px; background: #FFFDE7; border: 1px solid #EEE7A6; border-radius: 6px; padding: 10px 12px; color: var(--t2); box-shadow: var(--pop); z-index: 20; }
+.note b { color: var(--t1); } .note ul { margin: 6px 0 0; padding-left: 16px; } .note li { margin: 2px 0; }
+.note .x { position: absolute; right: 4px; top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidenav" id="sidenav"></nav>
+  <div class="main">
+    <header class="appbar" id="appbar"></header>
+    <div class="body">
+      <div class="ex">
+        <div class="ex-top">
+          <div class="ttlb" id="crumb"></div>
+          <span class="sp"></span>
+          <div class="pills views" id="views"><button class="pill" data-v="explorer"><span class="ms">view_column</span>Explorer</button><button class="pill" data-v="map"><span class="ms">map</span>Map</button></div>
+          <div class="gsearch"><label class="search"><span class="ms s18">search</span><input id="gq" placeholder="Jump to a site, building or floor…"><kbd>/</kbd></label><div class="results" id="res" hidden></div></div>
+          <button class="pbtn" id="newSite"><span class="ms s18">add</span>Site</button>
+        </div>
+        <div class="exv" id="exv" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div class="recent" id="recent"></div>
+        <div class="cols">
+          <div class="col c1"><div class="col-h">Sites <span class="n" id="n1"></span><span class="sp"></span><button class="ibtn" id="sort1" title="Sort"><span class="ms s18">sort</span></button></div>
+            <div class="col-f" id="chips"></div><div class="col-b" id="c1"></div></div>
+          <div class="col c2"><div class="col-h">Buildings & areas</div><div class="col-b" id="c2"></div></div>
+          <div class="col c3"><div class="col-h">Floors</div><div class="col-b" id="c3"></div></div>
+          <section class="pv" id="pv"></section>
+        </div>
+        </div>
+        <div class="mapv" id="mapv" hidden>
+          <div id="bigmap"></div>
+          <div class="fl lyr pills" id="lyr"><button class="pill on" data-l="map">Map</button><button class="pill" data-l="sat">Satellite</button></div>
+          <div class="fl leg" id="leg"></div>
+          <div class="fl nol" id="nol"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note" id="note"><button class="ibtn x" onclick="this.parentNode.remove()"><span class="ms s18">close</span></button><b>Version 2 · Sites</b><ul>
+  <li>Site › Building › Floor side by side: every level is one click and the path stays visible</li>
+  <li>Explorer ⇄ Map at the top: pick a site on the map and you land on it in the explorer, and back</li>
+  <li>A floor opens V2's floor workspace straight in Plan, Schedule or Matrix</li>
+  <li>“/” jumps to any site, building or floor</li>
+</ul></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js?v=9"></script>
+<script src="shell.js?v=9"></script>
+<script>
+shell('v2-sites.html');
+const Q = new URLSearchParams(location.search);
+let S = SITES.find(x => x.id === Q.get('site')) || SITES.find(x => x.id === 'avebida'), Bd = buildings(S).find(b => b.name === Q.get('b')) || buildings(S)[0] || null,
+  Fl = (Bd && Bd.floors.find(f => f.name === Q.get('f'))) || null, AREA = null, filter = 'all', VIEW = Q.get('view') === 'map' ? 'map' : 'explorer', LYR = 'map';
+const RECENT = [['avebida', 'Building A', 'Tet Floor'], ['bridge', 'Admin Building Area', 'OG01'], ['playground', 'Playground Office Building', 'Test Floor Yt']];
+const icon = { site: 'location_on', building: 'apartment', gate: 'door_sliding', platform: 'widgets', floor: 'layers' };
+const go = (s, b, f, lens = 'plan') => location.href = `v2-studio.html#/${s}/${encodeURIComponent(b)}/${encodeURIComponent(f)}/${lens}`;
+
+function chips() {
+  const n = k => SITES.filter(s => k === 'all' || siteStatus(s) === k).length;
+  $('#chips').innerHTML = '<div class="pills">' + [['all', 'All'], ['active', 'Running'], ['upcoming', 'Upcoming'], ['done', 'Finished']]
+    .map(([k, t]) => `<button class="pill${filter === k ? ' on' : ''}" data-f="${k}">${k !== 'all' ? `<i class="dot st-${k}"></i>` : ''}${t}${k !== 'all' ? ' ' + n(k) : ''}</button>`).join('') + '</div>';
+}
+$('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } };
+
+function render() {
+  chips(); views(); remember();
+  if (VIEW === 'map') { crumb(); return bigMap(); }
+  const list = SITES.filter(s => filter === 'all' || siteStatus(s) === filter).sort((a, b) => (b.pinned | 0) - (a.pinned | 0) || a.name.localeCompare(b.name));
+  $('#n1').textContent = list.length;
+  $('#c1').innerHTML = list.map(s => { const c = siteCounts(s), st = siteStatus(s); return `<button class="it${s === S ? ' sel' : ''}" data-s="${s.id}">
+      <span class="ic"><span class="ms s18">location_on</span></span>
+      <span class="tx"><b class="ell">${esc(s.name)}</b><small><i class="dot st-${st}"></i>${STATUS_LBL[st]} · ${pl(c.floors, "floor")} · ${pl(c.zones, "zone")}</small></span>
+      ${s.pinned ? '<span class="ms pinI">push_pin</span>' : ''}<span class="ms chev">chevron_right</span></button>`; }).join('');
+  // column 2
+  const area = (k, list) => list.map(n => `<button class="it${AREA === k + n ? ' sel' : ''}" data-area="${k}|${esc(n)}"><span class="ic"><span class="ms s18">${icon[k]}</span></span><span class="tx"><b class="ell">${esc(n)}</b><small>${k === 'gate' ? 'Gate' : 'Logistic platform'}</small></span></button>`).join('');
+  $('#c2').innerHTML = CATS.map(cat => { const items = S.shapes.filter(x => x.cat === cat.id); if (!items.length && cat.id === 'Boundary') return '';
+    return `<div class="grp">${cat.label} · ${items.length}<button title="Add ${cat.one}" data-add="${cat.one}"><span class="ms s18">add</span></button></div>` + (items.map(b => cat.id === 'Building'
+      ? `<button class="it${b === Bd && !AREA ? ' sel' : ''}" data-b="${esc(b.name)}"><span class="ic"><span class="ms s18">apartment</span></span><span class="tx"><b class="ell">${esc(b.name)}</b><small>${pl(b.floors.length, "floor")} · ${pl(b.floors.reduce((n, f) => n + f.zones, 0), "zone")}</small></span><span class="ms chev">chevron_right</span></button>`
+      : `<button class="it${AREA === b.name ? ' sel' : ''}" data-area="${esc(b.name)}"><span class="ic"><span class="ms s18">${cat.icon}</span></span><span class="tx"><b class="ell">${esc(b.name)}</b><small>${cat.one[0].toUpperCase() + cat.one.slice(1)}</small></span></button>`).join('') || `<div class="none">No ${cat.label.toLowerCase()} yet</div>`); }).join('');
+  // column 3
+  $('#c3').innerHTML = Bd && !AREA ? Bd.floors.map(f => `<button class="it${f === Fl ? ' sel' : ''}" data-f2="${esc(f.name)}"><span class="ic"><span class="ms s18">layers</span></span><span class="tx"><b class="ell">${esc(f.name)}</b><small><span class="zc${f.zones ? '' : ' zero'}">${f.zones ? f.zones + ' zones' : 'No zones yet'}</span></small></span></button>`).join('')
+    + `<button class="addrow" data-add="floor"><span class="ms s18">add</span>Add floor</button>` : `<div class="none">${AREA ? 'Gates, platforms and boundaries have no floors.' : (buildings(S).length ? 'Pick a building.' : 'This site has no building yet.')}</div>`;
+  crumb(); preview();
+}
+function crumb() {
+  if (VIEW === 'map') { $('#crumb').innerHTML = `<div class="bc"><span class="cur">Amazon</span></div><div class="ttl">Sites on the map</div>`; return; }
+  const parts = [['Amazon', null], [S.name, () => { Bd = null; Fl = null; AREA = null; render(); }]];
+  if (AREA) parts.push([AREA, null]);
+  if (Bd && !AREA) parts.push([Bd.name, () => { Fl = null; render(); }]);
+  if (Fl) parts.push([Fl.name, null]);
+  const last = parts.pop();
+  $('#crumb').innerHTML = `<div class="bc">${parts.map((p, i) => p[1] ? `<button data-c="${i}">${esc(p[0])}</button>` : `<span class="cur">${esc(p[0])}</span>`).join('<span class="ms">chevron_right</span>')}</div><div class="ttl">${esc(last[0])}</div>`;
+  $$('#crumb [data-c]').forEach(b => b.onclick = parts[+b.dataset.c][1]);
+}
+function views() {
+  $$('#views .pill').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
+  $('#exv').hidden = VIEW === 'map'; $('#mapv').hidden = VIEW !== 'map';
+}
+function remember() { // the URL keeps the place, so the floor workspace can send you back to it
+  const q = new URLSearchParams(); if (VIEW === 'map') q.set('view', 'map'); q.set('site', S.id); if (Bd) q.set('b', Bd.name); if (Fl) q.set('f', Fl.name);
+  history.replaceState(null, '', '?' + q.toString());
+}
+$('#views').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== VIEW) { VIEW = b.dataset.v; render(); } };
+// ---------- map view: all sites, status legend filters, sites without a location ----------
+let bmap, btl, bmk = {};
+function bigMap() {
+  if (!bmap) {
+    bmap = L.map('bigmap', { zoomControl: false, attributionControl: true });
+    L.control.zoom({ position: 'bottomright' }).addTo(bmap);
+  } else bmap.invalidateSize();
+  btl?.remove();
+  btl = (LYR === 'sat' ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' })
+    : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' })).addTo(bmap);
+  Object.values(bmk).forEach(m => m.remove()); bmk = {};
+  const shown = SITES.filter(s => s.ll && (filter === 'all' || siteStatus(s) === filter));
+  shown.forEach(s => {
+    const st = siteStatus(s), c = siteCounts(s);
+    bmk[s.id] = L.marker(s.ll, { icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [4, 28], popupAnchor: [9, -28], html: `<div class="pinm ${st}"></div>` }) }).addTo(bmap)
+      .bindTooltip(s.name, { direction: 'top', offset: [9, -28] })
+      .bindPopup(`<div class="mpop"><h4>${esc(s.name)}</h4><div class="sub"><i class="dot st-${st}"></i>${STATUS_LBL[st]} · ${fmt(s.start)} – ${fmt(s.end)}</div>
+        <div class="cnt"><span><b>${c.buildings}</b>Buildings</span><span><b>${c.floors}</b>Floors</span><span><b>${c.zones}</b>Zones</span></div>
+        <div class="act"><button class="pbtn" data-open="${s.id}"><span class="ms s18">view_column</span>Open in explorer</button></div></div>`);
+  });
+  const ll = shown.map(s => s.ll);
+  if (S.ll && shown.includes(S)) { bmap.setView(S.ll, 6); bmk[S.id].openPopup(); } else if (ll.length) bmap.fitBounds(ll, { padding: [60, 60], maxZoom: 8 }); else bmap.setView([47, 8], 5);
+  $$('#lyr .pill').forEach(b => b.classList.toggle('on', b.dataset.l === LYR));
+  const n = k => SITES.filter(s => siteStatus(s) === k).length;
+  $('#leg').innerHTML = '<h5>Status · click to filter</h5>' + ['active', 'upcoming', 'done'].map(k => `<button class="lg${filter !== 'all' && filter !== k ? ' off' : ''}" data-lg="${k}"><i class="dot st-${k}"></i>${STATUS_LBL[k]}<small>${n(k)}</small></button>`).join('');
+  const nol = SITES.filter(s => !s.ll);
+  $('#nol').hidden = !nol.length;
+  $('#nol').innerHTML = `<h5>No location yet · ${nol.length}</h5>` + nol.map(s => `<button class="lg" data-open="${s.id}"><span class="ms">location_off</span><span class="ell">${esc(s.name)}</span><small>Open</small></button>`).join('');
+}
+$('#lyr').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { LYR = b.dataset.l; bigMap(); } };
+$('#leg').onclick = e => { const b = e.target.closest('[data-lg]'); if (b) { filter = filter === b.dataset.lg ? 'all' : b.dataset.lg; render(); } };
+document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (!o) return; S = SITES.find(x => x.id === o.dataset.open); Bd = buildings(S)[0] || null; Fl = null; AREA = null; VIEW = 'explorer'; render(); });
+let pmap;
+function preview() {
+  const pv = $('#pv'); pmap?.remove(); pmap = null;
+  const st = siteStatus(S), c = siteCounts(S);
+  if (Fl) {
+    const zs = Fl.name === 'Tet Floor' && S.id === 'avebida' ? ZONES : [];
+    pv.innerHTML = `<div class="pv-h"><div class="sp"><h2>${esc(Fl.name)}</h2><div class="sub"><span class="ms s16">apartment</span>${esc(Bd.name)} · ${esc(S.name)}</div></div>
+      <div class="lens"><button class="obtn" id="edF"><span class="ms s18">edit</span>Edit floor</button><button class="sbtn" data-lens="schedule"><span class="ms">view_timeline</span>Schedule</button><button class="sbtn" data-lens="matrix"><span class="ms">grid_on</span>Matrix</button><button class="pbtn" id="open"><span class="ms s18">open_in_full</span>Open plan</button></div></div>
+      <div class="pv-b"><div class="stats"><div class="stat"><b>${zs.length}</b><span>Zones</span></div><div class="stat"><b>${zs.length ? ACTS.filter(a => a.zones.length).length : 0}</b><span>Linked activities</span></div><div class="stat"><b>${zs.filter(z => z.status === 'In Progress').length}</b><span>Zones in progress</span></div><div class="stat"><b>${zs.length ? fmt(zs.map(z => z.end).sort()[0]) : '–'}</b><span>Next zone end</span></div></div>
+      <div class="two"><div class="box"><div class="box-h"><span class="ms s18" style="color:var(--t3)">map</span>Floor plan</div><div class="plan"><div class="st"><img src="assets/floorplan.png" alt=""><svg viewBox="0 0 702 696">${zs.map(z => z.shapes.map(s => s.k === 'rect' ? `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${z.color}" fill-opacity=".6"/>` : s.k === 'circle' ? `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${z.color}" fill-opacity=".6"/>` : '').join('') + `<circle cx="${z.shapes[0].cx ?? z.shapes[0].x + z.shapes[0].w / 2}" cy="${z.shapes[0].cy ?? z.shapes[0].y + z.shapes[0].h / 2}" r="12" fill="#fff"/><text x="${z.shapes[0].cx ?? z.shapes[0].x + z.shapes[0].w / 2}" y="${(z.shapes[0].cy ?? z.shapes[0].y + z.shapes[0].h / 2) + 5}" text-anchor="middle" font-size="14" font-weight="700">${z.no}</text>`).join('')}</svg></div></div></div>
+      <div class="box"><div class="box-h">Zones<span class="muted" style="font-weight:400">${zs.length}</span></div><div class="zl">${zs.map(z => `<div class="zr"><span class="no" style="background:${z.color}">${z.no}</span><span class="sp ell"><b style="font-weight:500">${esc(z.name)}</b><br><small class="muted">${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</small></span><small class="muted">${fmt(z.start)} – ${fmt(z.end)}</small></div>`).join('') || '<div class="none">No zones yet. Open the workspace to draw the first one.</div>'}</div></div></div></div>`;
+    $('#open').onclick = () => go(S.id, Bd.name, Fl.name);
+    $$('#pv [data-lens]').forEach(b => b.onclick = () => go(S.id, Bd.name, Fl.name, b.dataset.lens));
+    $('#edF').onclick = () => toast('Edit floor form opens here (name, order, plan image — as live)', 'edit');
+  } else if (Bd && !AREA) {
+    const max = Math.max(1, ...Bd.floors.map(f => f.zones));
+    pv.innerHTML = `<div class="pv-h"><div class="sp"><h2>${esc(Bd.name)}</h2><div class="sub"><span class="ms s16">location_on</span>${esc(S.name)} · ${Bd.floors.length} floors</div></div><button class="obtn" id="edB"><span class="ms s18">edit</span>Edit building</button></div>
+      <div class="pv-b"><div class="box"><div class="box-h">Floors (top floor first) · click to open</div><div class="stack">${Bd.floors.map(f => `<div class="lvl" data-lv="${esc(f.name)}"><b>${esc(f.name)}</b><span class="bar"><i style="width:${f.zones / max * 100}%"></i></span><span class="zc${f.zones ? '' : ' zero'}">${f.zones ? f.zones + ' zones' : 'No zones yet'}</span><span class="ms s18" style="color:var(--olive)">arrow_forward</span></div>`).join('')}</div></div></div>`;
+    $$('.lvl').forEach(l => l.onclick = () => go(S.id, Bd.name, l.dataset.lv));
+    $('#edB').onclick = () => toast('Edit building form opens here (as live)', 'edit');
+  } else {
+    pv.innerHTML = `<div class="pv-h"><div class="sp"><h2>${esc(AREA || S.name)}</h2><div class="sub"><i class="dot st-${st}"></i>${STATUS_LBL[st]} · ${fmt(S.start)} – ${fmt(S.end)} · <span class="ms s16">location_on</span>${S.loc ? esc(S.loc) : '<span style="color:var(--warn)">No location set</span>'}${S.org ? ' · ' + esc(S.org) : ''}</div></div><button class="obtn" id="edS"><span class="ms s18">edit</span>Edit site</button><button class="ibtn" id="sMore" title="More"><span class="ms">more_vert</span></button></div>
+      <div class="pv-b"><div class="stats"><div class="stat"><b>${c.buildings}</b><span>Buildings</span></div><div class="stat"><b>${c.floors}</b><span>Floors</span></div><div class="stat"><b>${c.zones}</b><span>Zones</span></div><div class="stat"><b>${c.areas}</b><span>Gates / platforms</span></div></div>
+      ${S.ll ? '<div class="box"><div class="box-h"><span class="ms s18" style="color:var(--t3)">map</span>Location<span class="sp"></span><button class="tbtn" id="toMap"><span class="ms s18">open_in_full</span>Open map view</button></div><div id="pmap"></div></div>' : '<div class="box" style="padding:32px;text-align:center;color:var(--t3)"><span class="ms s24">location_off</span><br>No location set for this site yet.<br><button class="obtn" style="margin-top:12px">Set location</button></div>'}</div>`;
+    $('#edS').onclick = () => toast('Edit site form opens here (name, dates, location, organisation — as live)', 'edit');
+    $('#sMore').onclick = e => openMenu(e.currentTarget, [{ label: S.pinned ? 'Unpin' : 'Pin to top', icon: 'push_pin', do: () => { S.pinned = !S.pinned; render(); } },
+      { label: 'Add building', icon: 'apartment', do: () => toast('Add building form opens here', 'add') }, { label: 'Add gate', icon: 'door_sliding', do: () => toast('Add gate form opens here', 'add') },
+      { label: 'Add logistic platform', icon: 'widgets', do: () => toast('Add logistic platform form opens here', 'add') }, { label: 'Add boundary', icon: 'crop_free', do: () => toast('Add boundary form opens here', 'add') }, '-',
+      { label: 'Delete site', icon: 'delete', danger: true, do: () => toast('Delete asks for confirmation (as live)', 'delete') }], 'right');
+    if (!S.ll) return;
+    $('#toMap').onclick = () => { VIEW = 'map'; render(); };
+    pmap = L.map('pmap', { zoomControl: true, attributionControl: false }).setView(S.ll, 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(pmap);
+    SITES.filter(s => s.ll).forEach(s => L.marker(s.ll, { opacity: s === S ? 1 : .5, icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [4, 28], html: `<div class="pinm ${siteStatus(s)}"></div>` }) }).addTo(pmap).bindTooltip(s.name, { direction: 'top', offset: [9, -28] }).on('click', () => pick(s)));
+  }
+}
+function pick(s) { S = s; Bd = buildings(s)[0] || null; Fl = null; AREA = null; VIEW = 'explorer'; render(); }
+$('#c1').onclick = e => { const b = e.target.closest('[data-s]'); if (b) pick(SITES.find(s => s.id === b.dataset.s)); };
+$('#c2').onclick = e => {
+  const b = e.target.closest('[data-b]'), a = e.target.closest('[data-area]'), ad = e.target.closest('[data-add]');
+  if (ad) return toast(`Add ${ad.dataset.add} form opens here`, 'add');
+  if (b) { Bd = buildings(S).find(x => x.name === b.dataset.b); Fl = null; AREA = null; render(); }
+  if (a) { AREA = a.dataset.area; Fl = null; render(); }
+};
+$('#c3').onclick = e => {
+  if (e.target.closest('[data-add]')) return toast('Add floor form opens here', 'add');
+  const f = e.target.closest('[data-f2]'); if (!f) return;
+  const fl = Bd.floors.find(x => x.name === f.dataset.f2);
+  if (fl === Fl) return go(S.id, Bd.name, Fl.name); // second click opens
+  Fl = fl; render();
+};
+$('#sort1').onclick = e => openMenu(e.currentTarget, [{ label: 'Pinned first, A–Z', icon: 'check' }, { label: 'Start date', icon: '' }], 'right');
+$('#newSite').onclick = () => toast('New site form opens here (as live: name, dates, location, organisation)', 'add');
+$('#recent').innerHTML = '<span class="lbl">Recent floors</span>' + RECENT.map(([s, b, f]) => `<button class="chip" data-r="${s}|${esc(b)}|${esc(f)}"><span class="ms">history</span>${esc(f)} · ${esc(b)} · ${esc(SITES.find(x => x.id === s).name)}</button>`).join('');
+$('#recent').onclick = e => { const r = e.target.closest('[data-r]'); if (r) go(...r.dataset.r.split('|')); };
+
+// global search over every level
+const INDEX = SITES.flatMap(s => [{ k: 'site', t: s.name, p: 'Site', s }, ...buildings(s).flatMap(b => [{ k: 'building', t: b.name, p: s.name, s, b }, ...b.floors.map(f => ({ k: 'floor', t: f.name, p: `${b.name} · ${s.name}`, s, b, f }))])]);
+let ri = 0, hits = [];
+function search() {
+  const q = $('#gq').value.trim().toLowerCase();
+  if (!q) { $('#res').hidden = true; return; }
+  hits = INDEX.filter(x => x.t.toLowerCase().includes(q) || x.p.toLowerCase().includes(q)).slice(0, 12); ri = 0;
+  const hl = t => esc(t).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>');
+  $('#res').hidden = false;
+  $('#res').innerHTML = hits.map((h, i) => `<button class="res${i === ri ? ' act' : ''}" data-i="${i}"><span class="ms">${icon[h.k]}</span><span><b>${hl(h.t)}</b><small>${h.k === 'floor' ? 'Floor' : h.k === 'building' ? 'Building' : 'Site'} · ${hl(h.p)}</small></span>${h.k === 'floor' ? '<kbd>↵ open</kbd>' : ''}</button>`).join('') || '<div class="none">Nothing found</div>';
+}
+function choose(h) {
+  $('#gq').value = ''; $('#res').hidden = true;
+  if (h.k === 'floor') return go(h.s.id, h.b.name, h.f.name);
+  S = h.s; Bd = h.b || buildings(h.s)[0] || null; Fl = null; AREA = null; VIEW = 'explorer'; render();
+}
+$('#gq').oninput = search;
+$('#gq').onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ri = (ri + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; $$('.res').forEach((r, i) => r.classList.toggle('act', i === ri)); }
+  if (e.key === 'Enter' && hits[ri]) choose(hits[ri]);
+  if (e.key === 'Escape') { $('#gq').value = ''; search(); $('#gq').blur(); }
+};
+$('#res').onclick = e => { const r = e.target.closest('[data-i]'); if (r) choose(hits[+r.dataset.i]); };
+addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#gq').focus(); } });
+render();
+</script>
+</body>
+</html>
