@@ -8,10 +8,10 @@ const SH = (cat, name, floors = [], o = {}) => Object.assign({ cat, name, floors
 const SITES = [
   { id: 'admin', name: 'Admin Site', start: '2025-12-01', end: '2028-12-31', loc: '', ll: null, org: '', shapes: [] },
   { id: 'avebida', name: 'Avebida', start: '2026-10-01', end: '2028-12-31', pinned: true, org: '', color: '#FFE71B',
-    loc: 'Av. Darcy Vargas - Gramacho, Duque de Caxias - RJ, 25035-250, Brasilien', ll: [-22.75681, -43.3060034],
+    loc: 'Messeplatz, 4058 Basel, Schweiz', ll: [47.5629, 7.6005],
     shapes: [SH('Logistic platform', 'Shape 1'), SH('Gates', 'Shape 2'), SH('Building', 'Building A', [['Tet Floor', 5], ['OG01', 0]])] },
   { id: 'bridge', name: 'Bridge Skeleton', start: '2021-01-01', end: '2028-12-31', pinned: true, org: 'Wooders Tent',
-    loc: 'Av. Djalma Batista, 482 - Parque 10 de Novembro, Manaus - AM, 69050-010, Brasilien', ll: [-3.0941363, -60.0226946],
+    loc: 'Arnulfstraße, 80335 München, Deutschland', ll: [48.1426, 11.553],
     shapes: [SH('Building', 'Site Area', [['Storage Room 1', 3], ['Workers Corner', 1]], { storeys: 46, basements: 2 }),
       SH('Building', 'Admin Building Area', [['A flo@R', 1], ['Floor Apex', 0], ['Floor-01042026', 3], ['#Floor', 0], ['Floor-1', 6], ['Floor-2', 3], ['Floor-3(Admin Level)', 7], ['Floor-99', 0], ['SVGZ Floor Plan 1', 2], ['OG01', 39]], { storeys: 21, basements: 4 }),
       SH('Building', 'Bridge Maintenance Building-A', [['Level-1', 1], ['Level 2', 1]]),
@@ -20,23 +20,26 @@ const SITES = [
   { id: 'colony', name: 'Colony Site', start: '2026-01-12', end: '2026-01-12', org: 'Wooders Tent', loc: 'Schweiz', ll: [47.4617142, 8.5508599],
     shapes: [SH('Building', 'Building-1', [['1st-Floor', 2]], { storeys: 12 })] },
   { id: 'cricket', name: 'Cricket Stadium', start: '2021-01-01', end: '2027-12-13', org: 'Wooders Tent',
-    loc: 'Chapadão do Sul, State of Mato Grosso do Sul, 79560-000, Brasilien', ll: [-18.796009, -52.619679],
+    loc: 'Prater, 1020 Wien, Österreich', ll: [48.2167, 16.3958],
     shapes: [SH('Building', 'ASDF 1', [['WEBp Floor 1', 1], ['SVGZ Floor 2', 2], ['Floor 45', 3], ['Test Floor', 1]], { storeys: 23, basements: 1 }), SH('Gates', 'XCVB 1')] },
   { id: 'green', name: 'Green Road', start: '2022-02-25', end: '2026-01-19', org: 'Wooders Tent',
-    loc: 'Av. Djalma Batista, 482 - Parque 10 de Novembro, Manaus - AM, 69050-010, Brasilien', ll: [-3.0951, -60.0214],
+    loc: 'Quai Perrache, 69002 Lyon, France', ll: [45.7485, 4.826],
     shapes: [SH('Building', 'Maintenance Building', [['Floor 17/8', 2], ['AB4/2', 0], ['Floor 17/9', 0]])] },
   { id: 'hsp', name: 'HSP', start: '2026-10-26', end: '2026-10-26', org: 'Madagascar', loc: 'Bahnhofplatz, 8001 Zürich, Schweiz', ll: [47.3780356, 8.5403767],
     shapes: [SH('Building', 'F5', [['F1', 2]]), SH('Gates', 'R5')] },
   { id: 'playground', name: 'Playground Site', start: '2026-03-26', end: '2028-07-15', org: 'Wooders Tent',
-    loc: 'Av. Djalma Batista - Nossa Sra. das Gracas, Manaus - AM, 69055-038, Brasilien', ll: [-3.1083901, -60.0236908],
+    loc: 'Mercedesstraße, 70372 Stuttgart, Deutschland', ll: [48.7924, 9.2324],
     shapes: [SH('Building', 'Playground Office Building', [['Floor-1', 5], ['Floor A4', 2], ['Test Floor Yt', 9], ['Test Floor JRT', 3], ['JR Floor 1', 1]], { storeys: 21, basements: 3 })] },
   { id: 'siteab', name: 'Site AB', start: '2021-01-01', end: '2028-03-26', org: 'Madagascar', loc: 'Zürich, Schweiz', ll: [47.3768866, 8.541694],
     shapes: [SH('Building', 'Court', [['F45', 2], ['F 56', 7], ['F 34', 3], ['F 89', 1], ['F 001', 1], ['14/9 Floor', 4], ['16/9 Floor', 3], ['16/9-a', 0]], { storeys: 3, basements: 2 })] },
   { id: 'sitedemo', name: 'Site Demo', start: '2021-01-01', end: '2027-12-31', org: 'Wooders Tent', loc: 'Zürich, Schweiz', ll: [47.3792, 8.5446],
     shapes: [SH('Building', 'G9', [['First Floor', 3]]), SH('Boundary', 'KL')] },
-  { id: 'test00', name: 'Test Site 00', start: '2026-11-04', end: '2026-11-04', org: 'Wooders Tent', loc: 'Hollywood, Los Angeles, Kalifornien, USA', ll: [34.0907315, -118.3266146], shapes: [] },
-  { id: 'unloading', name: 'Unloading Point Construction', start: '2026-07-29', end: '2026-07-29', org: 'Wooders Tent', loc: 'Kuźnice 1, 34-500 Zakopane, Polen', ll: [49.2712397, 19.982052], shapes: [] },
+  { id: 'test00', name: 'Test Site 00', start: '2026-11-04', end: '2026-11-04', org: 'Wooders Tent', loc: 'Place Kléber, 67000 Strasbourg, France', ll: [48.5834, 7.7459], shapes: [] },
+  { id: 'unloading', name: 'Unloading Point Construction', start: '2026-07-29', end: '2026-07-29', org: 'Wooders Tent', loc: 'Innrain, 6020 Innsbruck, Österreich', ll: [47.2627, 11.3846], shapes: [] },
 ];
+// Sites can only be in Switzerland, Germany, Austria and France: maps stay inside this region, address search only looks there.
+const SITE_COUNTRIES = ['Switzerland', 'Germany', 'Austria', 'France'];
+const SITE_REGION = [[41.2, -5.6], [55.2, 17.3]]; // SW, NE corners around FR + DE + CH + AT
 // shape categories as in the live list (BUILDING / GATES / LOGISTIC PLATFORM) + Boundary (exists in data)
 const CATS = [
   { id: 'Building', label: 'Buildings', one: 'building', icon: 'apartment' },

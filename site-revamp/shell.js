@@ -55,7 +55,7 @@ function mapKit(m, host, o = {}) {
   const tiles = () => { st.tl?.remove(); st.tl = L.tileLayer(URL_[st.lay], { maxZoom: 19, attribution: st.lay === 'sat' ? '© Esri' : '© OpenStreetMap' }).addTo(m); st.tl.bringToBack(); };
   const draw = () => {
     k.innerHTML = `<div class="mk-tl"><div class="mk-seg"><button data-p="osm" class="${st.prov === 'osm' ? 'on' : ''}" title="Open Street Map"><span class="ms">public</span><span class="t">Open Street Map</span></button><button data-p="google" class="${st.prov === 'google' ? 'on' : ''}" title="Google Map"><span class="ms g">location_on</span><span class="t">Google Map</span></button></div>
-      <div class="mk-srch${st.q ? ' open' : ''}"><button class="mk-b" data-q title="Search address"><span class="ms">search</span></button>${st.q ? '<input placeholder="Search address or site" autocomplete="off">' : ''}</div></div>
+      <div class="mk-srch${st.q ? ' open' : ''}"><button class="mk-b" data-q title="Search address"><span class="ms">search</span></button>${st.q ? '<input placeholder="Search in CH, DE, AT, FR" autocomplete="off">' : ''}</div></div>
       <div class="mk-seg mk-tr"><button data-l="map" class="${st.lay === 'map' ? 'on' : ''}">Map</button><button data-l="sat" class="${st.lay === 'sat' ? 'on' : ''}">Satellite</button></div>
       <div class="mk-br"><button class="mk-b" data-fit title="${o.fitLabel || 'Fit to sites'}"><span class="ms">fit_screen</span></button><div class="mk-z"><button data-zi title="Zoom in"><span class="ms">add</span></button><button data-zo title="Zoom out"><span class="ms">remove</span></button></div></div>`;
     const inp = k.querySelector('input');
@@ -63,7 +63,7 @@ function mapKit(m, host, o = {}) {
       if (e.key === 'Escape') { st.q = false; draw(); }
       if (e.key !== 'Enter' || !inp.value.trim()) return;
       const q = inp.value.trim().toLowerCase(), hit = SITES.find(s => s.ll && (s.name.toLowerCase().includes(q) || (s.loc || '').toLowerCase().includes(q)));
-      if (hit) { m.setView(hit.ll, 15); o.onFound?.(hit); } else toast(`Address search for “${inp.value.trim()}” (geocoder, as live)`, 'search');
+      if (hit) { m.setView(hit.ll, 15); o.onFound?.(hit); } else toast(`Address search for “${inp.value.trim()}” in Switzerland, Germany, Austria and France only`, 'search');
     }; }
   };
   k.onclick = e => {
@@ -74,6 +74,7 @@ function mapKit(m, host, o = {}) {
     else if ('fit' in b.dataset) o.fit ? o.fit() : null;
     else if ('zi' in b.dataset) m.zoomIn(); else if ('zo' in b.dataset) m.zoomOut();
   };
+  m.setMaxBounds(L.latLngBounds(SITE_REGION).pad(0.05)); m.setMinZoom(4); // only CH, DE, AT, FR
   tiles(); draw();
   return st;
 }

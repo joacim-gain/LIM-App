@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=11">
+<link rel="stylesheet" href="shared.css?v=12">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -275,8 +275,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=11"></script>
-<script src="shell.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="shell.js?v=12"></script>
 <script>
 shell('v2-studio.html');
 // ================= state =================
@@ -813,7 +813,7 @@ function dialog(title, body, okLabel, onOk) {
 function siteDialog(s) {
   dialog(s ? 'Edit site' : 'New site', `<div class="fld"><label>Site name <i>*</i></label><input class="inp" value="${esc(s?.name || '')}"></div>
     <div class="row2"><div class="fld"><label>Start date <i>*</i></label><input class="inp" type="date" value="${s?.start || TODAY}"></div><div class="fld"><label>End date <i>*</i></label><input class="inp" type="date" value="${s?.end || ''}"></div></div>
-    <div class="fld"><label>Location</label><input class="inp" placeholder="Search address or drop a pin" value="${esc(s?.loc || '')}"></div>
+    <div class="fld"><label>Location</label><input class="inp" placeholder="Address in CH, DE, AT or FR, or drop a pin" value="${esc(s?.loc || '')}"></div>
     <div class="fld"><label>Organisation</label><select class="inp"><option value="">No organisation</option>${['Wooders Tent', 'Madagascar', ...ORGS].filter((v, i, a) => a.indexOf(v) === i).map(o => `<option${o === s?.org ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
     <div class="fld"><label>Colour</label><div class="swatches">${PALETTE.map(c => `<button style="background:${c}" class="${c === (s?.color || '#808080') ? 'on' : ''}"></button>`).join('')}</div></div>`,
     s ? 'Save' : 'Create', () => toast(s ? 'Site saved (demo)' : 'Site created (demo)'));
