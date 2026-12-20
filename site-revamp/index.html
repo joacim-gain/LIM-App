@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIM Site revamp · Proposal overview</title>
+<link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link rel="stylesheet" href="shared.css?v=3">
+<style>
+body { overflow: auto; background: var(--canvas); }
+.app { height: auto; min-height: 100vh; }
+.sidenav { position: sticky; top: 0; height: 100vh; }
+.appbar { position: sticky; top: 0; }
+.doc { max-width: 1120px; margin: 0 auto; padding: 32px 32px 80px; }
+h1 { font-size: 28px; line-height: 36px; font-weight: 500; margin: 0 0 6px; }
+.lead { font-size: 15px; line-height: 22px; color: var(--t2); max-width: 760px; margin: 0; }
+h2 { font-size: 18px; font-weight: 500; margin: 36px 0 12px; display: flex; align-items: center; gap: 8px; }
+h2 .ms { color: var(--olive); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 8px; transition: box-shadow .15s, border-color .15s; }
+.card:hover { border-color: var(--olive-200); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.card .tag { font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--olive-600); }
+.card h3 { margin: 0; font-size: 16px; font-weight: 500; }
+.card p { margin: 0; color: var(--t2); line-height: 18px; }
+.card .go { margin-top: auto; padding-top: 8px; color: var(--olive); font-weight: 500; display: flex; align-items: center; gap: 4px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; line-height: 17px; }
+th { background: #FAFAFA; font-weight: 500; color: var(--t2); font-size: 11px; letter-spacing: .6px; text-transform: uppercase; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 500; white-space: nowrap; }
+td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
+.flow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fl { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.fl h4 { margin: 0 0 10px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.fl ol { margin: 0; padding-left: 20px; color: var(--t2); line-height: 22px; }
+.fl .n { margin-left: auto; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 10px; }
+.fl.old .n { background: #FDECEC; color: var(--red); } .fl.new .n { background: var(--olive-50); color: var(--olive-600); }
+.ps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ps div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.ps b { display: block; font-weight: 500; margin-bottom: 4px; }
+.ps span { color: var(--t2); line-height: 17px; }
+.qs { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 18px; }
+.qs li { margin: 10px 0; line-height: 19px; color: var(--t2); } .qs li b { color: var(--t1); font-weight: 500; }
+.src { color: var(--t3); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidenav" id="sidenav"></nav>
+  <div class="main">
+    <header class="appbar" id="appbar"></header>
+    <div class="doc">
+      <h1>LIM Site module · Revamp proposal</h1>
+      <p class="lead">A separate proposal; nothing in the live app or the current demos changes. The live stage app (project “Amazon”) was the reference for data and features, so every site, floor, zone field and tool that exists today has a place here. Main goals: <b>easier navigation</b> and a <b>calmer activity-linking flow</b>, using the way Photoshop keeps many tools on one screen.</p>
+
+      <div class="cards">
+        <a class="card" href="a01-option-1.html"><span class="tag">A01 · Option 1</span><h3>Sites list + map, polished</h3><p>Today’s layout, kept. Floors sit right under each building, every row shows status and counts, list and map are linked, and every live tool is still there.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
+        <a class="card" href="a01-option-2.html"><span class="tag">A01 · Option 2 · suggestion</span><h3>Site explorer</h3><p>Site › Building › Floor in columns with a live preview: map, floor stack or plan with zones. Search jumps straight to any floor; recent floors are one click away.</p><span class="go">Open<span class="ms s18">arrow_forward</span></span></a>
+        <a class="card" href="a02-workspace.html?site=avebida&b=Building%20A&f=Tet%20Floor"><span class="tag">A02 · main change</span><h3>One floor workspace</h3><p>Zones/Layers · tools · options bar · canvas · Properties · Activities dock. View and edit, drawing and linking all happen on one screen with one Save.</p><span class="go">Open Tet Floor<span class="ms s18">arrow_forward</span></span></a>
+      </div>
+
+      <h2><span class="ms">route</span>Linking an activity to a zone · live vs. proposal</h2>
+      <div class="flow">
+        <div class="fl old"><h4>Live today<span class="n">7 steps · 3 layouts</span></h4><ol>
+          <li>Sites list → expand site → expand BUILDING → expand “2 Geschoss”</li>
+          <li>Click floor → floor screen (zone list left)</li>
+          <li>Click zone → narrow right drawer (Baustelle tab)</li>
+          <li>Switch to “Verknüpfung Aktivität” tab (~250 px, ribbon cut off)</li>
+          <li>Tick activities, Speichern (own save)</li>
+          <li>For zone fields: pencil → edit layout (form left, details right, toolbar over the form)</li>
+          <li>Save the zone separately</li></ol></div>
+        <div class="fl new"><h4>Proposal<span class="n">3 steps · 1 layout</span></h4><ol>
+          <li>Click the floor (Option 1: right under the building · Option 2: search or recent floors)</li>
+          <li>Click the zone → Properties fill on the right, its activities and date band show in the dock</li>
+          <li>Tick or drag activities onto the zone, edit fields if needed → one Save</li></ol>
+          <p class="src">Hover an activity to light up the zones it’s linked to. Hover a zone to see it on the plan. “Within zone dates” and “Not linked” filters are one click.</p></div>
+      </div>
+
+      <h2><span class="ms">palette</span>Photoshop patterns used</h2>
+      <div class="ps">
+        <div><b>Tool strip</b><span>Select, Pan, Rectangle, Circle, Polygon, Arrow, Fill, Timeline, with shortcuts (V H R C P A T)</span></div>
+        <div><b>Options bar</b><span>Changes with the tool: layer, fill, Solid/Hatched, border. With a zone selected: single or multi shape</span></div>
+        <div><b>Layers panel</b><span>Live Layer Manager as a tab: image and shape layers, lock, show/hide, opacity, active layer</span></div>
+        <div><b>Properties panel</b><span>Follows the selection: zone, activity or floor. Grouped, collapsible sections; folds to an icon strip</span></div>
+        <div><b>Timeline panel</b><span>Activities dock with the zone dates as a band, today line, week/month/quarter</span></div>
+        <div><b>Contextual task bar</b><span>Under the selected zone: Link activities, Duplicate, Bring to front, Delete</span></div>
+        <div><b>Workspaces</b><span>Draw (big canvas) and Link activities (tall dock) presets; the dock can be resized</span></div>
+        <div><b>History + status bar</b><span>Undo/redo, unsaved state, zoom %, cursor, layer, mode, week filter</span></div>
+      </div>
+
+      <h2><span class="ms">checklist</span>Nothing missed · live feature → where it is now</h2>
+      <table>
+        <tr><th>Live (stage)</th><th>Proposal</th></tr>
+        <tr><td>Sites list: search, “Filter nach: Namen”, sort, pin, + add, open site</td><td><span class="ms ok">check</span> A01 both options: search, Filter by (name / organisation / location), sort, pin (Pinned group), add per category, open site details</td></tr>
+        <tr><td>Site tree: BUILDING / GATES / LOGISTIC PLATFORM, Boundary in data</td><td><span class="ms ok">check</span> All four categories with counts and a labelled “+”; floors shown with their zone counts</td></tr>
+        <tr><td>Map: OSM / Google, Map / Satellite, search, zoom, fit</td><td><span class="ms ok">check</span> A01 Option 1 map toolbar; status-coloured pins; “Show all sites”; sites without a location are flagged</td></tr>
+        <tr><td>Map layer list (public space, facilities, green space…)</td><td><span class="ms ok">check</span> A01 right rail → Map layers (same groups and items)</td></tr>
+        <tr><td>Project overview tree (right rail)</td><td><span class="ms ok">check</span> A01 Option 1 rail; Option 2 is that tree as columns. A02 breadcrumb switches building / floor</td></tr>
+        <tr><td>Floor: zone list grouped by type, search, legend numbers</td><td><span class="ms ok">check</span> A02 Zones tab (+ show/hide, lock, linked count, ⋮ menu)</td></tr>
+        <tr><td>Zone type filter (18 types, Select all)</td><td><span class="ms ok">check</span> A02 Zones tab filter pop-up with Select all / Reset / Apply</td></tr>
+        <tr><td>Layer Manager (image / shape layers, opacity, lock, visibility, add)</td><td><span class="ms ok">check</span> A02 Layers tab; active layer in the options bar and status bar</td></tr>
+        <tr><td>Time Line (zones active in week X, Week 40/2026 – Week 52/2028)</td><td><span class="ms ok">check</span> A02 tool strip clock / status bar / key T: week slider, inactive zones fade</td></tr>
+        <tr><td>Floor note (Notiz, Notieren)</td><td><span class="ms ok">check</span> A02 Properties when nothing is selected; also in the floor ⋮ menu</td></tr>
+        <tr><td>Floor ⋮: Report, Recurring reports, Copy shapes, Export zone info</td><td><span class="ms ok">check</span> A02 header ⋮, same four items</td></tr>
+        <tr><td>Toolbar: arrow, polygon, rectangle, circle, colour, Solid, Border slider</td><td><span class="ms ok">check</span> Tool strip + options bar (adds Hatched/Outline, select/move, pan)</td></tr>
+        <tr><td>Zone: Name (50), Single / Multi shape, Type*, Status, Organisation</td><td><span class="ms ok">check</span> Properties › Zone (+ Layer)</td></tr>
+        <tr><td>Start* / Duration / End*, weekend warning, “Steuerung Zonendatum”</td><td><span class="ms ok">check</span> Properties › Zone dates: dates, days, warning, Lock zone dates, linked-activity range</td></tr>
+        <tr><td>Photos, documents, Add photos / documents, delete</td><td><span class="ms ok">check</span> Properties › Photos & documents</td></tr>
+        <tr><td>Responsible person: name, phone, email</td><td><span class="ms ok">check</span> Properties › Responsible person</td></tr>
+        <tr><td>Description (500), zone notes (Notieren)</td><td><span class="ms ok">check</span> Properties › Description, Notes</td></tr>
+        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Activities dock: Linked to this zone + All activities (tree), search, filters, group, scale; Discard / Save in the header</td></tr>
+        <tr><td>Link Activity · Timeline button</td><td><span class="ms ok">check</span> The dock is the timeline (zone date band + bars)</td></tr>
+        <tr><td>Zoom +/−, fit, full screen</td><td><span class="ms ok">check</span> Canvas zoom control + wheel zoom + status bar %</td></tr>
+        <tr><td>Site details / Site areas tabs (BAUSTELLE / GEBÄUDE)</td><td><span class="ms ok">check</span> Breadcrumb (Site › Building › Floor) + “Site details” from A01</td></tr>
+      </table>
+      <p class="src">Data from stage project “Amazon”, read 20.12.2026: 13 sites, shape categories, floors and zone counts, the Tet Floor zones with all their fields, layers, zone types, organisations. Stand-ins: the floor-plan image (the real drawing is client data) and the dates/links of the activity list.</p>
+
+      <h2><span class="ms">help</span>Open questions for you</h2>
+      <ol class="qs">
+        <li><b>A01:</b> Option 1 (polished list + map) or Option 2 (explorer)? Or Option 1 with Option 2’s search and recent floors?</li>
+        <li><b>View vs. Edit:</b> is one workspace with a View / Edit switch OK for the team, or must view stay a separate screen?</li>
+        <li><b>Linking scale:</b> how many activities does a real project have? The dock is built for hundreds; thousands would need server search and paging.</li>
+        <li><b>Drag to link:</b> keep it as a second way next to the checkbox, or checkbox only?</li>
+        <li><b>Status list:</b> stage only shows Preparation (Avor) and In Progress (In Arbeit). Are there more statuses?</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<script src="data.js?v=3"></script>
+<script src="shell.js?v=3"></script>
+<script>shell('index.html');</script>
+</body>
+</html>
