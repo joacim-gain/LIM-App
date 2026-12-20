@@ -64,7 +64,8 @@ a { color: inherit; text-decoration: none; }
 .sbtn:hover { background: var(--soft-h); }
 /* DS Navigation/Tabs/Pill · compact filter / view switch · radius full · 8/16 · body/large 16 · default surface-subtle, hover raisin-50, active olive-200 + subtitle/large */
 .pills { display: flex; gap: 8px; flex: none; }
-.pill { height: 38px; padding: 0 16px; border-radius: 999px; background: var(--subtle); color: #373741; font-size: 16px; line-height: 22px; white-space: nowrap; display: inline-flex; align-items: center; flex: none; }
+/* smaller than DS (38px, 16px): user asked, to match the switcher and nearby text */
+.pill { height: 32px; padding: 0 14px; border-radius: 999px; background: var(--subtle); color: #373741; font-size: 14px; line-height: 20px; white-space: nowrap; display: inline-flex; align-items: center; flex: none; }
 .pill:hover:not(.on) { background: #DFDFE1; }
 .pill.on { background: var(--olive-200); color: #1C1C27; font-weight: 500; letter-spacing: .15px; }
 /* DS Navigation/Tabs/Tab · page-level · UPPERCASE type/button/uppercase 14/700/1.25 · selected surface olive-50 + olive underline */

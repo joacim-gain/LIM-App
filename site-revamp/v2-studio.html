@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=13">
+<link rel="stylesheet" href="shared.css?v=14">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -268,7 +268,7 @@ select.inp { padding-right: 4px; }
         <aside class="nv" id="nv">
           <div class="nv-h">
             <div class="r"><label class="search"><span class="ms s18">search</span><input id="nq" placeholder="Filter sites, buildings, floors" autocomplete="off"></label>
-            <button class="ibtn" id="nStatus" title="Status"><span class="ms">filter_list</span></button></div>
+</div>
           </div>
           <div class="tree" id="tree"></div>
         </aside>
@@ -282,8 +282,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=13"></script>
-<script src="shell.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="shell.js?v=14"></script>
 <script>
 shell('v2-studio.html');
 // ================= state =================
@@ -296,10 +296,9 @@ function fstate() {
   if (S.level !== 'floor') return null;
   const k = S.site.id + '|' + S.bld.name + '|' + S.floor.name;
   if (!FS[k]) {
-    const real = S.site.id === 'avebida' && S.floor.name === 'Tet Floor';
-    const st = { real, zones: real ? structuredClone(ZONES) : [], acts: structuredClone(ACTS), layers: structuredClone(real ? LAYERS : LAYERS.filter(l => l.base)),
-      note: '', hist: [], fut: [], activeLayer: real ? 'L5' : 'LB' };
-    if (!real) st.acts.forEach(a => a.zones = []);
+    const fd = floorData(S.site.id, S.bld.name, S.floor.name), real = fd.zones.length > 0;
+    const st = { real, zones: structuredClone(fd.zones), acts: structuredClone(fd.acts), layers: structuredClone(fd.hero ? LAYERS : LAYERS.filter(l => l.base)),
+      note: '', hist: [], fut: [], activeLayer: fd.hero ? 'L5' : 'LB' };
     st.base = { zones: JSON.stringify(st.zones), links: linksOf(st), note: '' };
     FS[k] = st;
   }
@@ -391,7 +390,6 @@ function renderNav() {
   if (rest) h += `<div class="nv-t">Sites</div>` + rest;
   if (!pin && !rest) h += `<div class="nv-empty">Nothing matches “${esc(S.nq)}”.</div>`;
   $('#tree').innerHTML = h;
-  $('#nStatus').classList.toggle('on', S.status !== 'all');
 }
 $('#tree').onclick = e => {
   const tw = e.target.closest('[data-tw]'); const zr = e.target.closest('[data-z]'); const n = e.target.closest('[data-k]');
@@ -407,8 +405,6 @@ $('#tree').onclick = e => {
   go('floor', site, bl, bl.floors.find(f => f.name === fn));
 };
 $('#nq').oninput = e => { S.nq = e.target.value.trim(); renderNav(); };
-$('#nStatus').onclick = e => openMenu(e.currentTarget, [['all', 'All statuses'], ['active', 'Running'], ['upcoming', 'Upcoming'], ['done', 'Finished']]
-  .map(([k, t]) => ({ label: `${t}  ·  ${SITES.filter(s => k === 'all' || siteStatus(s) === k).length}`, icon: S.status === k ? 'check' : '', do: () => { S.status = k; renderNav(); } })));
 
 // ================= bar =================
 function renderBar() {
@@ -788,9 +784,9 @@ function palette() {
   SITES.forEach(s => { items.push({ g: 'Sites', ic: 'location_on', t: s.name, p: `${STATUS_LBL[siteStatus(s)]} · ${fmt(s.start)} – ${fmt(s.end)}`, do: () => go('site', s) });
     buildings(s).forEach(b => { items.push({ g: 'Buildings', ic: 'apartment', t: b.name, p: s.name, do: () => { S.scrollTo = b.name; go('site', s); } });
       b.floors.forEach(f => items.push({ g: 'Floors', ic: 'layers', t: f.name, p: `${s.name} › ${b.name} · ${pl(f.zones, 'zone')}`, do: () => go('floor', s, b, f) })); }); });
-  const av = SITES.find(s => s.id === 'avebida'), ab = buildings(av)[0], tf = ab.floors[0];
-  ZONES.forEach(z => items.push({ g: 'Zones', ic: 'pentagon', t: z.name, p: `Avebida › Building A › Tet Floor · ${z.type}`, do: () => { S.pendingSel = z.id; go('floor', av, ab, tf, 'plan'); } }));
-  ACTS.forEach(a => items.push({ g: 'Activities', ic: 'event_note', t: a.name, p: `${fmt(a.start)} – ${fmt(a.end)} · opens the Tet Floor matrix`, do: () => { S.mxQ = a.name; S.mxFilter = 'all'; go('floor', av, ab, tf, 'matrix'); } }));
+  const av = SITES.find(s => s.id === HERO.site), ab = buildings(av).find(b => b.name === HERO.b), tf = ab.floors.find(f => f.name === HERO.f);
+  ZONES.forEach(z => items.push({ g: 'Zones', ic: 'pentagon', t: z.name, p: `${av.name} › ${HERO.b} › ${HERO.f} · ${z.type}`, do: () => { S.pendingSel = z.id; go('floor', av, ab, tf, 'plan'); } }));
+  ACTS.forEach(a => items.push({ g: 'Activities', ic: 'event_note', t: a.name, p: `${fmt(a.start)} – ${fmt(a.end)} · opens the ${HERO.f} matrix`, do: () => { S.mxQ = a.name; S.mxFilter = 'all'; go('floor', av, ab, tf, 'matrix'); } }));
   const ov = document.createElement('div'); ov.className = 'ov';
   ov.innerHTML = `<div class="pal"><div class="pal-i"><span class="ms" style="color:var(--t3)">search</span><input id="palQ" placeholder="Jump to a site, building, floor, zone or activity" autocomplete="off"><kbd>Esc</kbd></div><div class="pal-l" id="palL"></div>
     <div class="pal-f"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>`;

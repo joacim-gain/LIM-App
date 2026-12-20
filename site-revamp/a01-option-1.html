@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=13">
+<link rel="stylesheet" href="shared.css?v=14">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -44,29 +44,31 @@
 .s-row:hover .s-pin-fixed { display: none; }
 .kids { display: none; padding: 0 0 8px 0; }
 .site.open .kids { display: block; }
-.g-h { display: flex; align-items: center; gap: 8px; height: 32px; padding: 8px 8px 0 40px; font-size: 12px; font-weight: 500; color: var(--t3); }
-.g-h .ms { font-size: 16px; color: var(--t3); }
-.g-h .n { color: var(--t3); }
-.g-h .add { opacity: 0; margin-left: auto; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--olive); }
+.site.open { box-shadow: inset 3px 0 0 var(--olive); }
+/* expanded site = live: grey category bands (chevron · icon · UPPERCASE · count), building rows with an "N floors" toggle, floor rows with a zone chip */
+.g-h { display: flex; align-items: center; gap: 10px; height: 40px; margin: 4px 0 0 3px; padding: 0 8px 0 12px; background: #F2F2F2; cursor: pointer; font-size: 12px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--t1); }
+.g-h .chev { color: var(--olive); font-size: 20px; transition: transform .15s; }
+.g-h.open .chev { transform: rotate(180deg); }
+.g-h .ic { font-size: 18px; color: #6B6B74; }
+.g-h .cnt { margin-left: auto; min-width: 28px; height: 22px; padding: 0 6px; border-radius: 11px; background: #E6E6E6; color: var(--t2); font-size: 11px; letter-spacing: 0; display: grid; place-items: center; }
+.g-h .add { opacity: 0; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--olive); }
 .g-h .add:hover { background: var(--olive-50); }
-.kids:hover .g-h .add { opacity: 1; }
-.bld { margin: 0 8px 2px 36px; }
-.bld-h { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px; font-weight: 500; font-size: 13px; }
-.bld-h .n { font-weight: 400; color: var(--t3); font-size: 12px; }
-.fl { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 26px; border-radius: 6px; cursor: pointer; }
+.g-h:hover .add { opacity: 1; }
+.g-b { margin-left: 3px; }
+.bld { padding: 8px 8px 4px 24px; border-bottom: 1px solid #ECECEC; }
+.bld-h { display: flex; align-items: center; gap: 4px; min-height: 32px; font-weight: 500; font-size: 14px; color: var(--t1); }
+.bld-h .acts { display: flex; opacity: 0; } .bld:hover .bld-h .acts { opacity: 1; }
+.ftog { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 6px 0 8px; margin: 2px 0 4px -2px; border-radius: 4px; color: var(--olive); font-size: 13px; font-weight: 500; }
+.ftog:hover, .ftog.open { background: var(--olive-50); }
+.ftog .ms { font-size: 18px; transition: transform .15s; } .ftog.open .ms { transform: rotate(180deg); }
+.fl { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 0 0 16px; border-top: 1px solid #F0F0F1; cursor: pointer; }
 .fl:hover { background: var(--olive-tint); }
-.fl .ms { font-size: 16px; color: var(--t3); }
-.fl .zc { margin-left: auto; font-size: 11px; color: var(--t2); background: var(--subtle); border-radius: 10px; padding: 1px 8px; }
-.fl .zc.zero { color: var(--t3); background: none; }
-.fl .go { color: var(--olive); opacity: 0; }
-.fl:hover .go { opacity: 1; }
-.fl.add { color: var(--t3); font-weight: 400; }
-.fl.add:hover { color: var(--olive); }
-.fl.add .ms { color: inherit; }
-.area { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 8px 2px 36px; padding: 0 4px; border-radius: 6px; font-weight: 500; }
-.area:hover { background: #F7F7F7; }
-.area .ms { font-size: 16px; color: var(--t3); }
-.empty-k { margin: 0 8px 4px 40px; padding: 4px 0 6px; color: var(--t3); }
+.fl .zc { margin-left: auto; font-size: 11px; color: var(--t2); background: #EFEFEF; border-radius: 4px; padding: 2px 8px; }
+.fl.add { color: var(--t3); } .fl.add:hover { color: var(--olive); }
+.fl.add .ms { font-size: 18px; }
+.area { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px 0 24px; border-bottom: 1px solid #ECECEC; font-weight: 500; }
+.area:hover { background: #FAFAFA; }
+.empty-k { padding: 10px 8px 10px 24px; color: var(--t3); }
 .empty-k button { color: var(--olive); font-weight: 500; }
 .qwrap { flex: 1; position: relative; min-width: 0; }
 .qwrap .search { width: 100%; }
@@ -148,7 +150,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
             <button class="obtn" id="byBtn" title="Filter by" style="height:32px"><span class="ms s18">filter_list</span><span id="byLbl">Name</span></button>
             <button class="ibtn" id="sortBtn" title="Sort"><span class="ms">sort</span></button>
           </div>
-          <div class="pills chips" id="chips"></div>
         </div>
         <div class="list" id="list"></div>
       </aside>
@@ -157,14 +158,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
         <div class="legend"><span><i class="dot st-active"></i>Running</span><span><i class="dot st-upcoming"></i>Upcoming</span><span><i class="dot st-done"></i>Finished</span></div>
         <div class="card" id="card" hidden></div>
         <div class="side" id="side" hidden></div>
-        <div class="note mini" id="note" onclick="this.classList.contains('mini')&&this.classList.remove('mini')"><button class="ibtn x" onclick="event.stopPropagation();this.parentNode.classList.add('mini')"><span class="ms s18">close</span></button><b>Chosen · Option 1 + search · what changed vs. live</b><ul>
-          <li>Floors listed right under each building (no 2nd "Geschoss" toggle) → 1 click less</li>
-          <li>Status, organisation and counts on every site row</li>
-          <li>Row actions on hover; “+” names what it adds (building / gate / platform / boundary)</li>
-          <li>List ↔ map linked; sites without a location are flagged</li>
-          <li><b>Jump-to search</b>: type, see sites / buildings / floors with their path, ↵ opens the floor. “/” focuses it. The list filters as you type too</li>
-          <li>Everything from live kept: filter by, sort, pin, map layers, OSM/Google + Map/Satellite (one “map style” menu), timeline, project overview</li>
-        </ul></div>
       </section>
       <nav class="rail">
         <button class="ibtn" data-side="overview" title="Project overview"><span class="ms">chrome_reader_mode</span></button>
@@ -175,39 +168,41 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=13"></script>
-<script src="shell.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="shell.js?v=14"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
 const open = new Set(['avebida']);
+// live: categories and floor lists start collapsed; the demo opens the path to the main floor
+const openCat = new Set(['avebida|Building']), openFl = new Set(['avebida|Building A']);
 const hl = (t, q) => q ? esc(t).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') : esc(t);
 const go = (s, b, f) => location.href = `a02-workspace.html?site=${s}&b=${encodeURIComponent(b)}&f=${encodeURIComponent(f)}`;
 
-function chips() {
-  const n = k => SITES.filter(s => k === 'all' || siteStatus(s) === k).length;
-  $('#chips').innerHTML = [['all', 'All'], ['active', 'Running'], ['upcoming', 'Upcoming'], ['done', 'Finished']]
-    .map(([k, t]) => `<button class="pill${filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? t : `${t} ${n(k)}`}</button>`).join('');
-}
-$('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; render(); };
+// status filter pills removed (user: not needed); status still shows on every row
 
 function siteHTML(s, q) {
   const c = siteCounts(s), st = siteStatus(s);
   const match = t => !q || t.toLowerCase().includes(q);
   const kidHit = q && by === 'name' && s.shapes.some(b => match(b.name) || b.floors.some(f => match(f.name)));
   const isOpen = open.has(s.id) || kidHit;
-  const bld = b => `<div class="bld">
-      <div class="bld-h"><span class="ms s18" style="color:var(--t3)">apartment</span><span class="ell">${hl(b.name, q)}</span><span class="n">${b.floors.length} floors${b.storeys ? ` · ${b.storeys} storeys` : ''}</span><span class="sp"></span>
-        <button class="ibtn" data-menu="bld" title="More"><span class="ms s18">more_vert</span></button></div>
-      ${b.floors.map(f => `<div class="fl" data-floor="${esc(b.name)}|${esc(f.name)}"><span class="ms">layers</span><span class="ell">${hl(f.name, q)}</span>
-        <span class="zc${f.zones ? '' : ' zero'}">${f.zones ? f.zones + ' zones' : 'No zones yet'}</span><span class="ms go">arrow_forward</span></div>`).join('')}
-      <div class="fl add" data-add="floor"><span class="ms">add</span>Add floor</div></div>`;
-  const area = (x, icon) => `<div class="area"><span class="ms">${icon}</span><span class="ell">${hl(x.name, q)}</span><span class="sp"></span><button class="ibtn" data-menu="area"><span class="ms s18">more_vert</span></button></div>`;
+  const bld = b => { const k = s.id + '|' + b.name, fo = openFl.has(k) || (q && b.floors.some(f => match(f.name)));
+    return `<div class="bld">
+      <div class="bld-h"><span class="ell">${hl(b.name, q)}</span><span class="sp"></span><span class="acts">
+        <button class="ibtn" data-add="floor" title="Add floor"><span class="ms s18">add</span></button>
+        <button class="ibtn" data-menu="bld" title="More"><span class="ms s18">more_vert</span></button></span></div>
+      <button class="ftog${fo ? ' open' : ''}" data-ftog="${esc(k)}">${pl(b.floors.length, 'floor')}<span class="ms">expand_more</span></button>
+      ${fo ? b.floors.map(f => `<div class="fl" data-floor="${esc(b.name)}|${esc(f.name)}"><span class="ell">${hl(f.name, q)}</span>
+        <span class="zc">${String(f.zones).padStart(2, '0')} zones</span><button class="ibtn" data-menu="fl" title="More"><span class="ms s18">more_vert</span></button></div>`).join('')
+        + '<div class="fl add" data-add="floor"><span class="ms">add</span>Add floor</div>' : ''}</div>`; };
+  const area = x => `<div class="area"><span class="ell">${hl(x.name, q)}</span><span class="sp"></span><button class="ibtn" data-menu="area"><span class="ms s18">more_vert</span></button></div>`;
   const groups = CATS.map(cat => {
     const items = s.shapes.filter(x => x.cat === cat.id);
     if (!items.length && cat.id === 'Boundary') return '';
-    return `<div class="g-h"><span class="ms">${cat.icon}</span>${cat.label} <span class="n">${items.length}</span><button class="add" title="Add ${cat.one}" data-add="${cat.one}"><span class="ms s18">add</span></button></div>
-      ${items.length ? items.map(x => cat.id === 'Building' ? bld(x) : area(x, cat.icon)).join('') : `<div class="empty-k">No ${cat.label.toLowerCase()} yet · <button data-add="${cat.one}">Add ${cat.one}</button></div>`}`;
+    const k = s.id + '|' + cat.id, co = openCat.has(k) || (q && items.some(x => match(x.name) || x.floors.some(f => match(f.name))));
+    return `<div class="g-h${co ? ' open' : ''}" data-cat="${esc(k)}"><span class="ms chev">expand_more</span><span class="ms ic">${cat.icon}</span>${cat.label}
+        <span class="cnt">${String(items.length).padStart(2, '0')}</span><button class="add" title="Add ${cat.one}" data-add="${cat.one}"><span class="ms s18">add</span></button></div>
+      ${co ? `<div class="g-b">${items.length ? items.map(x => cat.id === 'Building' ? bld(x) : area(x)).join('') : `<div class="empty-k">No ${cat.label.toLowerCase()} yet · <button data-add="${cat.one}">Add ${cat.one}</button></div>`}</div>` : ''}`;
   }).join('');
   return `<div class="site${isOpen ? ' open' : ''}${sel === s.id ? ' sel' : ''}" data-id="${s.id}">
     <div class="s-row">
@@ -228,7 +223,6 @@ function siteHTML(s, q) {
   </div>`;
 }
 function render() {
-  chips();
   const q = $('#q').value.trim().toLowerCase();
   const hit = s => !q || (by === 'org' ? (s.org || '').toLowerCase().includes(q) : by === 'loc' ? s.loc.toLowerCase().includes(q)
     : s.name.toLowerCase().includes(q) || s.shapes.some(b => b.name.toLowerCase().includes(q) || b.floors.some(f => f.name.toLowerCase().includes(q))));
@@ -261,7 +255,9 @@ $('#list').onclick = e => {
       : [{ label: 'Edit', icon: 'edit' }, ...(m.dataset.menu === 'bld' ? [{ label: 'Add floor', icon: 'layers' }] : []), '-', { label: 'Delete', icon: 'delete', danger: true }];
     return openMenu(m, items, 'right');
   }
+  const ft = t.closest('[data-ftog]'); if (ft) { const k = ft.dataset.ftog; openFl.has(k) ? openFl.delete(k) : openFl.add(k); return render(); }
   const add = t.closest('[data-add]'); if (add) return toast(`Add ${add.dataset.add} form opens here`, 'add');
+  const gh = t.closest('[data-cat]'); if (gh) { const k = gh.dataset.cat; openCat.has(k) ? openCat.delete(k) : openCat.add(k); return render(); }
   const fl = t.closest('[data-floor]');
   if (fl) { const [b, f] = fl.dataset.floor.split('|'); return go(s.id, b, f); }
   if (t.closest('.s-row')) { if (open.has(s.id) && sel === s.id) open.delete(s.id); else open.add(s.id); select(s.id, true); }
@@ -287,7 +283,6 @@ function select(id, fly) {
   sel = id; render();
   const s = SITES.find(x => x.id === id), c = siteCounts(s), st = siteStatus(s);
   if (fly && s.ll) map.flyTo(s.ll, 15, { duration: .8 });
-  $('#note').hidden = true;
   const card = $('#card'); card.hidden = false;
   const first = buildings(s).flatMap(b => b.floors.map(fl => [b, fl])).sort((a, b) => b[1].zones - a[1].zones)[0];
   card.innerHTML = `<div class="c-h"><div class="sp"><h3>${esc(s.name)}</h3><div class="c-s"><i class="dot st-${st}"></i>${STATUS_LBL[st]} · ${fmt(s.start)} – ${fmt(s.end)}</div>

@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=13">
+<link rel="stylesheet" href="shared.css?v=14">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: 100vh; }
@@ -59,7 +59,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <div class="cards" style="grid-template-columns:repeat(2,1fr);margin-top:0">
         <a class="card" href="a01-option-1.html"><span class="tag">Version 1 · Polished</span><h3>Sites list + map → Photocraft floor workspace</h3>
           <p><b>Sites:</b> today’s layout kept, with jump-to search (type, see each match with its path, Enter opens the floor). Floors sit under each building, list and map are linked.</p>
-          <p><b>Floor:</b> tool strip left · canvas · Activities dock, and a sticky icon rail on the right (Properties, Zones, Layers, Zone type filter, History, Floor note); each panel opens to the left of the rail. Task switch View · Edit zones · Link activities, one Save.</p>
+          <p><b>Floor:</b> tool strip left · canvas, and a sticky icon rail on the right (Properties, Zones, Activities, Layers, Zone type filter, History, Floor note); each panel opens to the left of the rail. Task switch View · Edit zones · Link activities, one Save.</p>
           <span class="go">Start at Sites<span class="ms s18">arrow_forward</span></span></a>
         <a class="card" href="v2-sites.html"><span class="tag">Version 2 · Explorer</span><h3>Explorer ⇄ Map → floor with three lenses</h3>
           <p><b>Sites:</b> Site › Building › Floor in columns with a live preview; switch to Map to see every site, pick one and land back in the explorer. “/” jumps anywhere; recent floors are one click.</p>
@@ -74,7 +74,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Find a floor</td><td>Sites list → building → floor, or jump-to search (/)</td><td>Explorer columns Site › Building › Floor, or Map → pick a site, or “/” search; in the floor, ⌘K and the Navigator</td></tr>
         <tr><td>Site overview</td><td>List row + map; details in a card</td><td>Explorer preview: status, dates, location map, counts; building as a floor stack</td></tr>
         <tr><td>Floor modes</td><td>Tasks: View · Edit zones · Link activities</td><td>Lenses: Plan · Schedule · Matrix (editing happens in Plan, linking in all three)</td></tr>
-        <tr><td>Linking</td><td>Select zone → Activities dock (tree + timeline), tick or drag</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · tick in the zone’s Activities tab</td></tr>
+        <tr><td>Linking</td><td>Select zone → Activities drawer on the right (as live), tick, or drag an activity onto any zone</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · tick in the zone’s Activities tab</td></tr>
         <tr><td>Best for</td><td>Teams who know today’s app; smallest change for dev</td><td>Planners linking many activities to many zones at once; fewer clicks, more new to learn</td></tr>
         <tr><td>Zone fields</td><td>Properties panel from the right rail, sections</td><td>Inspector (right) with tabs Details · Activities · Files</td></tr>
         <tr><td>Saving</td><td>Save / Discard in the header</td><td>Floating save bar with the number of changes; ⌘S; undo/redo</td></tr>
@@ -92,7 +92,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
           <li>Save the zone separately</li></ol></div>
         <div class="fl new"><h4>Version 1<span class="n">3 steps · 1 layout</span></h4><ol>
           <li>Click the floor right under its building, or type its name in search and press Enter</li>
-          <li>Click the zone → Properties fill on the right, its activities and date band show in the dock</li>
+          <li>Click the zone → Properties fill on the right, Link activities opens the Activities drawer on the right</li>
           <li>Tick or drag activities onto the zone, edit fields if needed → one Save</li></ol>
           <p class="src"><b>Version 2:</b> ⌘K → type the floor → Matrix → tick the cells (any number of activities × zones) → Save. Or drag an activity from the list onto the zone on the plan. Hover an activity to light up the zones it’s linked to. Hover a zone to see it on the plan. “Within zone dates” and “Not linked” filters are one click.</p></div>
       </div>
@@ -103,7 +103,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <div><b>Options bar</b><span>Changes with the tool: layer, fill, Solid/Hatched, border. With a zone selected: single or multi shape</span></div>
         <div><b>Layers panel</b><span>Live Layer Manager as a tab: image and shape layers, lock, show/hide, opacity, active layer</span></div>
         <div><b>Properties panel</b><span>Follows the selection: zone, activity or floor. Grouped, collapsible sections; folds to an icon strip</span></div>
-        <div><b>Timeline panel</b><span>Activities dock with the zone dates as a band, today line, week/month/quarter</span></div>
+        <div><b>Activities drawer</b><span>Right drawer as live: linked to this zone + all activities (tree), dates and progress per row, drag a row onto a zone</span></div>
         <div><b>Contextual task bar</b><span>Under the selected zone: Link activities, Duplicate, Bring to front, Delete</span></div>
         <div><b>Task workspaces</b><span>One switch: View · Edit zones · Link activities. Each task shows only its own tools; nothing else on screen</span></div>
         <div><b>History + status bar</b><span>Undo/redo, unsaved state, zoom %, cursor, layer, mode, week filter</span></div>
@@ -129,27 +129,27 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Photos, documents, Add photos / documents, delete</td><td><span class="ms ok">check</span> Properties › Photos & documents</td><td><span class="ms ok">check</span> Inspector › Files</td></tr>
         <tr><td>Responsible person: name, phone, email</td><td><span class="ms ok">check</span> Properties › Responsible person</td><td><span class="ms ok">check</span> Inspector › Details › Responsible person</td></tr>
         <tr><td>Description (500), zone notes (Notieren)</td><td><span class="ms ok">check</span> Properties › Description, Notes</td><td><span class="ms ok">check</span> Inspector › Details › Description, Notes</td></tr>
-        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Activities dock: Linked to this zone + All activities (tree), search, filters, group, scale; Discard / Save in the header</td><td><span class="ms ok">check</span> Inspector › Activities tab, Schedule lens and Matrix lens; floating save bar</td></tr>
-        <tr><td>Link Activity · Timeline button</td><td><span class="ms ok">check</span> The dock is the timeline (zone date band + bars)</td><td><span class="ms ok">check</span> Schedule lens (zone band + activity bars)</td></tr>
+        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Activities drawer (right, as live): Linked to this zone + All activities (tree), search, filters, group; Discard / Save in the header</td><td><span class="ms ok">check</span> Inspector › Activities tab, Schedule lens and Matrix lens; floating save bar</td></tr>
+        <tr><td>Link Activity · Timeline button</td><td><span class="ms" style="color:var(--warn)">remove</span> Dates on each row and an “outside zone dates” flag; no bar timeline since the list moved to the right drawer</td><td><span class="ms ok">check</span> Schedule lens (zone band + activity bars)</td></tr>
         <tr><td>Zoom +/−, fit, full screen</td><td><span class="ms ok">check</span> Canvas zoom control + wheel zoom + status bar %</td><td><span class="ms ok">check</span> Wheel zoom, +/−, fit (0)</td></tr>
         <tr><td>Site details / Site areas tabs (BAUSTELLE / GEBÄUDE)</td><td><span class="ms ok">check</span> Breadcrumb (Site › Building › Floor) + “Site details” from A01</td><td><span class="ms ok">check</span> Site page (hero card + map); breadcrumb in the header</td></tr>
       </table>
-      <p class="src">Data from stage project “Amazon”, read 20.12.2026: 13 sites, shape categories, floors and zone counts, the Tet Floor zones with all their fields, layers, zone types, organisations. Stand-ins: the floor-plan image (the real drawing is client data) and the dates/links of the activity list.</p>
+      <p class="src">Data fields from stage project “Amazon”, read 20.12.2026; amounts made realistic (6 sites, 2–3 buildings each, up to 11 floors, 4–14 zones per floor, every floor has zones). The main floor (Avebida › Building A › EG) has 14 hand-made zones with all their fields; layers, zone types, organisations. Stand-ins: the floor-plan image (the real drawing is client data) and the dates/links of the activity list.</p>
 
       <h2><span class="ms">help</span>Open questions for you</h2>
       <ol class="qs">
         
         <li><b>Which version</b> goes to the team: V1, V2, or V1 now with V2’s Matrix lens as the linking view? Map view for V1 too?</li>
         <li><b>Tasks:</b> is one workspace with a View · Edit zones · Link activities switch OK for the team, or must View stay a separate screen?</li>
-        <li><b>Linking scale:</b> how many activities does a real project have? The dock is built for hundreds; thousands would need server search and paging.</li>
+        <li><b>Linking scale:</b> how many activities does a real project have? The activities drawer is built for hundreds; thousands would need server search and paging.</li>
         <li><b>Drag to link:</b> keep it as a second way next to the checkbox, or checkbox only?</li>
         <li><b>Status list:</b> stage only shows Preparation (Avor) and In Progress (In Arbeit). Are there more statuses?</li>
       </ol>
     </div>
   </div>
 </div>
-<script src="data.js?v=13"></script>
-<script src="shell.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="shell.js?v=14"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

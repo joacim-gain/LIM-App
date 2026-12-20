@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=13">
+<link rel="stylesheet" href="shared.css?v=14">
 <style>
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
 .ws { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
@@ -226,62 +226,31 @@ select.inp { padding-right: 4px; }
 .empty-p .ms { font-size: 40px; color: var(--line); }
 .rp-col { width: 32px; height: 32px; }
 .rp.min .rp-h { padding: 0 6px; justify-content: center; }
-/* bottom dock: Activities (timeline) */
-.dock { flex: none; height: 320px; display: flex; flex-direction: column; background: #fff; border-top: 1px solid var(--line); position: relative; z-index: 3; }
-.dock.min { height: 48px !important; }
-.dock.min .dk-b, .dock.min .dk-t { display: none; }
-.grip { position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: ns-resize; z-index: 4; }
-.grip::after { content: ''; position: absolute; left: 50%; top: 2px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line); }
-.grip:hover::after { background: var(--olive-200); }
-.dk-h { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line-2); white-space: nowrap; cursor: default; }
-.dk-h .search { width: 176px; height: 32px; }
-.dk-h .search { width: 160px; }
-.dock.min .dk-h .search, .dock.min #dFilter, .dock.min #scale { display: none; }
-.dock.min .dk-h { border-bottom: 0; cursor: pointer; }
+/* Activities: a list in the right drawer (as live), drag a row onto a zone to link */
+.dp.wide { width: 360px; }
+.dk-h { flex: none; border-bottom: 1px solid var(--line); }
+.dk-h .t1 { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 16px; font-size: 14px; font-weight: 500; }
+.dk-h .t2 { display: flex; align-items: center; gap: 6px; padding: 0 16px 8px; color: var(--t2); min-height: 24px; }
+.dk-h .t2 .no { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.dk-h .t3 { display: flex; gap: 8px; padding: 0 16px 12px; } .dk-h .t3 .search { flex: 1; height: 32px; }
 .fbadge { min-width: 16px; height: 16px; border-radius: 8px; background: var(--olive); color: #fff; font-size: 10px; display: grid; place-items: center; padding: 0 4px; }
-.dk-h .ttl { font-weight: 500; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.dk-h .tgt { display: flex; align-items: center; gap: 6px; color: var(--t2); min-width: 0; }
-.dk-h .tgt .no { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; flex: none; }
-.dk-t { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line-2); white-space: nowrap; overflow: hidden; }
-.dk-t .search { width: 240px; height: 30px; }
-.dk-b { flex: 1; min-height: 0; overflow: auto; position: relative; }
-.gt { position: relative; min-width: 100%; }
-.g-head { position: sticky; top: 0; z-index: 3; display: flex; height: 36px; background: #fff; border-bottom: 1px solid var(--line); }
-.g-head .lc { position: sticky; left: 0; z-index: 2; background: #fff; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-weight: 500; color: var(--t2); border-right: 1px solid var(--line); }
-.months { position: relative; height: 36px; }
-.months .m { position: absolute; top: 0; height: 36px; border-left: 1px solid var(--line-2); padding: 4px 6px 0; font-size: 11px; color: var(--t2); overflow: hidden; white-space: nowrap; }
-.months .m small { display: block; color: var(--t3); font-size: 10px; }
-.lc { width: 264px; flex: none; }
-.gsec { display: flex; height: 32px; background: #FAFAFA; border-bottom: 1px solid var(--line-2); position: relative; }
-.gsec .lc { position: sticky; left: 0; z-index: 2; background: #FAFAFA; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; font-weight: 500; font-size: 12px; color: var(--t1); border-right: 1px solid var(--line); cursor: pointer; }
-.gsec.linked, .gsec.linked .lc { background: var(--olive-50); color: var(--olive-600); }
-.gsec .lc .ms { font-size: 18px; transition: transform .15s; }
-.gsec.closed .lc .ms.chev { transform: rotate(-90deg); }
-.gr { display: flex; height: 40px; border-bottom: 1px solid #F0F0F1; position: relative; }
-.gr:hover, .gr:hover .lc { background: #FAFAFA; }
-.gr.linked, .gr.linked .lc { background: #fff; }
-.gr.sel, .gr.sel .lc { background: #EEF3FC !important; }
-.gr .lc { position: sticky; left: 0; z-index: 2; background: #fff; display: flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid var(--line); cursor: pointer; }
-.gr .lc .cbw { width: 36px; display: grid; place-items: center; flex: none; }
-.gr .lc .tw { width: 18px; flex: none; display: grid; place-items: center; color: var(--t3); }
-.gr .lc .tw .ms { font-size: 18px; transition: transform .15s; }
-.gr .lc .tw.closed .ms { transform: rotate(-90deg); }
-.gr .lc .nm { flex: 1; min-width: 0; font-size: 12px; }
-.gr .lc .nm.par { font-weight: 500; }
-.gr .lc .oz { font-size: 10px; color: var(--t3); background: var(--subtle); border-radius: 8px; padding: 1px 6px; display: inline-flex; gap: 2px; align-items: center; flex: none; }
-.gr .lc .oz .ms { font-size: 12px; }
-.gr .lc .drag { color: #C3C3C8; cursor: grab; font-size: 16px; opacity: 0; }
-.gr:hover .lc .drag { opacity: 1; }
-.gr .tr { position: relative; flex: none; }
-.bar { position: absolute; top: 12px; height: 16px; border-radius: 3px; overflow: hidden; font-size: 10px; color: #fff; line-height: 16px; padding-left: 6px; white-space: nowrap; }
-.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(0,0,0,.18); }
-.bar span { position: relative; }
-.bar.st-ip { background: #6E9FE8; } .bar.st-done { background: #81C784; } .bar.st-ns { background: #BEBEC2; }
-.bar.out { opacity: .45; }
-.zband { position: absolute; top: 0; bottom: 0; background: rgba(150,147,0,.08); border-left: 2px solid rgba(150,147,0,.55); border-right: 2px solid rgba(150,147,0,.55); pointer-events: none; z-index: 1; }
-.zband b { position: sticky; top: 36px; display: inline-block; font: 500 10px Roboto; color: #5E5C00; background: #F3F3DE; padding: 1px 6px; border-radius: 0 0 4px 0; }
-.today { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--red); z-index: 1; pointer-events: none; }
-.dk-empty { padding: 32px; text-align: center; color: var(--t3); position: sticky; left: 0; width: max-content; max-width: 100%; }
+.dk-b { flex: 1; min-height: 0; overflow: auto; }
+.gsec { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; background: #FAFAFA; border-bottom: 1px solid var(--line-2); font-size: 12px; font-weight: 500; cursor: pointer; position: sticky; top: 0; z-index: 1; }
+.gsec.linked { background: var(--olive-50); color: var(--olive-600); }
+.gsec .ms { font-size: 18px; transition: transform .15s; } .gsec.closed .ms { transform: rotate(-90deg); }
+.gr { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 8px 4px 4px; border-bottom: 1px solid #F0F0F1; cursor: pointer; }
+.gr:hover { background: #FAFAFA; } .gr.sel { background: #EEF3FC; }
+.gr[draggable="true"] { cursor: grab; }
+.gr .cbw { width: 32px; display: grid; place-items: center; flex: none; }
+.gr .tw { width: 18px; flex: none; display: grid; place-items: center; color: var(--t3); }
+.gr .tw .ms { font-size: 18px; transition: transform .15s; } .gr .tw.closed .ms { transform: rotate(-90deg); }
+.gr .tx { flex: 1; min-width: 0; } .gr .nm { display: block; font-size: 13px; } .gr .nm.par { font-weight: 500; }
+.gr small { display: flex; align-items: center; gap: 6px; color: var(--t3); font-size: 11px; }
+.gr small .sd { width: 6px; height: 6px; border-radius: 50%; } .sd.st-ip { background: #6E9FE8; } .sd.st-done { background: #81C784; } .sd.st-ns { background: #BEBEC2; }
+.gr small.out { color: #B26A00; }
+.gr .oz { font-size: 10px; color: var(--t3); background: var(--subtle); border-radius: 8px; padding: 1px 6px; display: inline-flex; gap: 2px; align-items: center; flex: none; } .gr .oz .ms { font-size: 12px; }
+.gr .drag { color: #C3C3C8; font-size: 18px; flex: none; } .gr:hover .drag { color: var(--t2); }
+.dk-empty { padding: 24px 16px; text-align: center; color: var(--t3); }
 /* status bar */
 .sbar { height: 24px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #fff; border-top: 1px solid var(--line); color: var(--t2); font-size: 11px; white-space: nowrap; overflow: hidden; z-index: 3; }
 .sbar span { display: flex; align-items: center; gap: 4px; }
@@ -337,11 +306,6 @@ select.inp { padding-right: 4px; }
                 <div class="zoomc"><button id="zout" title="Zoom out"><span class="ms s18">remove</span></button><span id="zpct">100%</span><button id="zin" title="Zoom in"><span class="ms s18">add</span></button><button id="zfit" title="Fit to screen"><span class="ms s18">fit_screen</span></button><button id="zfull" title="Full screen"><span class="ms s18">fullscreen</span></button></div>
               </div>
             </div>
-            <div class="dock" id="dock">
-              <div class="grip" id="grip"></div>
-              <div class="dk-h" id="dkh"></div>
-              <div class="dk-b" id="dkb"></div>
-            </div>
             <div class="sbar" id="sbar"></div>
           </div>
           <!-- right side, like Photocraft: panels open to the LEFT of a sticky icon rail; the rail is never covered -->
@@ -364,6 +328,7 @@ select.inp { padding-right: 4px; }
               <div class="lp-b" id="fpage"></div>
               <div class="lp-f"><button class="tbtn" id="fReset">Reset</button><span class="sp"></span><button class="pbtn" id="fApply">Apply</button></div>
             </div>
+            <div class="pg" data-pg="acts"><div class="dk-h" id="dkh"></div><div class="dk-b" id="dkb"></div></div>
             <div class="pg" data-pg="history">
               <div class="pg-h">History<span class="sp"></span><button class="ibtn" data-close title="Close panel"><span class="ms s18">close</span></button></div>
               <div class="lp-b" id="hlist"></div>
@@ -373,6 +338,7 @@ select.inp { padding-right: 4px; }
           <nav class="rail" id="rail">
             <button data-p="props" title="Properties"><span class="ms">view_sidebar</span></button>
             <button data-p="zones" title="Zones"><span class="ms">format_list_numbered</span></button>
+            <button data-p="acts" title="Activities · link to zones"><span class="ms">link</span></button>
             <button data-p="layers" title="Layers"><span class="ms">layers</span></button>
             <button data-p="filter" title="Zone type filter"><span class="ms">filter_alt</span><i class="bdg"></i></button>
             <i class="rsep"></i>
@@ -385,23 +351,22 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 
-<script src="data.js?v=13"></script>
-<script src="shell.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="shell.js?v=14"></script>
 <script>
 shell('a02-workspace.html');
 const P = new URLSearchParams(location.search);
 const SITE = SITES.find(s => s.id === P.get('site')) || SITES.find(s => s.id === 'avebida');
-const BLD = buildings(SITE).find(b => b.name === P.get('b')) || buildings(SITE)[0];
-const FLOOR = (BLD && BLD.floors.find(f => f.name === P.get('f'))) || (BLD && BLD.floors[0]) || { name: 'Floor', zones: 0 };
-const REAL = SITE.id === 'avebida' && FLOOR.name === 'Tet Floor';
-let zones = REAL ? structuredClone(ZONES) : [];
-let layers = structuredClone(REAL ? LAYERS : LAYERS.filter(l => l.base).map(l => l.kind === 'image' ? { ...l, name: 'Floor plan (' + FLOOR.name + ')' } : l));
-let acts = structuredClone(ACTS);
-if (!REAL) acts.forEach(a => a.zones = []);
+const BLD = buildings(SITE).find(b => b.name === (P.get('b') || HERO.b)) || buildings(SITE)[0];
+const FLOOR = (BLD && BLD.floors.find(f => f.name === (P.get('f') || HERO.f))) || (BLD && BLD.floors[0]) || { name: 'Floor', zones: 0 };
+const FD = floorData(SITE.id, BLD ? BLD.name : '', FLOOR.name), REAL = FD.zones.length > 0;
+let zones = structuredClone(FD.zones);
+let layers = structuredClone(FD.hero ? LAYERS : LAYERS.filter(l => l.base).map(l => l.kind === 'image' ? { ...l, name: 'Floor plan (' + FLOOR.name + ')' } : l));
+let acts = structuredClone(FD.acts);
 let floorNote = FLOOR_NOTE;
 
 // ---------- state ----------
-const S = { mode: REAL ? 'view' : 'edit', tool: 'select', sel: null, actSel: null, dockOpen: false, layer: REAL ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
+const S = { mode: REAL ? 'view' : 'edit', tool: 'select', sel: null, actSel: null, dockOpen: false, layer: FD.hero ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
   zoom: 1, tx: 0, ty: 0, hidden: new Set(), lockedZ: new Set(), typeFilter: null, q: '', aq: '', aflt: { within: false, notlinked: false }, group: 'none', scale: 'month',
   closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, pane: 'zones', fsel: null, week: null, multi: false };
 let saved = snapshot(), hist = [saved], hi = 0, histL = ['Opened floor'];
@@ -437,11 +402,10 @@ function header() {
 }
 $('#back').onclick = () => location.href = 'a01-option-1.html';
 // one task switch: View · Edit zones · Link activities. Each task shows only what it needs.
-function setTask(m) { S.mode = m; S.dockOpen = m === 'link'; if (!EDIT()) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; } applyDock(); renderAll(); setTimeout(() => { fit(); scrollToday(); }, 0); }
+function setTask(m) { S.mode = m; if (m === 'link') S.pane = 'acts'; if (!EDIT()) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; } renderAll(); setTimeout(() => fit(), 0); }
 const PHI = 1.618;
-function applyDock() { const d = $('#dock'); d.classList.toggle('min', !S.dockOpen); if (!S.dockOpen) return;
-  const col = $('.cc').clientHeight || 760, gold = Math.round(col / (1 + PHI) / 8) * 8; d.style.height = (S.dockSized ? S.dockH : gold) + 'px'; }
-function setPreset(p) { if (p === 'link') return setTask('link'); S.dockOpen = false; applyDock(); renderAll(); }
+function applyDock() {} // activities moved from the bottom dock into the right drawer
+function setPreset(p) { if (p === 'link') return setTask('link'); renderAll(); }
 $('#mode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setTask(b.dataset.m); };
 $('#undo').onclick = undo; $('#redo').onclick = redo;
 function save() { saved = snapshot(); renderAll(); toast('Zones and activity links saved'); }
@@ -467,7 +431,7 @@ function setPane(p) {
   renderAll(); requestAnimationFrame(() => placeCtx());
 }
 function rail() {
-  $('#dp').hidden = !S.pane;
+  $('#dp').hidden = !S.pane; $('#dp').classList.toggle('wide', S.pane === 'acts');
   $$('#dp .pg').forEach(g => g.classList.toggle('on', g.dataset.pg === S.pane));
   $$('#rail [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === S.pane));
   $('#rail [data-p="filter"]').classList.toggle('flt', !!S.typeFilter);
@@ -705,7 +669,7 @@ function duplicate(id) { const z = zone(id); const n = structuredClone(z); n.id 
   n.shapes = n.shapes.map(s => s.k === 'circle' ? { ...s, cx: s.cx + 20, cy: s.cy + 20 } : s.k === 'rect' ? { ...s, x: s.x + 20, y: s.y + 20 } : { ...s, pts: s.pts.map(([x, y]) => [x + 20, y + 20]) });
   zones.push(n); S.sel = n.id; commit(); toast(`“${z.name}” duplicated`, 'content_copy'); }
 function del(id) { const z = zone(id); zones = zones.filter(x => x !== z); acts.forEach(a => a.zones = a.zones.filter(x => x !== id)); if (S.sel === id) S.sel = null; commit(); toast(`Zone “${z.name || z.no}” deleted`, 'delete', ['Undo', undo]); }
-function select(id, keep) { const ch = S.sel !== id; if (!keep && S.pane !== 'props' && id) S.pane = 'props'; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); if (ch) scrollToday(); }
+function select(id, keep) { const ch = S.sel !== id; if (!keep && S.pane !== 'props' && S.pane !== 'acts' && id) S.pane = 'props'; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); }
 // contextual task bar under the selected zone
 function placeCtx() {
   const c = $('#ctx'), z = zone(S.sel);
@@ -834,17 +798,11 @@ function toggleLink(aid, zid) { const a = acts.find(x => x.id === aid); a.zones.
 function dock() {
   const z = zone(S.sel), n = z ? linked(z.id).length : 0;
   const nf = (S.aflt.within ? 1 : 0) + (S.aflt.notlinked ? 1 : 0) + (S.group !== 'none' ? 1 : 0), all = acts.filter(a => a.zones.length).length;
-  $('#dkh').innerHTML = `<span class="ttl"><span class="ms s18" style="color:var(--olive)">link</span>Activities</span>
-    ${z ? `<span class="tgt" title="${esc(z.name || 'Untitled zone')}">for <span class="no" style="background:${z.color}">${z.no}</span><span class="muted">${n} linked</span></span>`
-        : `<span class="tgt muted">${all} linked on this floor${S.mode === 'link' ? ' · select a zone, or drag an activity onto one' : ''}</span>`}
-    <span class="sp"></span>
-    <label class="search"><span class="ms s18">search</span><input id="aq" placeholder="Search activities" value="${esc(S.aq)}"></label>
-    <button class="sbtn" id="dFilter"><span class="ms s18">tune</span>Filter${nf ? `<span class="fbadge">${nf}</span>` : ''}</button>
-    <div class="pills" id="scale">${['week', 'month', 'quarter'].map(k => `<button data-s="${k}" class="pill${S.scale === k ? ' on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
-    <button class="ibtn" id="dMin" title="${S.dockOpen ? 'Collapse' : 'Expand'}"><span class="ms">${S.dockOpen ? 'expand_more' : 'expand_less'}</span></button>`;
-  $('#scale').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { S.scale = b.dataset.s; dock(); scrollToday(); } };
-  $('#dMin').onclick = e => { e.stopPropagation(); S.dockOpen = !S.dockOpen; applyDock(); dock(); placeCtx(); scrollToday(); };
-  $('#dkh').onclick = e => { if (!S.dockOpen && !e.target.closest('button,input')) { S.dockOpen = true; applyDock(); dock(); scrollToday(); } };
+  $('#dkh').innerHTML = `<div class="t1">Activities<span class="sp"></span><button class="ibtn" data-close title="Close panel"><span class="ms s18">close</span></button></div>
+    <div class="t2">${z ? `For zone <span class="no" style="background:${z.color}">${z.no}</span><b class="ell" style="color:var(--t1);font-weight:500">${esc(z.name || 'Untitled zone')}</b><span class="sp"></span><span class="muted">${n} linked</span>`
+        : `<span>${all} linked on this floor · ${CANLINK() ? 'select a zone to tick activities, or drag one onto any zone' : 'pick <b>Link activities</b> at the top to link'}</span>`}</div>
+    <div class="t3"><label class="search"><span class="ms s18">search</span><input id="aq" placeholder="Search activities" value="${esc(S.aq)}"></label>
+    <button class="sbtn" id="dFilter"><span class="ms s18">tune</span>Filter${nf ? `<span class="fbadge">${nf}</span>` : ''}</button></div>`;
   $('#aq').oninput = e => { S.aq = e.target.value; gantt(); };
   $('#dFilter').onclick = e => openMenu(e.currentTarget, [
     { label: 'Only within zone dates', icon: S.aflt.within ? 'check_box' : 'check_box_outline_blank', do: () => { if (!z) return toast('Select a zone first', 'info'); S.aflt.within = !S.aflt.within; dock(); } },
@@ -854,39 +812,32 @@ function dock() {
   gantt();
 }
 function gantt() {
-  const z = zone(S.sel), q = S.aq.trim().toLowerCase(), W = xOf(END);
+  const z = zone(S.sel), q = S.aq.trim().toLowerCase();
   const kids = id => acts.filter(a => a.parent === id);
   const pass = a => (!q || a.name.toLowerCase().includes(q)) && (!S.aflt.notlinked || !a.zones.length) && (!S.aflt.within || !z || (a.start <= z.end && a.end >= z.start));
   const passT = a => pass(a) || kids(a.id).some(passT);
   const row = (a, depth, tree) => {
     const on = z && a.zones.includes(z.id), oth = a.zones.filter(x => !z || x !== z.id), hasK = tree && kids(a.id).length, cl = S.closed.has(a.id);
     const st = a.status === 'Completed' ? 'st-done' : a.status === 'Not Started' ? 'st-ns' : 'st-ip', out = z && (a.end < z.start || a.start > z.end);
-    return `<div class="gr${on ? ' linked' : ''}${S.actSel === a.id ? ' sel' : ''}" data-a="${a.id}">
-      <div class="lc" draggable="${CANLINK()}"><span class="cbw">${z && CANLINK() ? `<span class="cb${on ? ' on' : ''}" data-cb></span>` : on ? '<span class="ms s16" style="color:var(--olive)">link</span>' : ''}</span>
-        <span style="width:${depth * 16}px;flex:none"></span><span class="tw${cl ? ' closed' : ''}" ${hasK ? 'data-tw' : ''}>${hasK ? '<span class="ms">expand_more</span>' : ''}</span>
-        <span class="nm ell${hasK ? ' par' : ''}" title="${esc(a.name)}">${esc(a.name)}</span>
-        ${oth.length ? `<span class="oz" title="Linked to ${oth.map(id => zone(id)?.name).join(', ')}"><span class="ms">link</span>${oth.map(id => zone(id)?.no).join(', ')}</span>` : ''}
-        ${CANLINK() ? '<span class="ms drag" title="Drag onto a zone">drag_indicator</span>' : ''}</div>
-      <div class="tr" style="width:${W}px"><div class="bar ${st}${out ? ' out' : ''}" style="left:${xOf(a.start)}px;width:${Math.max(4, xOf(a.end) - xOf(a.start))}px" title="${esc(a.name)} · ${fmt(a.start)} – ${fmt(a.end)}"><i style="width:${a.progress}%"></i><span>${a.progress}%</span></div></div></div>`;
+    return `<div class="gr${S.actSel === a.id ? ' sel' : ''}" data-a="${a.id}" draggable="${CANLINK()}">
+      <span class="cbw">${z && CANLINK() ? `<span class="cb${on ? ' on' : ''}" data-cb></span>` : on ? '<span class="ms s16" style="color:var(--olive)">link</span>' : ''}</span>
+      <span style="width:${depth * 14}px;flex:none"></span><span class="tw${cl ? ' closed' : ''}" ${hasK ? 'data-tw' : ''}>${hasK ? '<span class="ms">expand_more</span>' : ''}</span>
+      <span class="tx"><span class="nm ell${hasK ? ' par' : ''}" title="${esc(a.name)}">${esc(a.name)}</span>
+        <small class="${out ? 'out' : ''}"><i class="sd ${st}"></i>${fmt(a.start)} – ${fmt(a.end)} · ${a.progress}%${out ? ' · outside zone dates' : ''}</small></span>
+      ${oth.length ? `<span class="oz" title="Linked to ${oth.map(id => zone(id)?.name).join(', ')}"><span class="ms">link</span>${oth.map(id => zone(id)?.no).join(', ')}</span>` : ''}
+      ${CANLINK() ? '<span class="ms drag" title="Drag onto a zone on the plan">drag_indicator</span>' : ''}</div>`;
   };
   const treeRows = (parent, depth) => acts.filter(a => a.parent === parent && passT(a)).map(a => row(a, depth, true) + (S.closed.has(a.id) ? '' : treeRows(a.id, depth + 1))).join('');
-  const secH = (id, t, n, cls = '') => `<div class="gsec ${cls}${S.closed.has(id) ? ' closed' : ''}" data-sec="${id}"><div class="lc"><span class="ms chev">expand_more</span>${t}<span style="font-weight:400" class="muted">${n}</span></div><div style="width:${W}px"></div></div>`;
+  const secH = (id, t, n, cls = '') => `<div class="gsec ${cls}${S.closed.has(id) ? ' closed' : ''}" data-sec="${id}"><span class="ms">expand_more</span>${t}<span style="font-weight:400" class="muted">${n}</span></div>`;
   let body = '';
   const lk = z ? acts.filter(a => a.zones.includes(z.id) && pass(a)) : [];
-  if (z) body += secH('s-linked', 'Linked to this zone', lk.length, 'linked') + (S.closed.has('s-linked') ? '' : lk.map(a => row(a, 0, false)).join('') || `<div class="dk-empty" style="padding:10px 24px;text-align:left">${CANLINK() ? 'Nothing linked yet. Tick an activity below.' : 'Nothing linked yet.'}</div>`);
+  if (z) body += secH('s-linked', 'Linked to this zone', lk.length, 'linked') + (S.closed.has('s-linked') ? '' : lk.map(a => row(a, 0, false)).join('') || `<div class="dk-empty" style="text-align:left">${CANLINK() ? 'Nothing linked yet. Tick an activity below, or drag one onto the zone.' : 'Nothing linked yet.'}</div>`);
   if (S.group === 'none') body += secH('s-all', 'All activities', acts.filter(pass).length) + (S.closed.has('s-all') ? '' : treeRows(null, 0));
   else { const key = S.group === 'org' ? 'org' : S.group; const groups = [...new Set(acts.filter(pass).map(a => a[key] || '—'))].sort();
     body += groups.map(g => secH('g-' + g, esc(g), acts.filter(a => pass(a) && (a[key] || '—') === g).length) + (S.closed.has('g-' + g) ? '' : acts.filter(a => pass(a) && (a[key] || '—') === g).map(a => row(a, 0, false)).join(''))).join(''); }
-  // header months
-  let months = '', d = new Date(ORIGIN + 'T00:00:00Z');
-  while (d.toISOString().slice(0, 10) < END) { const s = d.toISOString().slice(0, 10), n = new Date(d); n.setUTCMonth(n.getUTCMonth() + (S.scale === 'quarter' ? 3 : 1)); const e = n.toISOString().slice(0, 10);
-    const lbl = S.scale === 'quarter' ? `Q${Math.floor(d.getUTCMonth() / 3) + 1}` : d.toLocaleString('en', { month: 'short', timeZone: 'UTC' });
-    months += `<div class="m" style="left:${xOf(s)}px;width:${xOf(e) - xOf(s)}px">${lbl}<small>${d.getUTCMonth() < (S.scale === 'quarter' ? 3 : 1) || s === ORIGIN ? d.getUTCFullYear() : ''}</small></div>`; d = n; }
-  const band = z ? `<div class="zband" style="left:${264 + xOf(z.start)}px;width:${xOf(addDays(z.end, 1)) - xOf(z.start)}px"><b>Zone ${z.no} dates</b></div>` : '';
-  $('#dkb').innerHTML = `<div class="gt" style="width:${264 + W}px"><div class="g-head"><div class="lc">${z ? '<span class="ms s18" style="color:var(--t3)">check_box_outline_blank</span>' : ''}Activity / Group</div><div class="months" style="width:${W}px">${months}</div></div>
-    ${body || '<div class="dk-empty">No activity matches.</div>'}${band}<div class="today" style="left:${264 + xOf(TODAY)}px"></div></div>`;
+  $('#dkb').innerHTML = body || '<div class="dk-empty">No activity matches.</div>';
 }
-function scrollToday() { const b = $('#dkb'); b.scrollLeft = Math.max(0, xOf(zone(S.sel)?.start || TODAY) - 80); }
+function scrollToday() {}
 $('#dkb').addEventListener('click', e => {
   const sh = e.target.closest('.gsec'); if (sh) { const id = sh.dataset.sec; S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id); return gantt(); }
   const r = e.target.closest('[data-a]'); if (!r) return; const id = +r.dataset.a;
@@ -908,11 +859,6 @@ addEventListener('dragover', e => { if (!dragAct) return; dghost.style.left = e.
 addEventListener('drop', e => { if (!dragAct) return; e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY), g = el?.closest('.zone,[data-z]');
   if (g) { const z = zone(g.dataset.z); if (!dragAct.zones.includes(z.id)) { dragAct.zones.push(z.id); commit(); toast(`“${dragAct.name}” linked to ${z.name}`, 'link', ['Undo', undo]); } else toast(`Already linked to ${z.name}`, 'info'); } });
 addEventListener('dragend', () => { dragAct = null; dghost?.remove(); $$('.drop').forEach(x => x.classList.remove('drop')); });
-// dock resize
-$('#grip').onmousedown = e => { e.preventDefault(); const y0 = e.clientY, h0 = $('#dock').offsetHeight; if (!S.dockOpen) { S.dockOpen = true; applyDock(); dock(); }
-  S.dockSized = true; const mv = ev => { S.dockH = Math.max(120, Math.min(innerHeight - 260, h0 + y0 - ev.clientY)); $('#dock').style.height = S.dockH + 'px'; placeCtx(); };
-  const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
-  addEventListener('mousemove', mv); addEventListener('mouseup', up); };
 
 // ---------- status bar ----------
 function sbar() {
@@ -938,7 +884,7 @@ addEventListener('keydown', e => {
 });
 
 function renderAll() { header(); rail(); zlist(); llist(); tools(); opt(); drawSvg(); props(); dock(); sbar(); }
-applyDock(); renderAll(); requestAnimationFrame(() => { fit(); scrollToday(); });
+renderAll(); requestAnimationFrame(() => fit());
 new ResizeObserver(() => placeCtx()).observe(cv);
 </script>
 </body>
