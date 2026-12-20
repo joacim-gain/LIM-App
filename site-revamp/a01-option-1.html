@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=7">
+<link rel="stylesheet" href="shared.css?v=8">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -168,7 +168,7 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
           <li>Status, organisation and counts on every site row</li>
           <li>Row actions on hover; “+” names what it adds (building / gate / platform / boundary)</li>
           <li>List ↔ map linked; sites without a location are flagged</li>
-          <li><b>Jump-to search</b> (from Option 2): type, see sites / buildings / floors with their path, ↵ opens the floor. “/” focuses it. The list filters as you type too</li>
+          <li><b>Jump-to search</b>: type, see sites / buildings / floors with their path, ↵ opens the floor. “/” focuses it. The list filters as you type too</li>
           <li>Everything from live kept: filter by, sort, pin, map layers, OSM/Google + Map/Satellite (one “map style” menu), timeline, project overview</li>
         </ul></div>
       </section>
@@ -181,8 +181,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=7"></script>
-<script src="shell.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="shell.js?v=8"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
@@ -333,7 +333,7 @@ $('.rail').onclick = e => {
   $$('[data-ov]', side).forEach(r => r.onclick = () => { open.add(r.dataset.ov); select(r.dataset.ov, true); });
 };
 
-// ---------- jump-to search (from Option 2): results with their path; Enter on a floor opens the workspace ----------
+// ---------- jump-to search: results with their path; Enter on a floor opens the workspace ----------
 const INDEX = SITES.flatMap(s => [{ k: 'site', t: s.name, p: s.loc || 'Site', s },
   ...s.shapes.flatMap(b => [{ k: b.cat, t: b.name, p: s.name, s, b }, ...b.floors.map(f => ({ k: 'floor', t: f.name, p: `${b.name} · ${s.name}`, s, b, f }))])]);
 const KIND = { site: ['location_on', 'Sites'], floor: ['layers', 'Floors'], Building: ['apartment', 'Buildings'], Gates: ['door_sliding', 'Gates'], 'Logistic platform': ['widgets', 'Logistic platforms'], Boundary: ['crop_free', 'Boundaries'] };
