@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=6">
+<link rel="stylesheet" href="shared.css?v=7">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -18,17 +18,11 @@
 .p-head .addr { display: flex; align-items: center; gap: 4px; color: var(--t2); margin-top: 2px; }
 .p-head .addr .ms { font-size: 16px; color: var(--t3); }
 .tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 16px; }
-.tab { flex: 1; height: 48px; font-weight: 500; font-size: 13px; color: var(--t2); border-bottom: 2px solid transparent; }
-.tab.on { color: var(--olive); border-color: var(--olive); }
+.tabs .dtab { flex: 1; }
 .tools { padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
 .tools .r { display: flex; gap: 8px; align-items: center; }
 .tools .search { flex: 1; }
-.chips { display: flex; height: 32px; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
-.chips .chip { flex: 1; justify-content: center; border: 0; border-radius: 0; background: none; height: 100%; padding: 0 6px; font-size: 12px; color: #46494C; }
-.chips .chip + .chip { border-left: 1px solid var(--line); }
-.chips .chip:hover:not(.on) { background: var(--subtle); }
-.chips .chip.on { background: var(--olive-200); color: #46494C; font-weight: 500; }
-.chips .chip.on span { color: #46494C !important; }
+.chips { overflow-x: auto; scrollbar-width: none; }
 .list { flex: 1; min-height: 0; overflow: auto; padding-bottom: 72px; }
 .lh { padding: 16px 16px 8px; font-size: 12px; font-weight: 500; color: var(--t3); display: flex; align-items: center; gap: 6px; }
 .site { border-bottom: 1px solid #F0F0F1; }
@@ -92,9 +86,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 #map { position: absolute; inset: 0; background: #E8EBE4; }
 .m-top { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 500; display: flex; gap: 8px; pointer-events: none; }
 .m-top > * { pointer-events: auto; }
-.seg { display: flex; background: #fff; border-radius: 4px; box-shadow: var(--pop); overflow: hidden; }
-.seg button { height: 32px; padding: 0 12px; font-weight: 500; color: var(--t2); }
-.seg button.on { background: var(--olive-200); color: #46494C; }
 .m-btn { height: 32px; padding: 0 10px; background: #fff; border-radius: 4px; box-shadow: var(--pop); display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--t2); }
 .leaflet-top.leaflet-right { top: 56px; right: 6px; }
 .legend { position: absolute; left: 16px; bottom: 16px; z-index: 500; background: #fff; border-radius: 4px; box-shadow: var(--pop); padding: 8px 12px; display: flex; gap: 14px; color: var(--t2); }
@@ -150,14 +141,14 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
           <div class="sp"><h1>Amazon</h1><div class="addr"><span class="ms">location_on</span><span class="ell">Amazonas Regenwald - Codajás, Amazonas, 69450-000, Brasilien</span></div></div>
           <button class="pbtn" id="newSite"><span class="ms s18">add</span>Site</button>
         </div>
-        <div class="tabs"><button class="tab on">Sites</button><button class="tab">Analysis</button></div>
+        <div class="tabs"><button class="dtab on">Sites</button><button class="dtab">Analysis</button></div>
         <div class="tools">
           <div class="r">
             <div class="qwrap"><label class="search"><span class="ms s18">search</span><input id="q" placeholder="Search or jump to a floor…" autocomplete="off"><kbd>/</kbd></label><div class="results" id="res" hidden></div></div>
             <button class="obtn" id="byBtn" title="Filter by" style="height:32px"><span class="ms s18">filter_list</span><span id="byLbl">Name</span></button>
             <button class="ibtn" id="sortBtn" title="Sort"><span class="ms">sort</span></button>
           </div>
-          <div class="chips" id="chips"></div>
+          <div class="pills chips" id="chips"></div>
         </div>
         <div class="list" id="list"></div>
       </aside>
@@ -190,8 +181,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=6"></script>
-<script src="shell.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="shell.js?v=7"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
@@ -202,7 +193,7 @@ const go = (s, b, f) => location.href = `a02-workspace.html?site=${s}&b=${encode
 function chips() {
   const n = k => SITES.filter(s => k === 'all' || siteStatus(s) === k).length;
   $('#chips').innerHTML = [['all', 'All'], ['active', 'Running'], ['upcoming', 'Upcoming'], ['done', 'Finished']]
-    .map(([k, t]) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${k}">${k !== 'all' ? `<i class="dot st-${k}"></i>` : ''}${t}<span style="color:var(--t3);font-weight:400;margin-left:4px">${n(k)}</span></button>`).join('');
+    .map(([k, t]) => `<button class="pill${filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? t : `${t} ${n(k)}`}</button>`).join('');
 }
 $('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; render(); };
 

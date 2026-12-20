@@ -1,6 +1,6 @@
 /* LIM Site · Revamp proposal (Dec 2026) — tokens copied from lim-site-demo (Amlog DS + LIM Figma). Separate from the live demos. */
 :root {
-  --olive: #969300; --olive-600: #7E7B00; --olive-200: #C0BE69; --olive-100: #E3E2B8; --olive-50: #F5F5E6; --olive-tint: #FAFAEC;
+  --olive: #969300; --olive-600: #7C7900; --link-h: #555200; --olive-200: #C0BE69; --olive-100: #E3E2B8; --olive-50: #EFEFD8; --outline-h: #F5F5E6; --soft-h: #DCDCC3; --bd: #DCDCDD; --olive-tint: #FAFAEC;
   --raisin: #262633; --raisin-2: #31313F;
   --t1: #262633; --t2: #54545D; --t3: #818187; --t4: rgba(0,0,0,.38);
   --line: #DFDFE1; --line-2: #E5E5E7; --subtle: #F2F2F2; --canvas: #F7F7F7; --panel: #FBFBFB;
@@ -51,13 +51,30 @@ a { color: inherit; text-decoration: none; }
 .prop.min a, .prop.min .tag b { display: none; }
 
 /* buttons + inputs */
-.pbtn { background: var(--olive); color: #fff; font-weight: 500; font-size: 13px; letter-spacing: 1px; height: 32px; padding: 0 16px; border-radius: 4px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+/* DS Button · Size Small (32, toolbars/forms/dialogs) · Case Title · radius medium 6 · type/button/medium 14/500/.5 · padding 12 · gap 4 */
+.pbtn, .tbtn, .obtn, .sbtn { height: 32px; padding: 0 12px; border-radius: 6px; font-weight: 500; font-size: 14px; letter-spacing: .5px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.pbtn { background: var(--olive); color: #fff; }
 .pbtn:hover { background: var(--olive-600); }
-.pbtn:disabled { background: var(--line); color: var(--t4); box-shadow: none; cursor: default; }
-.tbtn { color: var(--olive); font-weight: 500; font-size: 13px; letter-spacing: 1px; height: 32px; padding: 0 12px; border-radius: 4px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
-.tbtn:hover { background: var(--olive-50); }
-.obtn { height: 32px; padding: 0 12px; border: 1px solid var(--olive); border-radius: 4px; color: var(--t1); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #fff; }
-.obtn:hover { background: var(--olive-50); } .obtn .ms { color: var(--olive); }
+.pbtn:disabled { background: var(--subtle); color: rgba(0,0,0,.2); cursor: default; }
+.tbtn { color: var(--olive-600); }
+.tbtn:hover { color: var(--link-h); }
+.obtn { border: 1px solid var(--bd); color: var(--olive-600); background: #fff; }
+.obtn:hover { background: var(--outline-h); border-color: var(--olive); }
+.sbtn { background: var(--olive-50); color: var(--olive-600); }
+.sbtn:hover { background: var(--soft-h); }
+/* DS Navigation/Tabs/Pill · compact filter / view switch · radius full · 8/16 · body/large 16 · default surface-subtle, hover raisin-50, active olive-200 + subtitle/large */
+.pills { display: flex; gap: 8px; flex: none; }
+.pill { height: 38px; padding: 0 16px; border-radius: 999px; background: var(--subtle); color: #373741; font-size: 16px; line-height: 22px; white-space: nowrap; display: inline-flex; align-items: center; flex: none; }
+.pill:hover:not(.on) { background: #DFDFE1; }
+.pill.on { background: var(--olive-200); color: #1C1C27; font-weight: 500; letter-spacing: .15px; }
+/* DS Navigation/Tabs/Tab · page-level · UPPERCASE type/button/uppercase 14/700/1.25 · selected surface olive-50 + olive underline */
+.dtab { height: 48px; padding: 0 16px; font-size: 14px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; color: #818187; border-bottom: 2px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.dtab.on { background: var(--olive-50); color: var(--olive); border-color: var(--olive); }
+/* DS Navigation/Breadcrumb · caption/medium 12 · links text-brand · current text-secondary, not a link */
+.bc { display: flex; align-items: center; gap: 2px; font-size: 12px; letter-spacing: .2px; color: rgba(0,0,0,.6); min-width: 0; }
+.bc a, .bc button { color: var(--olive); white-space: nowrap; }
+.bc a:hover, .bc button:hover { color: var(--olive-600); text-decoration: underline; }
+.bc .ms { font-size: 18px; color: var(--olive); }
 .ibtn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; color: var(--t2); flex: none; }
 .ibtn:hover { background: rgba(38,38,51,.07); color: var(--t1); }
 .ibtn.on { background: var(--olive-50); color: var(--olive); }

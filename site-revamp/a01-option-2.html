@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=6">
+<link rel="stylesheet" href="shared.css?v=7">
 <style>
 /* A01 · Option 2 — explorer: columns (Site › Building › Floor) + live preview. Every level one click, nothing nested twice. */
 .ex { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -126,8 +126,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   <li>Recent floors row: back to work in one click</li>
 </ul></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=6"></script>
-<script src="shell.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="shell.js?v=7"></script>
 <script>
 shell('a01-option-2.html');
 let S = SITES.find(x => x.id === 'avebida'), Bd = buildings(S)[0], Fl = null, AREA = null, filter = 'all';

@@ -7,30 +7,23 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=6">
+<link rel="stylesheet" href="shared.css?v=7">
 <style>
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
 .ws { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
 /* workspace header */
 .wh { height: 56px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; background: #fff; border-bottom: 1px solid var(--line); z-index: 6; position: relative; }
-.modes { position: absolute; left: 50%; transform: translateX(-50%); height: 40px; }
-.modes button { height: 38px; padding: 0 16px; color: #46494C; }
-.modes button:hover:not(.on) { background: var(--subtle); }
+.modes { position: absolute; left: 50%; transform: translateX(-50%); }
 .saved { display: flex; align-items: center; gap: 4px; color: var(--t3); padding: 0 8px; white-space: nowrap; }
 .saved .ms { font-size: 16px; color: var(--green); }
 .unsaved { display: flex; align-items: center; gap: 6px; color: var(--warn); white-space: nowrap; font-size: 12px; margin-right: 4px; }
 .unsaved i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.crumb { display: flex; align-items: center; gap: 0; font-size: 14px; color: var(--t2); min-width: 0; }
-.crumb > button { padding: 4px 6px; border-radius: 4px; white-space: nowrap; display: flex; align-items: center; gap: 2px; }
-.crumb > button:hover { background: var(--subtle); }
-.crumb .cur { color: var(--t1); font-weight: 500; }
-.crumb > .ms { color: var(--t3); font-size: 18px; }
+/* title block like LIM Figma "Floor" (14238:46485): breadcrumb (DS) over the floor name */
+.crumb { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding-left: 4px; }
+.crumb .ttl { display: flex; align-items: center; gap: 2px; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--t1); white-space: nowrap; }
+.crumb .ttl .ms { color: var(--t2); }
+.crumb .ttl:hover .ms { color: var(--olive); }
 .fmeta { color: var(--t3); margin-left: 4px; white-space: nowrap; }
-.seg { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; }
-.seg button { height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--t2); }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button.on { background: var(--olive-200); color: #46494C; }
-.seg button .ms { font-size: 18px; }
 .vsep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
 .dirty { display: flex; align-items: center; gap: 6px; color: var(--t3); white-space: nowrap; }
 .dirty.on { color: var(--warn); }
@@ -39,9 +32,8 @@
 /* left panel: Zones | Layers */
 .lp { width: 240px; flex: none; display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line); }
 .ptabs { display: flex; height: 48px; flex: none; border-bottom: 1px solid var(--line); }
-.ptabs button { flex: 1; font-weight: 500; color: var(--t2); border-bottom: 2px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.ptabs button.on { color: var(--olive); border-color: var(--olive); }
-.ptabs .n { font-weight: 400; color: var(--t3); }
+.ptabs button { flex: 1; padding: 0 8px; }
+.ptabs .n { font-weight: 400; letter-spacing: .4px; }
 .lp-tools { padding: 8px 8px 0; display: flex; gap: 6px; }
 .lp-tools .search { flex: 1; height: 30px; }
 .lp-b { flex: 1; min-height: 0; overflow: auto; padding-bottom: 8px; }
@@ -80,8 +72,8 @@
 .lr .ib .ms { font-size: 16px; }
 .lr .ib.off { color: #C9C9CD; }
 .lr.base .tx b::after { content: 'BASE'; font-size: 9px; letter-spacing: .6px; color: var(--t3); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; margin-left: 6px; vertical-align: 1px; }
-.lp-f { padding: 8px; display: flex; gap: 6px; }
-.lp-f .obtn { flex: 1; height: 30px; font-size: 12px; }
+.lp-f { padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-f .obtn { flex: 1; }
 /* tool strip */
 .tools { width: 56px; flex: none; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 8px; z-index: 3; }
 .tool { width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center; color: var(--t2); position: relative; }
@@ -216,7 +208,7 @@ select.inp { padding-right: 4px; }
 .grip:hover::after { background: var(--olive-200); }
 .dk-h { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line-2); white-space: nowrap; cursor: default; }
 .dk-h .search { width: 176px; height: 32px; }
-.dk-h #scale button { padding: 0 9px; }
+.dk-h .search { width: 160px; }
 .dock.min .dk-h .search, .dock.min #dFilter, .dock.min #scale { display: none; }
 .dock.min .dk-h { border-bottom: 0; cursor: pointer; }
 .fbadge { min-width: 16px; height: 16px; border-radius: 8px; background: var(--olive); color: #fff; font-size: 10px; display: grid; place-items: center; padding: 0 4px; }
@@ -298,7 +290,7 @@ select.inp { padding-right: 4px; }
           <button class="ibtn" id="back" title="Back to sites"><span class="ms">arrow_back</span></button>
           <div class="crumb" id="crumb"></div>
           <span class="sp"></span>
-          <div class="seg modes" id="mode"><button data-m="view"><span class="ms">visibility</span>View</button><button data-m="edit"><span class="ms">edit</span>Edit zones</button><button data-m="link"><span class="ms">link</span>Link activities</button></div>
+          <div class="pills modes" id="mode"><button class="pill" data-m="view">View</button><button class="pill" data-m="edit">Edit zones</button><button class="pill" data-m="link">Link activities</button></div>
           <span id="histBtns" style="display:flex"><button class="ibtn" id="undo" title="Undo (⌘Z)"><span class="ms">undo</span></button>
           <button class="ibtn" id="redo" title="Redo (⇧⌘Z)"><span class="ms">redo</span></button></span>
           <button class="ibtn" id="help" title="How it works · shortcuts"><span class="ms">help_outline</span></button>
@@ -307,7 +299,7 @@ select.inp { padding-right: 4px; }
         </div>
         <div class="wrow">
           <aside class="lp">
-            <div class="ptabs" id="ptabs"><button data-t="zones" class="on">Zones <span class="n" id="nz"></span></button><button data-t="layers">Layers <span class="n" id="nl"></span></button></div>
+            <div class="ptabs" id="ptabs"><button data-t="zones" class="dtab on">Zones <span class="n" id="nz"></span></button><button data-t="layers" class="dtab">Layers <span class="n" id="nl"></span></button></div>
             <div id="tabZones" style="display:flex;flex-direction:column;flex:1;min-height:0">
               <div class="lp-tools"><label class="search"><span class="ms s18">search</span><input id="zq" placeholder="Search zones"></label>
                 <button class="ibtn" id="ztype" title="Filter by zone type"><span class="ms s18">filter_alt</span></button></div>
@@ -345,8 +337,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 
-<script src="data.js?v=6"></script>
-<script src="shell.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="shell.js?v=7"></script>
 <script>
 shell('a02-workspace.html');
 const P = new URLSearchParams(location.search);
@@ -381,8 +373,8 @@ const CANLINK = () => S.mode !== 'view';
 // ---------- header ----------
 function header() {
   const floors = BLD ? BLD.floors : [];
-  $('#crumb').innerHTML = `<button id="cSite">${esc(SITE.name)}</button><span class="ms">chevron_right</span><button id="cB">${esc(BLD ? BLD.name : '')}</button><span class="ms">chevron_right</span>
-    <button class="cur" id="cF">${esc(FLOOR.name)}<span class="ms s18">expand_more</span></button>`;
+  $('#crumb').innerHTML = `<div class="bc"><button id="cSite">${esc(SITE.name)}</button><span class="ms">chevron_right</span><button id="cB">${esc(BLD ? BLD.name : '')}</button></div>
+    <button class="ttl" id="cF" title="Switch floor">${esc(FLOOR.name)}<span class="ms">arrow_drop_down</span></button>`;
   $('#cF').onclick = e => openMenu(e.currentTarget, floors.map(f => ({ label: `${f.name}  ·  ${pl(f.zones, 'zone')}`, icon: f === FLOOR ? 'check' : 'layers', do: () => location.href = `?site=${SITE.id}&b=${encodeURIComponent(BLD.name)}&f=${encodeURIComponent(f.name)}` })));
   $('#cB').onclick = e => openMenu(e.currentTarget, buildings(SITE).map(b => ({ label: b.name, icon: b === BLD ? 'check' : 'apartment', do: () => location.href = `?site=${SITE.id}&b=${encodeURIComponent(b.name)}` })));
   $('#cSite').onclick = () => location.href = 'a01-option-1.html';
@@ -785,8 +777,8 @@ function dock() {
         : `<span class="tgt muted">${all} linked on this floor${S.mode === 'link' ? ' · select a zone, or drag an activity onto one' : ''}</span>`}
     <span class="sp"></span>
     <label class="search"><span class="ms s18">search</span><input id="aq" placeholder="Search activities" value="${esc(S.aq)}"></label>
-    <button class="obtn" id="dFilter" style="height:32px"><span class="ms s18">tune</span>Filter${nf ? `<span class="fbadge">${nf}</span>` : ''}</button>
-    <div class="seg" id="scale">${['week', 'month', 'quarter'].map(k => `<button data-s="${k}" class="${S.scale === k ? 'on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <button class="sbtn" id="dFilter"><span class="ms s18">tune</span>Filter${nf ? `<span class="fbadge">${nf}</span>` : ''}</button>
+    <div class="pills" id="scale">${['week', 'month', 'quarter'].map(k => `<button data-s="${k}" class="pill${S.scale === k ? ' on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     <button class="ibtn" id="dMin" title="${S.dockOpen ? 'Collapse' : 'Expand'}"><span class="ms">${S.dockOpen ? 'expand_more' : 'expand_less'}</span></button>`;
   $('#scale').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { S.scale = b.dataset.s; dock(); scrollToday(); } };
   $('#dMin').onclick = e => { e.stopPropagation(); S.dockOpen = !S.dockOpen; applyDock(); dock(); placeCtx(); scrollToday(); };
