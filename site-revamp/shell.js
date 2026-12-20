@@ -10,9 +10,11 @@ function shell(page) {
     nav.map(([k, t]) => `<a class="sn-item${k === 'sites' ? ' active' : ''}" title="${t}" href="${k === 'sites' ? (page.startsWith('v2') ? 'v2-sites.html' : 'a01-option-1.html') : '#'}"><img src="assets/nav/${k}.svg" alt=""></a>`).join('')}</div>`;
   $('#appbar').innerHTML = `<div class="ab-project">Viewing Project :<button class="ab-pick">Amazon<img src="assets/nav/caret-project.svg" alt=""></button></div>
     <div class="ab-right"><button class="ab-lang">EN<img src="assets/nav/caret-lang.svg" alt=""></button><div class="ab-user"><img src="assets/nav/avatar.png" alt=""></div></div>`;
-  const pages = [['index.html', 'Overview'], ['a01-option-1.html', 'V1 · Sites'], ['a02-workspace.html', 'V1 · Floor'], ['v2-sites.html', 'V2 · Sites'], ['v2-studio.html', 'V2 · Floor']];
+  // one entry per version: each version is one flow, Sites → Floor
+  const pages = [['index.html', 'Overview', ['index.html']], ['a01-option-1.html', 'Version 1', ['a01-option-1.html', 'a02-workspace.html']], ['v2-sites.html', 'Version 2', ['v2-sites.html', 'v2-studio.html']]];
+  const step = { 'a01-option-1.html': 'Sites', 'a02-workspace.html': 'Floor', 'v2-sites.html': 'Sites', 'v2-studio.html': 'Floor' }[page];
   const p = document.createElement('div'); p.className = 'prop';
-  p.innerHTML = `<span class="tag">Proposal<b></b></span>${pages.map(([h, t]) => `<a href="${h}" class="${h === page ? 'on' : ''}">${t}</a>`).join('')}<button class="x" title="Hide / show"><span class="ms s18">unfold_less</span></button>`;
+  p.innerHTML = `<span class="tag">Proposal<b></b></span>${pages.map(([h, t, g]) => `<a href="${h}" class="${g.includes(page) ? 'on' : ''}">${t}${g.includes(page) && step ? `<small style="opacity:.75;font-weight:400"> · ${step}</small>` : ''}</a>`).join('')}<button class="x" title="Hide / show"><span class="ms s18">unfold_less</span></button>`;
   p.querySelector('.x').onclick = () => p.classList.toggle('min');
   document.body.appendChild(p);
 }
