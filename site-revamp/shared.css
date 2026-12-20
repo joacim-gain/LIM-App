@@ -42,12 +42,13 @@ a { color: inherit; text-decoration: none; }
 .body { flex: 1; min-height: 0; display: flex; position: relative; }
 
 /* proposal switcher (demo only, not part of the design) */
-.prop { position: fixed; left: 50%; transform: translateX(-50%); top: 14px; z-index: 90; display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--raisin); color: #fff; border-radius: 20px; box-shadow: var(--pop); font-size: 12px; }
-.prop .tag { padding: 0 10px 0 8px; color: var(--olive-200); font-weight: 500; letter-spacing: .4px; text-transform: uppercase; font-size: 11px; }
-.prop a { padding: 6px 12px; border-radius: 16px; color: #D5D5DA; white-space: nowrap; }
+.prop { position: fixed; left: 72px; bottom: 30px; z-index: 90; display: flex; align-items: center; gap: 1px; padding: 3px; background: var(--raisin); color: #fff; border-radius: 16px; box-shadow: var(--pop); font-size: 11px; opacity: .92; } /* bottom-left, small (user) */
+.prop:hover { opacity: 1; }
+.prop .tag { padding: 0 6px 0 6px; color: var(--olive-200); font-weight: 500; letter-spacing: .4px; text-transform: uppercase; font-size: 9px; }
+.prop a { padding: 4px 9px; border-radius: 13px; color: #D5D5DA; white-space: nowrap; }
 .prop a:hover { background: var(--raisin-2); color: #fff; }
 .prop a.on { background: var(--olive); color: #fff; }
-.prop .x { width: 28px; height: 28px; display: grid; place-items: center; color: #9A9AA3; }
+.prop .x { width: 22px; height: 22px; display: grid; place-items: center; color: #9A9AA3; }
 .prop.min a, .prop.min .tag b { display: none; }
 
 /* buttons + inputs */

@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=14">
+<link rel="stylesheet" href="shared.css?v=16">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: 100vh; }
@@ -74,7 +74,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Find a floor</td><td>Sites list → building → floor, or jump-to search (/)</td><td>Explorer columns Site › Building › Floor, or Map → pick a site, or “/” search; in the floor, ⌘K and the Navigator</td></tr>
         <tr><td>Site overview</td><td>List row + map; details in a card</td><td>Explorer preview: status, dates, location map, counts; building as a floor stack</td></tr>
         <tr><td>Floor modes</td><td>Tasks: View · Edit zones · Link activities</td><td>Lenses: Plan · Schedule · Matrix (editing happens in Plan, linking in all three)</td></tr>
-        <tr><td>Linking</td><td>Select zone → Activities drawer on the right (as live), tick, or drag an activity onto any zone</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · tick in the zone’s Activities tab</td></tr>
+        <tr><td>Linking</td><td>Select zone → Link activity tab in the right drawer (as live: toolbar, list + timeline, Reset / Save), tick, or drag an activity onto any zone</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · tick in the zone’s Activities tab</td></tr>
         <tr><td>Best for</td><td>Teams who know today’s app; smallest change for dev</td><td>Planners linking many activities to many zones at once; fewer clicks, more new to learn</td></tr>
         <tr><td>Zone fields</td><td>Properties panel from the right rail, sections</td><td>Inspector (right) with tabs Details · Activities · Files</td></tr>
         <tr><td>Saving</td><td>Save / Discard in the header</td><td>Floating save bar with the number of changes; ⌘S; undo/redo</td></tr>
@@ -103,7 +103,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <div><b>Options bar</b><span>Changes with the tool: layer, fill, Solid/Hatched, border. With a zone selected: single or multi shape</span></div>
         <div><b>Layers panel</b><span>Live Layer Manager as a tab: image and shape layers, lock, show/hide, opacity, active layer</span></div>
         <div><b>Properties panel</b><span>Follows the selection: zone, activity or floor. Grouped, collapsible sections; folds to an icon strip</span></div>
-        <div><b>Activities drawer</b><span>Right drawer as live: linked to this zone + all activities (tree), dates and progress per row, drag a row onto a zone</span></div>
+        <div><b>Link activity drawer</b><span>As live: zone header, Details | Link activity tabs, toolbar (Search, scale, Sort, Group, Column, View, Fit timeline, File, More), list + timeline, Reset / Save; resizable; drag a row onto a zone</span></div>
         <div><b>Contextual task bar</b><span>Under the selected zone: Link activities, Duplicate, Bring to front, Delete</span></div>
         <div><b>Task workspaces</b><span>One switch: View · Edit zones · Link activities. Each task shows only its own tools; nothing else on screen</span></div>
         <div><b>History + status bar</b><span>Undo/redo, unsaved state, zoom %, cursor, layer, mode, week filter</span></div>
@@ -129,8 +129,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Photos, documents, Add photos / documents, delete</td><td><span class="ms ok">check</span> Properties › Photos & documents</td><td><span class="ms ok">check</span> Inspector › Files</td></tr>
         <tr><td>Responsible person: name, phone, email</td><td><span class="ms ok">check</span> Properties › Responsible person</td><td><span class="ms ok">check</span> Inspector › Details › Responsible person</td></tr>
         <tr><td>Description (500), zone notes (Notieren)</td><td><span class="ms ok">check</span> Properties › Description, Notes</td><td><span class="ms ok">check</span> Inspector › Details › Description, Notes</td></tr>
-        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Activities drawer (right, as live): Linked to this zone + All activities (tree), search, filters, group; Discard / Save in the header</td><td><span class="ms ok">check</span> Inspector › Activities tab, Schedule lens and Matrix lens; floating save bar</td></tr>
-        <tr><td>Link Activity · Timeline button</td><td><span class="ms" style="color:var(--warn)">remove</span> Dates on each row and an “outside zone dates” flag; no bar timeline since the list moved to the right drawer</td><td><span class="ms ok">check</span> Schedule lens (zone band + activity bars)</td></tr>
+        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Link activity drawer (as live): Linked to this zone + Other activities (tree), toolbar, timeline; Reset / Save in the drawer and the header; Discard / Save in the header</td><td><span class="ms ok">check</span> Inspector › Activities tab, Schedule lens and Matrix lens; floating save bar</td></tr>
+        <tr><td>Link Activity · Timeline button</td><td><span class="ms ok">check</span> Timeline inside the Link activity drawer (yearly … weekly, project duration, Fit timeline to the zone dates)</td><td><span class="ms ok">check</span> Schedule lens (zone band + activity bars)</td></tr>
         <tr><td>Zoom +/−, fit, full screen</td><td><span class="ms ok">check</span> Canvas zoom control + wheel zoom + status bar %</td><td><span class="ms ok">check</span> Wheel zoom, +/−, fit (0)</td></tr>
         <tr><td>Site details / Site areas tabs (BAUSTELLE / GEBÄUDE)</td><td><span class="ms ok">check</span> Breadcrumb (Site › Building › Floor) + “Site details” from A01</td><td><span class="ms ok">check</span> Site page (hero card + map); breadcrumb in the header</td></tr>
       </table>
@@ -148,8 +148,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=14"></script>
-<script src="shell.js?v=14"></script>
+<script src="data.js?v=16"></script>
+<script src="shell.js?v=16"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

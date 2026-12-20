@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=14">
+<link rel="stylesheet" href="shared.css?v=16">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -112,7 +112,8 @@
 .zs.sel { stroke: #1C1C27 !important; stroke-dasharray: 6 4; }
 .zs.drop { fill-opacity: .7; stroke: var(--olive) !important; stroke-width: 6px !important; }
 .zl circle { stroke: rgba(0,0,0,.25); }
-.ftb { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 5; background: #fff; border-radius: 8px; box-shadow: var(--pop); display: flex; align-items: center; gap: 4px; padding: 4px; }
+.ftb { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 5; background: #fff; border-radius: 8px; box-shadow: var(--pop); display: flex; align-items: center; gap: 4px; padding: 4px; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+.ftb > * { flex: none; }
 .ftb .ibtn { width: 40px; height: 40px; }
 .ftb .vsep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
 .ftb .zp { min-width: 48px; text-align: center; color: var(--t2); }
@@ -282,8 +283,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=14"></script>
-<script src="shell.js?v=14"></script>
+<script src="data.js?v=16"></script>
+<script src="shell.js?v=16"></script>
 <script>
 shell('v2-studio.html');
 // ================= state =================
