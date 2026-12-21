@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=16">
+<link rel="stylesheet" href="shared.css?v=17">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -97,16 +97,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .pinm.active { background: var(--blue); } .pinm.upcoming { background: #A9A650; } .pinm.done { background: var(--green); }
 .pinm.sel { outline: 3px solid rgba(150,147,0,.55); outline-offset: 1px; }
 .leaflet-tooltip.lbl { font: 500 12px Roboto; color: var(--t1); border: 0; box-shadow: var(--pop); padding: 4px 8px; }
-.card { position: absolute; right: 16px; top: 64px; z-index: 600; width: 296px; background: #fff; border-radius: 6px; box-shadow: var(--menu); overflow: hidden; }
-.card .c-h { padding: 14px 16px 10px; display: flex; gap: 8px; align-items: flex-start; }
-.card h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 22px; }
-.card .c-s { display: flex; align-items: center; gap: 6px; color: var(--t2); margin-top: 2px; }
-.card .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-.card .stats div { padding: 10px 0; text-align: center; border-right: 1px solid var(--line-2); }
-.card .stats div:last-child { border: 0; }
-.card .stats b { display: block; font-size: 18px; line-height: 22px; font-weight: 500; }
-.card .stats span { color: var(--t3); font-size: 11px; }
-.card .c-f { display: flex; gap: 8px; padding: 12px 16px; justify-content: flex-end; }
 .note.mini { width: auto; padding: 6px 12px; cursor: pointer; } .note.mini ul, .note.mini .x { display: none; }
 .note .x { position: absolute; right: 2px; top: 2px; }
 .note { position: absolute; right: 12px; bottom: 12px; z-index: 500; width: 300px; background: #FFFDE7; border: 1px solid #EEE7A6; border-radius: 6px; padding: 10px 12px; color: var(--t2); box-shadow: var(--pop); }
@@ -156,7 +146,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
       <section class="mapwrap">
         <div id="map"></div>
         <div class="legend"><span><i class="dot st-active"></i>Running</span><span><i class="dot st-upcoming"></i>Upcoming</span><span><i class="dot st-done"></i>Finished</span></div>
-        <div class="card" id="card" hidden></div>
         <div class="side" id="side" hidden></div>
       </section>
       <nav class="rail">
@@ -168,8 +157,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=16"></script>
-<script src="shell.js?v=16"></script>
+<script src="data.js?v=17"></script>
+<script src="shell.js?v=17"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';
@@ -266,7 +255,7 @@ $('#list').onclick = e => {
 // ---------- map ----------
 const map = L.map('map', { zoomControl: false }).setView([47.4, 8.5], 6);
 // live map controls: Open Street Map | Google Map · search · Map | Satellite · fit · zoom (shell.js mapKit)
-mapKit(map, $('.mapwrap'), { fitLabel: 'Show all sites', fit: () => { sel = null; $('#card').hidden = true; render(); fitAll(); } });
+mapKit(map, $('.mapwrap'), { fitLabel: 'Show all sites', fit: () => { sel = null; render(); fitAll(); } });
 let markers = {};
 function drawPins() {
   Object.values(markers).forEach(m => m.remove()); markers = {};
@@ -281,17 +270,8 @@ function drawPins() {
 function fitAll() { map.fitBounds(L.latLngBounds(SITES.filter(s => s.ll).map(s => s.ll)).pad(0.15)); }
 function select(id, fly) {
   sel = id; render();
-  const s = SITES.find(x => x.id === id), c = siteCounts(s), st = siteStatus(s);
+  const s = SITES.find(x => x.id === id);
   if (fly && s.ll) map.flyTo(s.ll, 15, { duration: .8 });
-  const card = $('#card'); card.hidden = false;
-  const first = buildings(s).flatMap(b => b.floors.map(fl => [b, fl])).sort((a, b) => b[1].zones - a[1].zones)[0];
-  card.innerHTML = `<div class="c-h"><div class="sp"><h3>${esc(s.name)}</h3><div class="c-s"><i class="dot st-${st}"></i>${STATUS_LBL[st]} · ${fmt(s.start)} – ${fmt(s.end)}</div>
-      <div class="c-s"><span class="ms s16">location_on</span><span class="ell">${s.loc ? esc(s.loc) : '<span class="noloc">No location set · <u>Set location</u></span>'}</span></div>${s.org ? `<div class="c-s"><span class="ms s16">business</span>${esc(s.org)}</div>` : ''}</div>
-    <button class="ibtn" id="cx"><span class="ms s18">close</span></button></div>
-    <div class="stats"><div><b>${c.buildings}</b><span>Buildings</span></div><div><b>${c.floors}</b><span>Floors</span></div><div><b>${c.zones}</b><span>Zones</span></div><div><b>${c.areas}</b><span>Gates etc.</span></div></div>
-    <div class="c-f"><button class="tbtn">Site details</button>${first ? `<button class="pbtn" id="cgo"><span class="ms s18">layers</span>Open ${esc(first[1].name)}</button>` : ''}</div>`;
-  $('#cx').onclick = () => { card.hidden = true; sel = null; render(); };
-  if (first) $('#cgo').onclick = () => go(s.id, first[0].name, first[1].name);
 }
 // right rail panels (live: Project overview, map layer list, timeline)
 const POI = [['directions_bus', 'Public space', ['Traffic lights', 'Parking', 'Public transport']],
