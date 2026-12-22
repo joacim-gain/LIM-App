@@ -64,12 +64,12 @@ const ZSTATUS = ['Preparation', 'In Progress'];          // values seen on stage
 const ORGS = ['Madagascar', 'Administrative Org', 'Temporary Vendor-2', 'Swan Inc.', 'Abul Khair Abdul Momen Company Limited Corporation'];
 // floor layers = live Layer Manager (image layers + shape layers; base layers locked)
 const LAYERS = [
+  { id: 'LB', name: 'Base Shape Layer', kind: 'shape', base: true, locked: true, visible: true, opacity: 100 },
   { id: 'L5', name: 'Shape Layer 3', kind: 'shape', locked: false, visible: true, opacity: 100 },
   { id: 'L4', name: 'Shape Layer 2', kind: 'shape', locked: true, visible: true, opacity: 100 },
   { id: 'L3', name: 'Shape Layer 1', kind: 'shape', locked: true, visible: true, opacity: 100 },
   { id: 'L2', name: 'A4_Apparate_050_EG00_GES_F10_Z10_Einbringung_cut.png', kind: 'image', locked: false, visible: true, opacity: 100 },
   { id: 'L1', name: 'A4_050_EG00_GES_F10_Z10_Einbringung_zonen3.png', kind: 'image', locked: true, visible: true, opacity: 100 },
-  { id: 'LB', name: 'Base Shape Layer', kind: 'shape', base: true, locked: true, visible: true, opacity: 100 },
   { id: 'L0', name: 'A4_050_EG00_GES_F10_Z10_Einbringung_small.png', kind: 'image', base: true, locked: true, visible: true, opacity: 100 },
 ];
 // shapes in floor-plan pixels (demo plan 702 × 696); shape kind, colour, legend no. and every field as on stage

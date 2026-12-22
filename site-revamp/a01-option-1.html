@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=20">
+<link rel="stylesheet" href="shared.css?v=21">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -120,6 +120,12 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .prov button { height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--t2); }
 .prov button.on { background: var(--olive-50); color: var(--olive-600); }
 .msearch { width: 240px; background: #fff; box-shadow: var(--pop); border: 0; }
+/* narrow windows: list on top, map below, icon rail on the right */
+@media (max-width: 800px) {
+  .body { display: grid; grid-template: minmax(0, 11fr) minmax(0, 9fr) / minmax(0, 1fr) 48px; }
+  .panel { width: auto; border-right: 0; border-bottom: 1px solid var(--line); grid-area: 1 / 1; } .mapwrap { grid-area: 2 / 1; position: relative; } .rail { grid-area: 1 / 2 / 3; }
+  .legend { display: none; } .side { position: fixed; top: 64px; right: 48px; max-width: calc(100% - 96px); } .results { width: min(340px, calc(100vw - 128px)); } .qwrap kbd { display: none; } .list { padding-bottom: 16px; } .s-meta { flex-wrap: wrap; row-gap: 2px; }
+}
 </style>
 </head>
 <body>
@@ -157,8 +163,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=20"></script>
-<script src="shell.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="shell.js?v=21"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name', by = 'name';

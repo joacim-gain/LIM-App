@@ -17,6 +17,7 @@ function shell(page) {
   p.innerHTML = `<span class="tag">Proposal<b></b></span>${pages.map(([h, t, g]) => `<a href="${h}" class="${g.includes(page) ? 'on' : ''}">${t}${g.includes(page) && step ? `<small style="opacity:.75;font-weight:400"> · ${step}</small>` : ''}</a>`).join('')}<button class="x" title="Hide / show"><span class="ms s18">unfold_less</span></button>`;
   p.querySelector('.x').onclick = () => p.classList.toggle('min');
   document.body.appendChild(p);
+  if (innerWidth < 900) p.classList.add('min'); // little room: start folded
 }
 
 let toastT;
@@ -81,34 +82,107 @@ function mapKit(m, host, o = {}) {
   return st;
 }
 
-// ---------- floor workspace rail: the same six icons, in the same order, as the live app ----------
-const FLOOR_RAIL = [['overview', 'chrome_reader_mode', 'Project overview'], ['shapes', 'format_shapes', 'Drawing tools'], ['layers', 'layers', 'Layer manager'],
-  ['filter', 'filter_alt', 'Zone type'], ['time', 'access_time', 'Time line'], ['note', 'note_add', 'Floor note']];
+// ---------- floor workspace: what the live app's right icon rail opens (checked on stage 22.12.2026), shared by V1 and V2 ----------
+const FLOOR_RAIL = [['overview', 'chrome_reader_mode', 'Project Overview'], ['shapes', 'format_shapes', 'Drawing Tool'], ['layers', 'layers', 'Layer Manager'],
+  ['filter', 'filter_alt', 'Zone Type'], ['time', 'access_time', 'Time Line'], ['note', 'note_add', 'Floor Note']];
 const railHtml = () => FLOOR_RAIL.map(([k, i, t]) => `<button data-p="${k}" title="${t}" aria-label="${t}"><span class="ms">${i}</span><i class="bdg"></i></button>`).join('');
+
+// Time Line = a bottom bar with a slider and Settings (date basis + step). tl = { on, basis, step, at, from, to, open }
+const newTl = () => ({ on: false, basis: 'zone', step: 'week', at: TODAY, from: TODAY, to: TODAY, open: false });
+const isoD = x => x.toISOString().slice(0, 10), utcD = d => new Date(d + 'T00:00:00Z'), plusD = (d, n) => { const x = utcD(d); x.setUTCDate(x.getUTCDate() + n); return isoD(x); };
 function weekOf(d) {
-  const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7);
-  const iso = q => q.toISOString().slice(0, 10), e = new Date(x); e.setUTCDate(e.getUTCDate() + 6);
-  const t = new Date(x); t.setUTCDate(t.getUTCDate() + 3); const y = t.getUTCFullYear(), w = 1 + Math.floor((t - Date.UTC(y, 0, 1)) / 6048e5);
-  return { start: iso(x), end: iso(e), label: `Week ${w}/${y}` };
+  const x = utcD(d); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); const start = isoD(x);
+  const t = utcD(plusD(start, 3)), y = t.getUTCFullYear(), w = 1 + Math.floor((t - Date.UTC(y, 0, 1)) / 6048e5);
+  return { start, end: plusD(start, 6), label: `Week ${w}/${y}` };
 }
-const inWeek = (z, w) => !w || (z.start <= w.end && z.end >= w.start);
-// Time line panel: pick a week, zones not active in it fade. week = current value or null, set(week) redraws the page around the panel.
-function timePanel(host, zs, week, set, pick) {
-  const z0 = weekOf(zs.length ? zs.map(z => z.start).sort()[0] : TODAY).start, z1 = zs.length ? zs.map(z => z.end).sort().pop() : z0;
-  const total = Math.max(1, Math.round((new Date(z1) - new Date(z0)) / 6048e5)), at = d => Math.max(0, Math.min(total, Math.floor((new Date(d) - new Date(z0)) / 6048e5)));
-  const wkAt = v => { const d = new Date(z0 + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + v * 7); return weekOf(d.toISOString().slice(0, 10)); };
-  let v = at(week ? week.start : TODAY);
-  host.innerHTML = `<div class="tlp"><label class="tl-sw"><span class="sw"></span><span><b>Show one week only</b><small>Zones not active that week fade on the plan.</small></span></label>
-    <div class="tl-w"><b></b><span></span></div><input type="range" min="0" max="${total}" value="${v}" aria-label="Week">
-    <div class="tl-e"><small>${wkAt(0).label}</small><button class="tbtn" data-now>This week</button><small>${wkAt(total).label}</small></div></div><div class="tl-h"></div><div class="tl-l"></div>`;
-  const q = s => host.querySelector(s);
-  const paint = () => { const w = wkAt(v), on = zs.filter(z => inWeek(z, w)); q('.sw').classList.toggle('on', !!week); q('.tl-w b').textContent = w.label; q('.tl-w span').textContent = `${fmt(w.start)} – ${fmt(w.end)}`;
-    q('.tl-h').innerHTML = `Active that week <span>${on.length} of ${zs.length}</span>`;
-    q('.tl-l').innerHTML = on.map(z => `<button data-tz="${z.id}"><i style="background:${z.color}">${z.no}</i><span><b>${esc(z.name || 'Untitled zone')}</b><small>${fmt(z.start)} – ${fmt(z.end)}</small></span></button>`).join('') || '<div class="muted" style="padding:8px 16px">No zone is active in this week.</div>'; };
-  const apply = on => { week = on ? wkAt(v) : null; paint(); set(week); };
-  q('input').oninput = e => { v = +e.target.value; apply(true); };
-  q('[data-now]').onclick = () => { v = at(TODAY); q('input').value = v; apply(true); };
-  q('.tl-sw').onclick = e => { e.preventDefault(); apply(!week); };
-  q('.tl-l').onclick = e => { const b = e.target.closest('[data-tz]'); if (b) pick(b.dataset.tz); };
-  paint();
+function tlStep(step, d) {
+  if (step === 'week') return weekOf(d);
+  if (step === 'day') return { start: d, end: d, label: 'Day' };
+  const x = utcD(d), y = x.getUTCFullYear(), q = Math.floor(x.getUTCMonth() / 3);
+  return { start: isoD(new Date(Date.UTC(y, q * 3, 1))), end: isoD(new Date(Date.UTC(y, q * 3 + 3, 0))), label: `Quarter ${q + 1}/${y}` };
+}
+const tlPeriod = tl => !tl.on ? null : tl.step === 'custom' ? { start: tl.from, end: tl.to, label: 'Custom' } : tlStep(tl.step, tl.at);
+const tlText = p => p.label + ' (' + (p.start === p.end ? fmt(p.start) : fmt(p.start) + ' - ' + fmt(p.end)) + ')';
+const tlActive = (z, tl, acts) => { const p = tlPeriod(tl); if (!p) return true; const hit = o => o.start <= p.end && o.end >= p.start; return tl.basis === 'activity' ? acts.some(a => a.zones.includes(z.id) && hit(a)) : hit(z); };
+function timeBar(host, tl, zs, changed) {
+  host.hidden = !tl.on; if (!tl.on) { host.innerHTML = ''; return; }
+  const ds = [...zs.map(z => z.start), ...zs.map(z => z.end), TODAY].sort(), L = [];
+  if (tl.step !== 'custom') for (let p = tlStep(tl.step, ds[0]); p.start <= ds[ds.length - 1]; p = tlStep(tl.step, plusD(p.end, 1))) L.push(p);
+  const cur = tlPeriod(tl); let v = Math.max(0, L.findIndex(p => p.start === cur.start));
+  const opt = (list, val) => list.map(([k, t]) => `<option value="${k}"${k === val ? ' selected' : ''}>${t}</option>`).join('');
+  host.innerHTML = (tl.step === 'custom'
+    ? `<label class="tb-c">From <input type="date" class="inp" data-from value="${tl.from}"></label><label class="tb-c">To <input type="date" class="inp" data-to value="${tl.to}"></label><span class="sp"></span>`
+    : `<div class="tb-s"><span class="tb-l"></span><input type="range" min="0" max="${L.length - 1}" value="${v}" aria-label="Time Line"></div><small class="tb-e">${L[L.length - 1].label}</small>`)
+    + `<button class="tbtn" data-set aria-expanded="${tl.open}">Settings</button>${tl.open ? `<div class="tb-p"><b>Timeline view</b><label>Dates<select class="inp" data-basis>${opt([['zone', 'Zone date'], ['activity', 'Activity date']], tl.basis)}</select></label>
+      <label>Step<select class="inp" data-step>${opt([['quarter', 'Quarterly'], ['week', 'Weekly'], ['day', 'Daily'], ['custom', 'Custom']], tl.step)}</select></label></div>` : ''}`;
+  const q = s => host.querySelector(s), label = () => { const l = q('.tb-l'); if (!l) return; l.textContent = q('.tb-s').clientWidth < 300 ? L[v].label : tlText(L[v]); const f = L.length > 1 ? v / (L.length - 1) : 0; l.style.left = f * 100 + '%'; l.style.transform = `translateX(${-f * 100}%)`; };
+  label();
+  if (q('[type=range]')) q('[type=range]').oninput = e => { v = +e.target.value; tl.at = L[v].start; label(); changed(); };
+  const redo = () => { timeBar(host, tl, zs, changed); changed(); };
+  q('[data-set]').onclick = () => { tl.open = !tl.open; timeBar(host, tl, zs, changed); };
+  q('[data-basis]') && (q('[data-basis]').onchange = e => { tl.basis = e.target.value; changed(); });
+  q('[data-step]') && (q('[data-step]').onchange = e => { const p = tlPeriod(tl); tl.step = e.target.value; if (tl.step === 'custom') { tl.from = p.start; tl.to = p.end; } else if (cur.label === 'Custom') tl.at = tl.from; redo(); });
+  q('[data-from]') && (q('[data-from]').onchange = e => { if (e.target.value) { tl.from = e.target.value; if (tl.to < tl.from) tl.to = tl.from; redo(); } });
+  q('[data-to]') && (q('[data-to]').onchange = e => { if (e.target.value) { tl.to = e.target.value; if (tl.to < tl.from) tl.from = tl.to; redo(); } });
+  barPad(host); q('.tb-e') && (q('.tb-e').hidden = host.clientWidth < 640); label();
+}
+// the proposal switcher stays bottom-left: the bar starts to the right of it
+function barPad(host) { const p = $('.prop')?.getBoundingClientRect(), b = host.getBoundingClientRect(); host.style.paddingLeft = p ? Math.max(16, p.right - b.left + 16) + 'px' : ''; }
+
+// Zone Type: types with their zones below; ticking shows only what is ticked, nothing ticked = all zones. set = Set of zone ids and 't:Type' keys, or null
+function typePanel(host, zs, set, changed) {
+  const T = set ? new Set(set) : new Set(), of = t => zs.filter(z => z.type === t), all = [...ZTYPES.map(t => 't:' + t), ...zs.map(z => z.id)];
+  const cb = (on, mix) => `<span class="cb${on ? ' on' : mix ? ' mix' : ''}"></span>`;
+  const draw = () => { const n = all.filter(k => T.has(k)).length;
+    host.innerHTML = `<button class="ty" data-k="*">${cb(n === all.length, n)}<b>Select all</b></button>` + ZTYPES.map(t => { const k = of(t), on = T.has('t:' + t);
+      return `<button class="ty" data-k="t:${esc(t)}">${cb(on, k.some(z => T.has(z.id)))}<span>${esc(t)}</span></button>` + k.map(z => `<button class="ty sub" data-k="${z.id}">${cb(T.has(z.id))}<span class="ell">${esc(z.name || 'Untitled zone')}</span></button>`).join(''); }).join(''); };
+  host.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+    if (k === '*') { const full = all.every(x => T.has(x)); all.forEach(x => full ? T.delete(x) : T.add(x)); }
+    else if (k.startsWith('t:')) { const on = !T.has(k); [k, ...of(k.slice(2)).map(z => z.id)].forEach(x => on ? T.add(x) : T.delete(x)); }
+    else { T.has(k) ? T.delete(k) : T.add(k); const t = zs.find(z => z.id === k).type; of(t).every(z => T.has(z.id)) ? T.add('t:' + t) : T.delete('t:' + t); }
+    draw(); changed(T.size ? new Set(T) : null); };
+  draw();
+}
+
+// Layer Manager: selected layer + delete, add buttons, one card per layer (rename, opacity, highlight, lock, show/hide, drag to reorder)
+// c = { layers, active, hl, count(l), pick(l), highlight(id), live(), done(), add(kind), del(l) }
+function layerPanel(host, c) {
+  const act = c.layers.find(l => l.id === c.active) || c.layers[0], ic = l => l.kind === 'image' ? 'image' : 'category';
+  host.innerHTML = `<div class="lm-a"><span class="ms s18">${ic(act)}</span><b class="ell">${esc(act.name)}</b><button class="ibtn" data-del title="${act.base ? 'A base layer can’t be deleted' : 'Delete layer'}"${act.base ? ' disabled' : ''}><span class="ms s18">delete</span></button></div>
+    <div class="lm-n"><button class="obtn" data-add="shape"><span class="ms s18">add</span>Shape layer</button><button class="obtn" data-add="image"><span class="ms s18">add</span>Image layer</button></div>
+    ${c.layers.map(l => `<div class="lm${l.id === act.id ? ' on' : ''}${l.base ? ' base' : ''}" data-l="${l.id}"${l.base ? '' : ' draggable="true"'}>${l.base ? '' : '<span class="ms gr" title="Drag to reorder">drag_indicator</span>'}
+      <div class="lm-b"><div class="lm-t">${l.base ? '<i>BASE</i>' : ''}<b class="ell" title="${esc(l.name)}">${esc(l.name)}</b>${l.base ? '' : '<button data-ren title="Rename layer"><span class="ms s16">edit</span></button>'}<span class="sp"></span><span class="ms s16" title="${l.kind === 'image' ? 'Image layer' : 'Shape layer · ' + pl(c.count(l), 'zone')}">${ic(l)}</span></div>
+      <div class="lm-c"><span class="ms s16" title="Transparency / Opacity">opacity</span><input type="range" min="0" max="100" value="${l.opacity}" aria-label="Opacity of ${esc(l.name)}"><small>${l.opacity}%</small>
+        <button data-hl class="${c.hl === l.id ? 'on' : ''}" title="Highlight Layer"><span class="ms s16">highlight</span></button><button data-lk class="${l.locked ? 'on' : ''}" title="${l.locked ? 'Unlock' : 'Lock'} layer"${l.base ? ' disabled' : ''}><span class="ms s16">${l.locked ? 'lock' : 'lock_open'}</span></button>
+        <button data-vi title="${l.visible ? 'Hide' : 'Show'} layer"><span class="ms s16">${l.visible ? 'visibility' : 'visibility_off'}</span></button></div></div></div>`).join('')}`;
+  host.querySelector('[data-del]').onclick = () => c.count(act) ? toast(`Move or delete the ${pl(c.count(act), 'zone')} on “${act.name}” first`, 'info') : c.del(act);
+  $$('[data-add]', host).forEach(b => b.onclick = () => c.add(b.dataset.add));
+  let from = null;
+  $$('.lm', host).forEach(r => { const l = c.layers.find(x => x.id === r.dataset.l), on = (s, f) => { const b = r.querySelector(s); if (b) b.onclick = e => { e.stopPropagation(); f(b); }; };
+    r.onclick = e => { if (!e.target.closest('input')) c.pick(l); };
+    on('[data-hl]', () => c.highlight(c.hl === l.id ? null : l.id)); on('[data-lk]', () => { l.locked = !l.locked; c.done(); }); on('[data-vi]', () => { l.visible = !l.visible; c.done(); });
+    on('[data-ren]', () => { const b = r.querySelector('.lm-t b'), i = document.createElement('input'); i.className = 'inp'; i.value = l.name; i.maxLength = 50; b.replaceWith(i); r.draggable = false; i.focus(); i.select();
+      let end = false; const fin = ok => { if (end) return; end = true; const v = i.value.trim(); if (ok && v) l.name = v; c.done(); };
+      i.onclick = e => e.stopPropagation(); i.onblur = () => fin(true); i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') fin(true); if (e.key === 'Escape') fin(false); }; });
+    const g = r.querySelector('[type=range]'); g.onpointerdown = () => { r.draggable = false; }; g.oninput = () => { l.opacity = +g.value; r.querySelector('small').textContent = g.value + '%'; c.live(); }; g.onchange = () => c.done();
+    r.ondragstart = e => { from = l; e.dataTransfer.setData('text/plain', l.name); e.dataTransfer.effectAllowed = 'move'; };
+    r.ondragover = e => { if (from && from !== l && !l.base) { e.preventDefault(); r.classList.add('ov'); } }; r.ondragleave = () => r.classList.remove('ov'); r.ondragend = () => { from = null; };
+    r.ondrop = e => { if (!from || l.base) return; e.preventDefault(); e.stopPropagation(); const a = c.layers, i = a.indexOf(from), j = a.indexOf(l); a.splice(i, 1); a.splice(j, 0, from); from = null; c.done(); }; });
+}
+
+// Floor Note: "+ Add note" opens a card with title, text (250), photos, Save. notes = [{ title, text, photos }]
+let noteDraft = null;
+function notePanel(host, notes, changed) {
+  const card = (n, k) => `<div class="nt" data-n="${k}"><div class="nt-h"><input class="inp" data-t maxlength="50" placeholder="Title" value="${esc(n.title)}"><button class="ibtn" data-x title="Delete note"><span class="ms s18">delete</span></button></div>
+    <textarea class="inp" data-b maxlength="250" placeholder="Write here...">${esc(n.text)}</textarea><small>${n.text.length} / 250</small>${n.photos.length ? `<div class="nt-p">${n.photos.map(p => `<i style="background-image:url(${p})"></i>`).join('')}</div>` : ''}
+    <div class="nt-f"><button class="tbtn" data-ph><span class="ms s18">add_a_photo</span>Add photos</button><span class="sp"></span><button class="tbtn" data-s disabled>Save</button></div></div>`;
+  host.innerHTML = `<button class="tbtn nt-a"><span class="ms s18">add</span>Add note</button>${noteDraft ? card(noteDraft, 'new') : ''}${notes.map((n, i) => card(n, i)).join('')}`;
+  host.querySelector('.nt-a').onclick = () => { noteDraft ??= { title: '', text: '', photos: [] }; notePanel(host, notes, changed); host.querySelector('[data-t]').focus(); };
+  $$('.nt', host).forEach(c => { const isNew = c.dataset.n === 'new', src = isNew ? noteDraft : notes[+c.dataset.n], q = s => c.querySelector(s), v = structuredClone(src);
+    const chk = () => { if (isNew) Object.assign(noteDraft, v); q('[data-s]').disabled = !(v.title.trim() || v.text.trim()) || (!isNew && JSON.stringify(v) === JSON.stringify(src)); };
+    q('[data-t]').oninput = e => { v.title = e.target.value; chk(); }; q('[data-b]').oninput = e => { v.text = e.target.value; q('small').textContent = v.text.length + ' / 250'; chk(); };
+    q('[data-ph]').onclick = () => { v.photos.push(`assets/zone/photo${1 + v.photos.length % 2}.jpg`); let b = q('.nt-p'); if (!b) { b = document.createElement('div'); b.className = 'nt-p'; q('.nt-f').before(b); } b.insertAdjacentHTML('beforeend', `<i style="background-image:url(${v.photos[v.photos.length - 1]})"></i>`); chk(); };
+    q('[data-x]').onclick = () => { if (isNew) { noteDraft = null; return notePanel(host, notes, changed); } changed(notes.filter(n => n !== src), 'Note deleted'); };
+    q('[data-s]').onclick = () => { if (isNew) { noteDraft = null; changed([v, ...notes], 'Note added'); } else changed(notes.map(n => n === src ? v : n), 'Note saved'); };
+    chk(); });
 }

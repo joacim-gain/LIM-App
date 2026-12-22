@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=20">
+<link rel="stylesheet" href="shared.css?v=21">
 <style>
 /* V2 · Sites — explorer: columns (Site › Building › Floor) + live preview, and a Map view of all sites. Explorer ⇄ Map both ways. */
 .ex { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -122,6 +122,12 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .note { position: absolute; right: 16px; bottom: 16px; width: 300px; background: #FFFDE7; border: 1px solid #EEE7A6; border-radius: 6px; padding: 10px 12px; color: var(--t2); box-shadow: var(--pop); z-index: 20; }
 .note b { color: var(--t1); } .note ul { margin: 6px 0 0; padding-left: 16px; } .note li { margin: 2px 0; }
 .note .x { position: absolute; right: 4px; top: 4px; }
+/* narrower windows: the columns scroll sideways instead of being cut off */
+@media (max-width: 1200px) { .cols { overflow-x: auto; } .pv { flex: 1 0 380px; } .two { grid-template-columns: 1fr; } }
+@media (max-width: 800px) {
+  .ex-top { height: auto; flex-wrap: wrap; padding: 8px 12px; gap: 8px; } .ttlb { flex: 1; } .ex-top > .sp { display: none; } .views { margin: 0; order: 3; } .gsearch { order: 4; flex: 1 1 100%; width: auto; } .recent .lbl { white-space: nowrap; } .recent { overflow-x: auto; scrollbar-width: none; } .recent > * { flex: none; }
+  .cols { scroll-snap-type: x proximity; } .col, .col.c2, .col.c3 { width: 280px; scroll-snap-align: start; } .pv { flex: 0 0 calc(100vw - 48px); scroll-snap-align: start; } .stats { grid-template-columns: repeat(2, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -158,8 +164,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=20"></script>
-<script src="shell.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="shell.js?v=21"></script>
 <script>
 shell('v2-sites.html');
 const Q = new URLSearchParams(location.search);
@@ -318,6 +324,8 @@ $('#gq').onkeydown = e => {
 $('#res').onclick = e => { const r = e.target.closest('[data-i]'); if (r) choose(hits[+r.dataset.i]); };
 addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#gq').focus(); } });
 render();
+// on a narrow window a pick slides on to the next column
+['c1', 'c2', 'c3'].forEach((c, i) => $('#' + c).addEventListener('click', e => { if (innerWidth <= 800 && e.target.closest('.it')) setTimeout(() => $('.cols').scrollTo({ left: 280 * (i + 1), behavior: 'smooth' }), 60); }));
 </script>
 </body>
 </html>
