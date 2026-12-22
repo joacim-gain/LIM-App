@@ -138,3 +138,14 @@ addEventListener('dragend', dragDone); addEventListener('drop', dragDone); // th
 return { dock, gantt };
 }
 const linkState = () => ({ actSel: null, aq: '', aflt: { within: false, notlinked: false }, group: 'none', scale: 'month', sortBy: 'tree', cols: new Set(), view: 'both', srch: false, closed: new Set(), secClosed: new Set(['aLoc']) });
+// Photos & documents of a zone: thumbnails, documents, add and remove; the same in both floors
+const zoneFiles = (z, edit) => { const L = z.files.map((f, i) => [f, i]);
+  return `<div class="thumbs">${L.filter(([f]) => f.t === 'image').map(([f, i]) => `<div class="th" title="${esc(f.n)}" style="${f.src ? `background-image:url(${f.src})` : ''}">${f.src ? '' : esc(f.n.slice(0, 14))}${edit ? `<button class="x" data-rmf="${i}" title="Remove"><span class="ms">close</span></button>` : ''}</div>`).join('')}</div>
+    ${L.filter(([f]) => f.t !== 'image').map(([f, i]) => `<div class="file"><span class="ms">picture_as_pdf</span><span class="n ell">${esc(f.n)}</span>${edit ? `<button class="del" data-rmf="${i}" title="Remove"><span class="ms s18">delete</span></button>` : ''}</div>`).join('')}
+    ${edit ? '<div class="g2"><button class="addl" data-addf="image"><span class="ms">add_a_photo</span>Add photos</button><button class="addl" data-addf="pdf"><span class="ms">attach_file</span>Add documents</button></div>' : (L.length ? '' : '<span class="muted">No files</span>')}`; };
+// change(fn): fn gets the list of files and changes it
+function bindFiles(root, change) {
+  root.querySelectorAll('[data-rmf]').forEach(b => b.onclick = () => change(F => { F.splice(+b.dataset.rmf, 1); }));
+  root.querySelectorAll('[data-addf]').forEach(b => b.onclick = () => change(F => { const img = b.dataset.addf === 'image'; let n = F.length + 1; const nm = () => img ? `photo-${n}.jpg` : `document-${n}.pdf`; while (F.some(f => f.n === nm())) n++;
+    F.push(img ? { n: nm(), t: 'image', src: `assets/zone/photo${1 + n % 2}.jpg` } : { n: nm(), t: 'pdf' }); }));
+}

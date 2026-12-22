@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=32">
-<link rel="stylesheet" href="link.css?v=32">
+<link rel="stylesheet" href="shared.css?v=33">
+<link rel="stylesheet" href="link.css?v=33">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -207,16 +207,6 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
 .lockrow b { display: block; font-weight: 500; font-size: 13px; }
 .lockrow small { color: var(--t3); }
 .lockrow .sw { margin-top: 3px; }
-.thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
-.thumbs .th { width: 64px; height: 64px; border-radius: 6px; background: #C9C3B6 center/cover; position: relative; display: grid; place-items: center; color: #fff; font-size: 10px; text-align: center; overflow: hidden; }
-.thumbs .th .x { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--olive); color: #fff; display: grid; place-items: center; }
-.thumbs .th .x .ms { font-size: 12px; }
-.file { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #F7F7F7; border-radius: 4px; }
-.file .ms { color: var(--red); font-size: 18px; }
-.file span.n { flex: 1; min-width: 0; }
-.file .del { color: var(--olive); }
-.addl { display: flex; align-items: center; gap: 6px; color: var(--olive); font-weight: 500; }
-.addl .ms { font-size: 18px; }
 .chiprow { display: flex; flex-wrap: wrap; gap: 6px; }
 .zchip { height: 26px; display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 4px; border-radius: 13px; background: var(--subtle); font-size: 12px; }
 .zchip .no { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
@@ -340,10 +330,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=32"></script>
-<script src="shell.js?v=32"></script>
-<script src="sites.js?v=32"></script>
-<script src="link.js?v=32"></script>
+<script src="data.js?v=33"></script>
+<script src="shell.js?v=33"></script>
+<script src="sites.js?v=33"></script>
+<script src="link.js?v=33"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -735,7 +725,7 @@ function props() {
           ${wkStart || wkEnd ? `<div class="warnl" style="margin-top:4px"><span class="ms s16">event_busy</span>${wkStart && wkEnd ? 'Starts and ends' : wkStart ? 'Starts' : 'Ends'} on a weekend</div>` : ''}
           <div style="display:flex;gap:8px;margin-top:4px">${S.mode === 'link' ? '' : `<button class="pbtn" id="pLink"><span class="ms s18">link</span>Link activities</button>`}<button class="obtn" id="pEdit"><span class="ms s18">edit</span>Edit zone</button></div></div>`
         + sec('zPerson', 'Responsible person', `<dl class="kv"><dt>Name</dt><dd>${esc(z.person.name || '—')}</dd><dt>Phone</dt><dd>${esc(z.person.phone || '—')}</dd><dt>Email</dt><dd>${esc(z.person.email || '—')}</dd></dl>`, z.person.name || '—')
-        + sec('zFiles', 'Photos & documents', `<div class="thumbs">${z.files.filter(f => f.t === 'image').map(f => `<div class="th" title="${esc(f.n)}" style="${f.src ? `background-image:url(${f.src})` : ''}">${f.src ? '' : esc(f.n.slice(0, 14))}</div>`).join('')}</div>${z.files.filter(f => f.t !== 'image').map(f => `<div class="file"><span class="ms">picture_as_pdf</span><span class="n ell">${esc(f.n)}</span></div>`).join('')}${fl ? '' : '<span class="muted">No files</span>'}`, fl || '—')
+        + sec('zFiles', 'Photos & documents', zoneFiles(z, false), fl || '—')
         + sec('zDesc', 'Description', ro(z.desc), z.desc ? '' : '—') + sec('zNotes', 'Notes', ro(z.notes), z.notes ? '' : '—');
       $('#pEdit').onclick = () => setTask('edit'); $('#pLink') && ($('#pLink').onclick = () => setTask('link'));
     } else
@@ -753,9 +743,7 @@ function props() {
         <div class="infol"><span class="ms">insights</span>${actRange ? `Linked activities run ${fmt(actRange[0])} – ${fmt(actRange[1])}` : 'No linked activities yet'}</div>`)
       + sec('zPerson', 'Responsible person', `<div class="fld"><label>Name ${E ? `<span class="cnt">${z.person.name.length}/50</span>` : ''}</label>${inp('fPN', z.person.name, 'Name')}</div>
         <div class="g2"><div class="fld"><label>Phone</label>${inp('fPP', z.person.phone, 'Phone')}</div><div class="fld"><label>Email</label>${inp('fPE', z.person.email, 'Email')}</div></div>`, z.person.name || '—')
-      + sec('zFiles', 'Photos & documents', `<div class="thumbs">${z.files.filter(f => f.t === 'image').map((f, i) => `<div class="th" title="${esc(f.n)}" style="${f.src ? `background-image:url(${f.src})` : ''}">${f.src ? '' : esc(f.n.slice(0, 14))}${E ? `<button class="x" data-rmf="${esc(f.n)}"><span class="ms">close</span></button>` : ''}</div>`).join('')}</div>
-        ${z.files.filter(f => f.t !== 'image').map(f => `<div class="file"><span class="ms">picture_as_pdf</span><span class="n ell">${esc(f.n)}</span>${E ? `<button class="del" data-rmf="${esc(f.n)}"><span class="ms s18">delete</span></button>` : ''}</div>`).join('')}
-        ${E ? '<div class="g2"><button class="addl" id="addPh"><span class="ms">add_a_photo</span>Add photos</button><button class="addl" id="addDoc"><span class="ms">attach_file</span>Add documents</button></div>' : (z.files.length ? '' : '<span class="muted">No files</span>')}`, z.files.length || '')
+      + sec('zFiles', 'Photos & documents', zoneFiles(z, true), z.files.length || '—')
       + sec('zDesc', 'Description', `<textarea class="inp" id="fDesc" maxlength="500">${esc(z.desc)}</textarea><div class="infol" style="justify-content:flex-end">${z.desc.length}/500</div>`, z.desc ? '' : '—')
       + sec('zNotes', 'Notes', `<textarea class="inp" id="fNotes" placeholder="Add a note for this zone">${esc(z.notes)}</textarea>`, z.notes ? '' : '—')
       + `<div style="padding:12px 14px"><button class="tbtn" id="pDel" style="color:var(--red)"><span class="ms s18">delete</span>Delete zone</button></div>`;
@@ -785,10 +773,8 @@ function bindZoneForm(z) {
   ['fPN', 'fPP', 'fPE'].forEach((id, i) => on(id, 'onchange', e => { z.person[['name', 'phone', 'email'][i]] = e.target.value; commit(); }));
   on('fDesc', 'onchange', e => { z.desc = e.target.value; commit(); });
   on('fNotes', 'onchange', e => { z.notes = e.target.value; commit(); });
-  on('addPh', 'onclick', () => { z.files.push({ n: `photo-${z.files.length + 1}.jpg`, t: 'image', src: 'assets/zone/photo' + (1 + z.files.length % 2) + '.jpg' }); commit(); });
-  on('addDoc', 'onclick', () => { z.files.push({ n: `document-${z.files.length + 1}.pdf`, t: 'pdf' }); commit(); });
   on('pDel', 'onclick', () => del(z.id));
-  $$('#rpb [data-rmf]').forEach(b => b.onclick = () => { z.files = z.files.filter(f => f.n !== b.dataset.rmf); commit(); });
+  bindFiles($('#rpb'), fn => { fn(z.files); commit(); });
   $$('#rpb [data-m2]').forEach(r => r.onclick = () => { S.multi = r.dataset.m2 === '1'; if (!S.multi && z.shapes.length > 1) { z.shapes = [z.shapes[0]]; commit(); toast('Kept the first shape only', 'info', ['Undo', undo]); } else { if (S.multi) setTool('rect'); renderAll(); } });
 }
 

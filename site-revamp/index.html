@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=32">
+<link rel="stylesheet" href="shared.css?v=33">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: calc(100vh - 24px); }
@@ -77,7 +77,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Floor modes</td><td>Tabs: Plan · Schedule · Matrix · Link activities · Site details (editing happens in Plan)</td><td>Tabs: View · Edit zones · Link activities · Site details</td></tr>
         <tr><td>Linking</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · Link activities tab: same drawer as Version 02</td><td>Select zone → Link activity tab in the right drawer (as live: toolbar, list + timeline, Reset / Save), tick, or drag an activity onto any zone</td></tr>
         <tr><td>Best for</td><td>Teams who know today’s Sites list, and planners linking many activities to many zones at once</td><td>Teams who jump between many sites, and want one simple task at a time on the floor</td></tr>
-        <tr><td>Zone fields</td><td>Inspector (right) with tabs Details · Link activity · Files</td><td>Details tab in the right drawer, sections</td></tr>
+        <tr><td>Zone fields</td><td>Details tab in the right panel, same sections as Version 02 (plus Look)</td><td>Details tab in the right drawer, sections</td></tr>
         <tr><td>Saving</td><td>Floating save bar with the number of changes; ⌘S; undo/redo</td><td>Save / Discard in the header</td></tr>
       </table>
 
@@ -127,7 +127,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Toolbar: arrow, polygon, rectangle, circle, colour, Solid, Border slider</td><td><span class="ms ok">check</span> Drawing Tool icon shows or hides the live toolbar over the plan: layer, colour, arrow, polygon, circle, rectangle, style, border</td><td><span class="ms ok">check</span> Edit zones: tool strip on the left + options bar on top. The Drawing Tool icon shows or hides them (adds Hatched/Outline, select/move, pan)</td></tr>
         <tr><td>Zone: Name (50), Single / Multi shape, Type*, Status, Organisation</td><td><span class="ms ok">check</span> Inspector › Details (+ Layer)</td><td><span class="ms ok">check</span> Properties › Zone (+ Layer)</td></tr>
         <tr><td>Start* / Duration / End*, weekend warning, “Steuerung Zonendatum”</td><td><span class="ms ok">check</span> Inspector › Details › Zone dates: start, days, end, weekend + outside-dates warnings, Lock zone dates</td><td><span class="ms ok">check</span> Properties › Zone dates: dates, days, warning, Lock zone dates, linked-activity range</td></tr>
-        <tr><td>Photos, documents, Add photos / documents, delete</td><td><span class="ms ok">check</span> Inspector › Files</td><td><span class="ms ok">check</span> Properties › Photos & documents</td></tr>
+        <tr><td>Photos, documents, Add photos / documents, delete</td><td><span class="ms ok">check</span> Details › Photos & documents, same as Version 02</td><td><span class="ms ok">check</span> Properties › Photos & documents</td></tr>
         <tr><td>Responsible person: name, phone, email</td><td><span class="ms ok">check</span> Inspector › Details › Responsible person</td><td><span class="ms ok">check</span> Properties › Responsible person</td></tr>
         <tr><td>Description (500), zone notes (Notieren)</td><td><span class="ms ok">check</span> Inspector › Details › Description, Notes</td><td><span class="ms ok">check</span> Properties › Description, Notes</td></tr>
         <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Link activities tab: same drawer as Version 02, with Reset / Save; also Schedule and Matrix</td><td><span class="ms ok">check</span> Link activity drawer (as live): Linked to this zone + Other activities (tree), toolbar, timeline; Reset / Save in the drawer and the header; Discard / Save in the header</td></tr>
@@ -149,8 +149,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=32"></script>
-<script src="shell.js?v=32"></script>
+<script src="data.js?v=33"></script>
+<script src="shell.js?v=33"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

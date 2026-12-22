@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=32">
-<link rel="stylesheet" href="link.css?v=32">
+<link rel="stylesheet" href="shared.css?v=33">
+<link rel="stylesheet" href="link.css?v=33">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -147,13 +147,10 @@
 .ins-h .zn { width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 500; display: grid; place-items: center; flex: none; margin-top: 2px; }
 .ins-h h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 22px; word-break: break-word; }
 .ins-h .sub { color: var(--t3); margin-top: 2px; }
-.ins-tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
-.ins-tabs .dtab { flex: 1; padding: 0 4px; }
 .ins-b { flex: 1; min-height: 0; overflow: auto; }
 .blk { padding: 16px; border-bottom: 1px solid #F0F0F1; }
 .blk h4 { margin: 0 0 12px; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--t3); display: flex; align-items: center; gap: 6px; }
 .blk h4 .sp + * { text-transform: none; letter-spacing: .2px; }
-.ins .ins-tabs .dtab { flex: 1 0 auto; padding: 0 8px; white-space: nowrap; }
 .fld { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .fld label { font-size: 12px; color: var(--t2); display: flex; gap: 2px; }
 .fld label > span { margin-left: auto; }
@@ -175,10 +172,6 @@ textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
 .lockr .t b { display: block; font-weight: 500; font-size: 13px; } .lockr .t span { color: var(--t3); }
 .warn { color: var(--warn); display: flex; align-items: center; gap: 6px; margin-top: -4px; margin-bottom: 12px; }
 .warn .ms { font-size: 16px; }
-.files { display: flex; flex-direction: column; gap: 4px; }
-.file { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; }
-.file .ms { color: var(--t3); font-size: 18px; }
-.file img { width: 28px; height: 28px; object-fit: cover; border-radius: 3px; }
 /* activity items (drag source) */
 .ai { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 4px; cursor: grab; background: #fff; }
 .ai:hover { background: #F6F6F7; }
@@ -288,6 +281,7 @@ body:has(.tbar:not([hidden])) .savebar { bottom: 72px; }
 @media (max-width: 1200px) { .nv:not(.min) { position: absolute; left: 0; top: 0; bottom: 0; z-index: 12; max-width: calc(100% - 48px); box-shadow: 4px 0 12px rgba(0,0,0,.14); } .v2 { position: relative; } .nv-rz, .nv.min { display: none; } }
 @media (max-width: 1320px) { .bar .lens { position: static; transform: none; gap: 6px; } .bar .lens .pill { padding: 0 12px; } }
 @media (max-width: 900px) {
+  #insB { padding-bottom: 80px; }
   .ldr { position: absolute; right: 48px; top: 0; bottom: 0; z-index: 8; max-width: calc(100% - 48px); box-shadow: -4px 0 12px rgba(0,0,0,.14); } .bar .lens { justify-content: flex-start !important; overflow-x: auto; scrollbar-width: none; }
   .bar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 6px 8px; row-gap: 6px; gap: 4px; } .bar .lens { position: static; transform: none; order: 9; width: 100%; justify-content: center; } .bar .bc { display: none; } .bar .saved { font-size: 0; }
   .bar .jump { padding: 0 6px; } .bar .jump kbd { display: none; }
@@ -325,14 +319,14 @@ body:has(.tbar:not([hidden])) .savebar { bottom: 72px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=32"></script>
-<script src="shell.js?v=32"></script>
-<script src="sites.js?v=32"></script>
-<script src="link.js?v=32"></script>
+<script src="data.js?v=33"></script>
+<script src="shell.js?v=33"></script>
+<script src="sites.js?v=33"></script>
+<script src="link.js?v=33"></script>
 <script>
 shell('v1-floor.html');
 // ================= state =================
-const S = { level: 'project', site: null, bld: null, floor: null, lens: 'plan', sel: null, tool: 'select', status: 'all', nq: '', insTab: 'details',
+const S = { level: 'project', site: null, bld: null, floor: null, lens: 'plan', sel: null, tool: 'select', status: 'all', nq: '', insTab: 'details', secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes']),
   open: new Set(['avebida', 'avebida|Building A']), mxFilter: 'all', mxQ: '', poolQ: '', mapLayer: 'map', pane: null, lastSel: null, typeFilter: null, tl: newTl(), draw: false, hl: null, fill: '#4295FF', style: 'Solid', border: 3, zoom: 1, tx: 0, ty: 0, colOn: null };
 const onPlan = () => S.lens === 'plan' || S.lens === 'link', bar = () => S.draw && S.lens === 'plan'; // Link activities = the plan with the link drawer beside it
 const FS = {};
@@ -723,6 +717,8 @@ $('#ldRz').onpointerdown = e => { e.preventDefault(); const h = $('#ldRz'), d = 
   h.onpointermove = ev => { S.ldrW = Math.max(296, Math.min(innerWidth - 420, w0 + x0 - ev.clientX)); d.style.width = S.ldrW + 'px'; };
   h.onpointerup = () => { h.onpointermove = h.onpointerup = null; h.classList.remove('on'); d.classList.remove('rzing'); if (LS.scale === 'project') LD.gantt(); S.fitNext = true; layoutStage(); }; };
 $('#ldRz').ondblclick = () => { S.ldrW = null; drawer(); S.fitNext = true; layoutStage(); };
+const keepTop = () => { const b = $('#insB'); if (b) S.insTop = b.scrollTop; };
+const sec = (id, t, body, n = '') => `<div class="sec${S.secClosed.has(id) ? ' closed' : ''}" data-sec="${id}"><button class="sec-h"><span class="ms chev">expand_more</span>${t}<span class="n">${n}</span></button><div class="sec-b">${body}</div></div>`;
 function inspector() {
   const el = $('#ins'); if (!el) return railState(); const st = FL();
   if (S.lens === 'link') { // zone → link drawer; a rail panel takes its place while it is open
@@ -746,39 +742,38 @@ function inspector() {
     $('#poolQ') && ($('#poolQ').oninput = e => { S.poolQ = e.target.value; const p = e.target.selectionStart; inspector(); const i = $('#poolQ'); i.focus(); i.setSelectionRange(p, p); });
     return;
   }
-  const z = zById(S.sel), L = linked(z);
+  keepTop(); const z = zById(S.sel), L = linked(z), top = S.insZ === z.id ? S.insTop || 0 : 0; S.insZ = z.id; // the panel stays where it was after a change
   el.innerHTML = `<div class="ins-h"><span class="zn" style="background:${z.color}">${z.no}</span><div style="flex:1;min-width:0"><h3>${esc(z.name)}</h3><div class="sub">${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</div></div>
       <button class="ibtn" id="iMore" title="Zone actions"><span class="ms">more_vert</span></button><button class="ibtn" id="iClose" title="Close (Esc)"><span class="ms">close</span></button></div>
-    <div class="ins-tabs">${[['details', 'Details'], ['activities', `Link activity ${L.length}`], ['files', `Files ${z.files.length}`]].map(([k, t]) => `<button class="dtab${S.insTab === k ? ' on' : ''}" data-it="${k}">${t}</button>`).join('')}</div>
+    <div class="zd-tabs">${zdTabs(z, 'details', L.length)}</div>
     <div class="ins-b" id="insB"></div>`;
-  $$('[data-it]', el).forEach(b => b.onclick = () => { if (b.dataset.it === 'activities') return toTab('acts'); S.insTab = b.dataset.it; inspector(); });
   $('#iClose').onclick = () => { S.sel = null; renderAll(); };
   $('#iMore').onclick = e => openMenu(e.currentTarget, [{ label: 'Duplicate zone', icon: 'content_copy', do: () => dupZone(z) }, { label: 'Show in Schedule', icon: 'view_timeline', do: () => go('floor', S.site, S.bld, S.floor, 'schedule') },
     { label: 'Show in Matrix', icon: 'grid_on', do: () => { S.colOn = z.id; go('floor', S.site, S.bld, S.floor, 'matrix'); } }, '-', { label: 'Delete zone', icon: 'delete', danger: true, do: () => delZone(z) }], 'right');
   const b = $('#insB');
-  if (S.insTab === 'details') {
     const o = (arr, v, empty) => (empty ? `<option value="">${empty}</option>` : '') + arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
-    b.innerHTML = `<div class="blk"><h4>Zone</h4>
+    b.innerHTML = sec('zZone', 'Zone', `
       <div class="fld"><label>Name <span>${z.name.length}/50</span></label><input class="inp" id="iName" maxlength="50" value="${esc(z.name)}"></div>
       <div class="fld"><label>Shape</label><div class="radio"><label data-multi="0"><span class="rd${z.shapes.length < 2 ? ' on' : ''}"></span>Single shape</label><label data-multi="1"><span class="rd${z.shapes.length > 1 ? ' on' : ''}"></span>Multi shape</label></div></div>
       <div class="fld"><label>Type <i>*</i></label><select class="inp" data-f="type">${o(ZTYPES, z.type)}</select></div>
       <div class="row2"><div class="fld"><label>Status</label><select class="inp" data-f="status">${o(ZSTATUS, z.status, 'No status')}</select></div>
         <div class="fld"><label>Layer</label><select class="inp" data-f="layer">${FL().layers.filter(l => l.kind === 'shape').map(l => `<option value="${l.id}"${l.id === z.layer ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div></div>
-      <div class="fld"><label>Organisation</label><select class="inp" data-f="org">${o(ORGS, z.org, 'No organisation')}</select></div></div>
-    <div class="blk"><h4>Zone dates</h4>
+      <div class="fld"><label>Organisation</label><select class="inp" data-f="org">${o(ORGS, z.org, 'No organisation')}</select></div>`)
+    + sec('zDates', 'Zone dates', `
       <div class="row3"><div class="fld"><label>Start <i>*</i></label><input class="inp" type="date" data-f="start" value="${z.start}" ${z.locked ? 'disabled' : ''}></div>
         <div class="fld"><label>Days</label><input class="inp" id="iDays" value="${days(z.start, z.end)}" ${z.locked ? 'disabled' : ''}></div>
         <div class="fld"><label>End <i>*</i></label><input class="inp" type="date" data-f="end" value="${z.end}" ${z.locked ? 'disabled' : ''}></div></div>
       ${isWeekend(z.end) ? '<div class="warn"><span class="ms">event_busy</span>Ends on a weekend</div>' : ''}
       ${L.some(a => outDates(a, z)) ? `<div class="warn"><span class="ms">warning</span>${L.filter(a => outDates(a, z)).length} linked ${L.filter(a => outDates(a, z)).length === 1 ? 'activity runs' : 'activities run'} outside these dates</div>` : ''}
-      <div class="lockr"><span class="sw${z.locked ? ' on' : ''}" id="iLock"></span><div class="t"><b>Lock zone dates</b><span>Linked activities can't move these dates.</span></div></div></div>
-    <div class="blk"><h4>Look</h4><div class="fld"><label>Colour</label><div class="swatches">${PALETTE.map(c => `<button data-col="${c}" class="${z.color === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="lockr"><span class="sw${z.locked ? ' on' : ''}" id="iLock"></span><div class="t"><b>Lock zone dates</b><span>Linked activities can't move these dates.</span></div></div>`)
+    + sec('zLook', 'Look', `<div class="fld"><label>Colour</label><div class="swatches">${PALETTE.map(c => `<button data-col="${c}" class="${z.color === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div></div>
       <div class="row2"><div class="fld"><label>Fill</label><select class="inp" data-f="style">${o(['Solid', 'Hatched', 'Outline'], z.style || 'Solid')}</select></div>
-      <div class="fld"><label>Border · <span id="iBv">${z.border || 3}px</span></label><input type="range" min="1" max="10" value="${z.border || 3}" id="iBorder" style="accent-color:var(--olive)"></div></div></div>
-    <div class="blk"><h4>Responsible person</h4><div class="fld"><label>Name</label><input class="inp" data-p="name" value="${esc(z.person.name)}"></div>
-      <div class="row2"><div class="fld"><label>Phone</label><input class="inp" data-p="phone" value="${esc(z.person.phone)}"></div><div class="fld"><label>Email</label><input class="inp" data-p="email" value="${esc(z.person.email)}"></div></div></div>
-    <div class="blk"><h4>Description</h4><textarea class="inp" data-f="desc">${esc(z.desc)}</textarea></div>
-    <div class="blk"><h4>Notes</h4><textarea class="inp" data-f="notes" placeholder="Add a note">${esc(z.notes)}</textarea></div>`;
+      <div class="fld"><label>Border · <span id="iBv">${z.border || 3}px</span></label><input type="range" min="1" max="10" value="${z.border || 3}" id="iBorder" style="accent-color:var(--olive)"></div></div>`)
+    + sec('zPerson', 'Responsible person', `<div class="fld"><label>Name</label><input class="inp" data-p="name" value="${esc(z.person.name)}"></div>
+      <div class="row2"><div class="fld"><label>Phone</label><input class="inp" data-p="phone" value="${esc(z.person.phone)}"></div><div class="fld"><label>Email</label><input class="inp" data-p="email" value="${esc(z.person.email)}"></div></div>`, esc(z.person.name) || '—')
+    + sec('zFiles', 'Photos & documents', zoneFiles(z, true), z.files.length || '—')
+    + sec('zDesc', 'Description', `<textarea class="inp" data-f="desc">${esc(z.desc)}</textarea>`, z.desc ? '' : '—')
+    + sec('zNotes', 'Notes', `<textarea class="inp" data-f="notes" placeholder="Add a note">${esc(z.notes)}</textarea>`, z.notes ? '' : '—');
     const set = (k, v) => { if (z[k] === v) return; mut(() => { const t = zById(z.id); t[k] = v; }); };
     $('#iName').onchange = e => set('name', e.target.value.trim() || z.name);
     $('#iName').oninput = e => e.target.closest('.fld').querySelector('label span').textContent = e.target.value.length + '/50';
@@ -789,11 +784,9 @@ function inspector() {
     $$('[data-col]', b).forEach(c => c.onclick = () => set('color', c.dataset.col));
     $('#iBorder').oninput = e => { $('#iBv').textContent = e.target.value + 'px'; }; $('#iBorder').onchange = e => set('border', +e.target.value);
     $$('[data-multi]', b).forEach(r => r.onclick = () => { if (r.dataset.multi === '1') { S.multiFor = z.id; setTool('rect'); toast('Multi shape: draw another shape for this zone', 'add_circle'); } });
-  } else {
-    b.innerHTML = `<div class="blk"><h4>Photos &amp; documents<span class="sp"></span><span>${z.files.length}</span></h4><div class="files">${z.files.map(f => `<div class="file">${f.src ? `<img src="${f.src}" alt="">` : `<span class="ms">${f.t === 'pdf' ? 'picture_as_pdf' : 'image'}</span>`}<span class="ell" style="flex:1">${esc(f.n)}</span><button class="ibtn" title="Download"><span class="ms s18">download</span></button></div>`).join('') || '<div class="muted">No files.</div>'}</div>
-      <button class="obtn" style="margin-top:12px;width:100%" id="iUp"><span class="ms s18">upload</span>Upload</button></div>`;
-    $('#iUp').onclick = () => toast('Upload: images and PDFs, as live', 'upload');
-  }
+  $$('.sec-h', b).forEach(h => h.onclick = () => { const k = h.parentNode.dataset.sec; S.secClosed.has(k) ? S.secClosed.delete(k) : S.secClosed.add(k); h.parentNode.classList.toggle('closed'); });
+  bindFiles(b, fn => mut(() => fn(zById(z.id).files)));
+  b.scrollTop = S.insTop = top;
 }
 function dupZone(z) { const st = FL(); const no = Math.max(...st.zones.map(x => x.no)) + 1, id = 'n' + Date.now(), c = structuredClone(z);
   c.id = id; c.no = no; c.name = z.name + ' copy'; c.shapes = c.shapes.map(s => s.k === 'circle' ? { ...s, cx: s.cx + 24, cy: s.cy + 24 } : s.k === 'rect' ? { ...s, x: s.x + 24, y: s.y + 24 } : { ...s, pts: s.pts.map(p => [p[0] + 24, p[1] + 24]) });
@@ -957,7 +950,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; if (S.tool !== 'pan') $('#plan')?.classList.remove('pan'); } });
 addEventListener('resize', () => { if (S.level === 'floor' && onPlan()) fit(); });
-function renderAll() { renderNav(); renderBar(); renderStage(); if (FL()) { railState(); timeBar($('#tbar'), S.tl, FL().zones, refade); } renderSave(); }
+function renderAll() { keepTop(); renderNav(); renderBar(); renderStage(); if (FL()) { railState(); timeBar($('#tbar'), S.tl, FL().zones, refade); } renderSave(); }
 if (innerWidth <= 1200) $('#nv').classList.add('min');
 let rzW = innerWidth; addEventListener('resize', () => { if (innerWidth !== rzW) { rzW = innerWidth; if (innerWidth <= 1200) $('#nv').classList.add('min'); if (FL()) railState(); S.fitNext = true; layoutStage(); } });
 route();
