@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=30">
-<link rel="stylesheet" href="link.css?v=30">
+<link rel="stylesheet" href="shared.css?v=32">
+<link rel="stylesheet" href="link.css?v=32">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -153,6 +153,7 @@
 .blk { padding: 16px; border-bottom: 1px solid #F0F0F1; }
 .blk h4 { margin: 0 0 12px; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--t3); display: flex; align-items: center; gap: 6px; }
 .blk h4 .sp + * { text-transform: none; letter-spacing: .2px; }
+.ins .ins-tabs .dtab { flex: 1 0 auto; padding: 0 8px; white-space: nowrap; }
 .fld { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .fld label { font-size: 12px; color: var(--t2); display: flex; gap: 2px; }
 .fld label > span { margin-left: auto; }
@@ -160,7 +161,6 @@
 .inp { height: 32px; border: 1px solid var(--bd); border-radius: 4px; padding: 0 8px 0 12px; background: #fff; outline: 0; width: 100%; font-size: 13px; }
 .inp:focus { border-color: var(--olive); }
 textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
-select.inp { padding-right: 4px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .row3 { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 6px; }
 .row3 .inp { padding: 0 4px 0 8px; font-size: 12px; }
@@ -325,10 +325,10 @@ body:has(.tbar:not([hidden])) .savebar { bottom: 72px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=30"></script>
-<script src="shell.js?v=30"></script>
-<script src="sites.js?v=30"></script>
-<script src="link.js?v=30"></script>
+<script src="data.js?v=32"></script>
+<script src="shell.js?v=32"></script>
+<script src="sites.js?v=32"></script>
+<script src="link.js?v=32"></script>
 <script>
 shell('v1-floor.html');
 // ================= state =================

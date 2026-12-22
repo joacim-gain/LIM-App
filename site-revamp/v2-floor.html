@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=30">
-<link rel="stylesheet" href="link.css?v=30">
+<link rel="stylesheet" href="shared.css?v=32">
+<link rel="stylesheet" href="link.css?v=32">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -192,11 +192,10 @@
 .inp { height: 32px; width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; background: #fff; outline: 0; font-size: 13px; }
 .inp:focus { border-color: var(--olive); box-shadow: 0 0 0 2px rgba(150,147,0,.15); }
 textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
-select.inp { padding-right: 4px; }
 .ro { font-size: 13px; line-height: 18px; color: var(--t1); min-height: 18px; word-break: break-word; }
 .ro.empty { color: var(--t3); }
 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.g3 { display: grid; grid-template-columns: 1fr 64px 1fr; gap: 8px; }
+.g3 { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 8px; }
 .radios { display: flex; gap: 16px; }
 .radio { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
 .radio .ms { color: var(--t3); font-size: 18px; } .radio.on .ms { color: var(--olive); }
@@ -341,10 +340,10 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 
-<script src="data.js?v=30"></script>
-<script src="shell.js?v=30"></script>
-<script src="sites.js?v=30"></script>
-<script src="link.js?v=30"></script>
+<script src="data.js?v=32"></script>
+<script src="shell.js?v=32"></script>
+<script src="sites.js?v=32"></script>
+<script src="link.js?v=32"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
