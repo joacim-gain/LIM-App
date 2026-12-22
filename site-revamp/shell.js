@@ -92,6 +92,17 @@ function mapKit(m, host, o = {}) {
 // ---------- floor workspace: what the live app's right icon rail opens (checked on stage 22.12.2026), shared by V1 and V2 ----------
 const FLOOR_RAIL = [['overview', 'chrome_reader_mode', 'Project Overview'], ['shapes', 'format_shapes', 'Drawing Tool'], ['layers', 'layers', 'Layer Manager'],
   ['filter', 'filter_alt', 'Zone Type'], ['time', 'access_time', 'Time Line'], ['note', 'note_add', 'Floor Note']];
+// drawing tool icons as in the live toolbar, one set for V1 and V2
+const DICON = (p => ({
+  arrow: p('<path d="M2 12h19M17 8l4.5 4-4.5 4"/>'),
+  poly: p('<path d="M5 10.4 10.6 5M14.4 4.1l3.8 1M19.4 8l-3 9.6M13.8 18.6 5 13"/><circle cx="3.6" cy="11.8" r="2"/><circle cx="12.4" cy="3.6" r="2"/><circle cx="20.2" cy="5.9" r="2"/><circle cx="15.6" cy="19.8" r="2"/>', 1.5),
+  circle: p('<circle cx="12" cy="12" r="9"/>', 2),
+  rect: p('<rect x="3.5" y="3.5" width="17" height="17"/>', 2) }))((d, w = 1.75) => `<svg class="dic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}">${d}</svg>`);
+// dark tooltip under any element with data-tipb
+let tipB;
+addEventListener('mouseover', e => { const b = e.target.closest?.('[data-tipb]'); tipB?.remove(); if (!b) return; const q = b.getBoundingClientRect(); tipB = document.createElement('div'); tipB.className = 'tipb'; tipB.textContent = b.dataset.tipb; document.body.append(tipB);
+  tipB.style.left = Math.max(8, q.left + q.width / 2 - tipB.offsetWidth / 2) + 'px'; tipB.style.top = q.bottom + 8 + 'px'; });
+addEventListener('pointerdown', () => tipB?.remove());
 // only ONE icon is highlighted: the last one clicked that is still open, else the open panel, else drawing, else time line.
 // Drawing bar / time line still on in the background, an active filter and saved notes only get the small dot.
 function railMark(on, last, used, panels = ['overview', 'layers', 'filter', 'note']) {

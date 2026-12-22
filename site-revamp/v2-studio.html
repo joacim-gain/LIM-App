@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=25">
+<link rel="stylesheet" href="shared.css?v=26">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -272,12 +272,20 @@ select.inp { padding-right: 4px; }
 .lyr.act { background: var(--olive-50); }
 .lyr .ibtn { width: 28px; height: 28px; } .lyr .ibtn .ms { font-size: 18px; }
 .pop-f { padding: 8px; display: flex; gap: 8px; } .pop-f .obtn { flex: 1; }
+#draft { pointer-events: none; } /* else a new corner dot swallows the double-click that ends a polygon */
 .stc { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .tree { padding-bottom: 16px; }
 /* Drawing Tool = floating bar over the plan, as live: layer · colour · arrow, polygon, circle, rectangle · border style · border width */
-.dbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #fff; border-radius: 6px; box-shadow: var(--pop); white-space: nowrap; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
-.dbar > * { flex: none; } .dbar select { height: 30px; width: auto; max-width: 150px; border: 1px solid var(--line); border-radius: 4px; background: #fff; padding: 0 4px 0 8px; } .dbar .vsep { width: 1px; height: 24px; background: var(--line); } .dbar .col { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
-.dbar input[type=range] { width: 88px; accent-color: var(--olive); } .dbar label { display: flex; align-items: center; gap: 6px; color: var(--t2); } .fv.dr .hint { top: 72px; }
+.dbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; height: 42px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 20px 0 8px; background: #fff; border: 1px solid #D5D5D8; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.18); white-space: nowrap; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+.dbar > * { flex: none; } .dbar .vsep { width: 1px; height: 18px; background: #DCDCDD; margin: 0 4px; }
+.dbar .lay { height: 26px; max-width: 160px; padding: 0 10px; border: 1px solid #E0DFAE; border-radius: 4px; background: #F2F2DF; color: #5F5F66; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .dbar .lay:hover { background: var(--olive-50); border-color: var(--olive-200); }
+.dbar .dbt { width: 32px; height: 32px; box-sizing: border-box; border: 1px solid #D5D5D8; border-radius: 4px; background: #fff; color: #7A7A80; display: grid; place-items: center; } .dbar .dbt:hover { background: #F3F3F3; }
+.dbar .dbt.on { border: 2px solid var(--olive); background: #fff; } .dbar .col { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.dbar .sty { height: 32px; padding: 0 4px 0 9px; border: 1px solid #D5D5D8; border-radius: 4px; background: #fff; display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--t1); } .dbar .sty:hover { background: #F3F3F3; } .dbar .sty .ms { font-size: 20px; color: #6B6B74; }
+.dbar label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6B6B74; } .dbar label b { min-width: 26px; font-size: 12px; font-weight: 700; color: var(--t1); }
+.dbar input[type=range] { -webkit-appearance: none; appearance: none; width: 80px; height: 6px; margin: 0; border-radius: 3px; background: linear-gradient(90deg, var(--olive) var(--p), #66666F var(--p)); }
+.dbar input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--olive); } .dbar input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--olive); }
+.fv.dr .hint { top: 88px; }
 body:has(.tbar:not([hidden])) .savebar { bottom: 72px; }
 .ins .sub strong { font-weight: 500; color: var(--t1); }
 /* narrow windows: side panels lie over the stage, the icon rail always stays */
@@ -317,8 +325,8 @@ body:has(.tbar:not([hidden])) .savebar { bottom: 72px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=25"></script>
-<script src="shell.js?v=25"></script>
+<script src="data.js?v=26"></script>
+<script src="shell.js?v=26"></script>
 <script>
 shell('v2-studio.html');
 // ================= state =================
@@ -597,12 +605,14 @@ function toolbar() {
     + `<button class="ibtn" id="zOut" title="Zoom out"><span class="ms">remove</span></button><span class="zp" id="zp"></span><button class="ibtn" id="zIn" title="Zoom in"><span class="ms">add</span></button><button class="ibtn" id="zFit" title="Fit (0)"><span class="ms">fit_screen</span></button>`;
   const st = FL(), db = $('#dbar'); db.hidden = !S.draw; $('.fv').classList.toggle('dr', S.draw);
   const lays = st.layers.filter(l => l.kind === 'shape');
-  if (S.draw) { db.innerHTML = `<select title="New zones go on this layer" id="dL">${lays.map(l => `<option value="${l.id}"${l.id === shapeLayer().id ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select><button class="ibtn" id="dC" title="Select colour"><i class="col" style="background:${S.fill}"></i></button><span class="vsep"></span>`
-      + t('arrow', 'arrow_right_alt', 'Arrow Tool (A)') + t('poly', 'pentagon', 'Polygon Tool (P)') + t('circle', 'radio_button_unchecked', 'Circle Tool (C)') + t('rect', 'crop_square', 'Rectangle Tool (R)')
-      + `<span class="vsep"></span><select id="dS" title="Fill style">${['Solid', 'Hatched', 'Outline'].map(v => `<option${v === S.style ? ' selected' : ''}>${v}</option>`).join('')}</select><label>Border <input type="range" min="1" max="10" value="${S.border}" id="dB"><span>${S.border}px</span></label>`;
-    $('#dL').onchange = e => { st.activeLayer = e.target.value; if (S.pane === 'layers') inspector(); }; $('#dS').onchange = e => { S.style = e.target.value; };
-    $('#dB').oninput = e => { S.border = +e.target.value; e.target.nextElementSibling.textContent = S.border + 'px'; };
-    $('#dC').onclick = e => { openMenu(e.currentTarget, PALETTE.map(c => ({ label: c, icon: c === S.fill ? 'check_circle' : 'circle', do: () => { S.fill = c; toolbar(); } }))); $$('.menu .mi .ms').forEach((m, i) => m.style.color = PALETTE[i]); }; }
+  const d = (k, tip) => `<button class="dbt${S.tool === k ? ' on' : ''}" data-tool="${k}" data-tipb="${tip}" aria-label="${tip}">${DICON[k]}</button>`, pc = () => (S.border - 1) / 9 * 100 + '%';
+  if (S.draw) { db.innerHTML = `<button class="lay" id="dL" data-tipb="New zones go on this layer">${esc(shapeLayer().name)}</button><span class="vsep"></span><button class="dbt" id="dC" data-tipb="Select Color" aria-label="Select Color"><i class="col" style="background:${S.fill}"></i></button>`
+      + d('arrow', 'Arrow Tool') + d('poly', 'Polygon Tool') + d('circle', 'Circle Tool') + d('rect', 'Rectangle Tool')
+      + `<span class="vsep"></span><button class="sty" id="dS">${S.style}<span class="ms">arrow_drop_down</span></button><span class="vsep"></span><label>Border: <input type="range" min="1" max="10" value="${S.border}" id="dB" style="--p:${pc()}"><b>${S.border}px</b></label>`;
+    $('#dL').onclick = e => openMenu(e.currentTarget, lays.map(l => ({ label: l.name, icon: l === shapeLayer() ? 'check' : 'category', do: () => { st.activeLayer = l.id; toolbar(); applyT(); if (S.pane === 'layers') inspector(); } })));
+    $('#dS').onclick = e => openMenu(e.currentTarget, ['Solid', 'Hatched', 'Outline'].map(v => ({ label: v, icon: v === S.style ? 'check' : '', do: () => { S.style = v; toolbar(); applyT(); } })));
+    $('#dB').oninput = e => { S.border = +e.target.value; e.target.style.setProperty('--p', pc()); e.target.nextElementSibling.textContent = S.border + 'px'; };
+    $('#dC').onclick = e => { openMenu(e.currentTarget, PALETTE.map(c => ({ label: c, icon: c === S.fill ? 'check_circle' : 'circle', do: () => { S.fill = c; toolbar(); applyT(); } }))); $$('.menu .mi .ms').forEach((m, i) => m.style.color = PALETTE[i]); }; }
   $$('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
   $('#zIn').onclick = () => zoomBy(1.2); $('#zOut').onclick = () => zoomBy(1 / 1.2); $('#zFit').onclick = fit;
   hint();
