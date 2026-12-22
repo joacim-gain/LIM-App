@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=34">
+<link rel="stylesheet" href="shared.css?v=35">
 <style>
 /* V2 · Sites — explorer: columns (Site › Building › Floor) + live preview, and a Map view of all sites. Explorer ⇄ Map both ways. */
 .ex { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -111,7 +111,7 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .mpop h4 { margin: 0 0 2px; font-size: 15px; font-weight: 500; }
 .mpop .sub { color: var(--t2); display: flex; align-items: center; gap: 6px; font-size: 12px; }
 .mpop .cnt { display: flex; gap: 12px; margin: 10px 0; color: var(--t2); font-size: 12px; } .mpop .cnt b { color: var(--t1); font-size: 14px; font-weight: 500; display: block; }
-.mpop .act { display: flex; gap: 8px; justify-content: flex-end; }
+.mpop .act .obtn { width: 100%; justify-content: center; } .mpop .act .obtn:disabled { color: var(--t4); border-color: var(--line); background: #fff; cursor: default; }
 .leaflet-popup-content { margin: 14px 16px; }
 .pv-h { flex-wrap: wrap; }
 .lens { display: flex; gap: 8px; flex-basis: 100%; }
@@ -171,15 +171,17 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=34"></script>
-<script src="shell.js?v=34"></script>
-<script src="sites.js?v=34"></script>
+<script src="data.js?v=35"></script>
+<script src="shell.js?v=35"></script>
+<script src="sites.js?v=35"></script>
 <script>
 shell('v2-sites.html');
 const Q = new URLSearchParams(location.search);
 let S = SITES.find(x => x.id === Q.get('site')) || SITES.find(x => x.id === 'avebida'), Bd = buildings(S).find(b => b.name === Q.get('b')) || buildings(S)[0] || null,
   Fl = (Bd && Bd.floors.find(f => f.name === Q.get('f'))) || null, AREA = null, sortBy = 'name', VIEW = ['map', 'analysis'].includes(Q.get('view')) ? Q.get('view') : 'explorer';
 const RECENT = [[HERO.site, HERO.b, HERO.f], ['bridge', 'Tower North', 'EG'], ['playground', 'Office Building', 'OG01']];
+// the floor a site opens with: the one used last, else the ground floor, else the first one
+const mainFloor = s => { const r = RECENT.find(x => x[0] === s.id); if (r) return r; const b = buildings(s).find(x => x.floors.length); return b ? [s.id, b.name, (b.floors.find(f => f.name === 'EG') || b.floors[0]).name] : null; };
 const icon = { site: 'location_on', building: 'apartment', gate: 'door_sliding', platform: 'widgets', floor: 'layers' };
 const go = (s, b, f, task) => location.href = `v2-floor.html?site=${s}&b=${encodeURIComponent(b)}&f=${encodeURIComponent(f)}` + (task ? '&m=' + task : '');
 
@@ -243,7 +245,7 @@ function bigMap() {
       .bindTooltip(s.name, { direction: 'top', offset: [9, -28] })
       .bindPopup(`<div class="mpop"><h4>${esc(s.name)}</h4><div class="sub"><i class="dot st-${st}"></i>${STATUS_LBL[st]} · ${fmt(s.start)} – ${fmt(s.end)}</div>
         <div class="cnt"><span><b>${c.buildings}</b>Buildings</span><span><b>${c.floors}</b>Floors</span><span><b>${c.zones}</b>Zones</span></div>
-        <div class="act"><button class="pbtn" data-open="${s.id}"><span class="ms s18">view_column</span>Open in explorer</button></div></div>`);
+        <div class="act"><button class="obtn" data-floor="${s.id}"${mainFloor(s) ? '' : ' disabled title="This site has no floors yet"'}><span class="ms s18">layers</span>Floor workspace</button></div></div>`);
   });
   const ll = shown.map(s => s.ll);
   if (S.ll && shown.includes(S)) { bmap.setView(S.ll, 6); bmk[S.id].openPopup(); } else if (ll.length) bmap.fitBounds(ll, { padding: [60, 60], maxZoom: 8 }); else bmap.setView([47, 8], 5);
@@ -253,7 +255,7 @@ function bigMap() {
   $('#nol').hidden = !nol.length;
   $('#nol').innerHTML = `<h5>No location yet · ${nol.length}</h5>` + nol.map(s => `<button class="lg" data-open="${s.id}"><span class="ms">location_off</span><span class="ell">${esc(s.name)}</span><small>Open</small></button>`).join('');
 }
-document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (!o) return; S = SITES.find(x => x.id === o.dataset.open); Bd = buildings(S)[0] || null; Fl = null; AREA = null; VIEW = 'explorer'; render(); });
+document.addEventListener('click', e => { const f = e.target.closest('[data-floor]'); if (f) { const m = mainFloor(SITES.find(x => x.id === f.dataset.floor)); return m && go(...m); } const o = e.target.closest('[data-open]'); if (!o) return; S = SITES.find(x => x.id === o.dataset.open); Bd = buildings(S)[0] || null; Fl = null; AREA = null; VIEW = 'explorer'; render(); });
 let pmap;
 function preview() {
   const pv = $('#pv'); pmap?.remove(); pmap = null;
