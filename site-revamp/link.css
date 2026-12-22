@@ -106,3 +106,8 @@
 .addl { display: flex; align-items: center; gap: 6px; color: var(--olive); font-weight: 500; }
 .addl .ms { font-size: 18px; }
 .ins .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ins .sec-b { gap: 12px; } .ins .sec-b .fld { margin-bottom: 0; } .thumbs:empty { display: none; }
+.ro { font-size: 13px; line-height: 18px; color: var(--t1); min-height: 18px; word-break: break-word; }
+.ro.empty { color: var(--t3); }
+.warnl { display: flex; gap: 6px; align-items: center; color: #A36200; font-size: 12px; margin-top: -4px; }
+.warnl .ms { font-size: 16px; }
+.ins .kv { margin: 0; } .ins .kv dt { color: var(--t3); } .ins .kv dd { margin: 0; }

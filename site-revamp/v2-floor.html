@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=35">
-<link rel="stylesheet" href="link.css?v=35">
+<link rel="stylesheet" href="shared.css?v=36">
+<link rel="stylesheet" href="link.css?v=36">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -192,15 +192,11 @@
 .inp { height: 32px; width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; background: #fff; outline: 0; font-size: 13px; }
 .inp:focus { border-color: var(--olive); box-shadow: 0 0 0 2px rgba(150,147,0,.15); }
 textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
-.ro { font-size: 13px; line-height: 18px; color: var(--t1); min-height: 18px; word-break: break-word; }
-.ro.empty { color: var(--t3); }
 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .g3 { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 8px; }
 .radios { display: flex; gap: 16px; }
 .radio { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
 .radio .ms { color: var(--t3); font-size: 18px; } .radio.on .ms { color: var(--olive); }
-.warnl { display: flex; gap: 6px; align-items: center; color: #A36200; font-size: 12px; margin-top: -4px; }
-.warnl .ms { font-size: 16px; }
 .infol { display: flex; gap: 6px; align-items: center; color: var(--t2); font-size: 12px; }
 .infol .ms { font-size: 16px; color: var(--t3); }
 .lockrow { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
@@ -242,6 +238,7 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
 .note.mini { width: auto; padding: 6px 12px; cursor: pointer; } .note.mini ul, .note.mini .x { display: none; }
 
 #opt > * { flex-shrink: 0; } #opt { overflow-x: auto; scrollbar-width: none; }
+.tools[hidden] { display: none; }
 .sdet { flex: 1; min-height: 0; position: relative; } .sdet[hidden], .wrow.off { display: none; }
 /* narrow windows: panels lie over the plan, the icon rail always stays */
 .wrow { position: relative; }
@@ -250,6 +247,7 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   .tools { width: 44px; } .tool { width: 36px; height: 36px; } .opt { overflow-x: auto; scrollbar-width: none; } .opt > * { flex: none; }
   .dp { position: absolute; right: 48px; top: 0; bottom: 0; z-index: 7; max-width: calc(100% - 48px); box-shadow: -4px 0 12px rgba(0,0,0,.14); }
   .lp { position: absolute; left: 44px; top: 0; bottom: 0; z-index: 6; max-width: calc(100% - 92px); box-shadow: 4px 0 12px rgba(0,0,0,.14); }
+  .wrow.notools .lp { left: 0; max-width: calc(100% - 48px); }
   .sbar span:last-child { display: none; } .tbar { gap: 8px; } .tb-e { display: none; }
   .saved { display: none; } .fmeta { display: none; }
 }
@@ -330,10 +328,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=35"></script>
-<script src="shell.js?v=35"></script>
-<script src="sites.js?v=35"></script>
-<script src="link.js?v=35"></script>
+<script src="data.js?v=36"></script>
+<script src="shell.js?v=36"></script>
+<script src="sites.js?v=36"></script>
+<script src="link.js?v=36"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -531,7 +529,9 @@ const TOOLS = [['select', 'Select & move', 'V', '<span class="ms">near_me</span>
   ['rect', 'Rectangle', 'R', DICON.rect], ['circle', 'Circle', 'C', DICON.circle],
   ['poly', 'Polygon', 'P', DICON.poly], ['arrow', 'Arrow', 'A', DICON.arrow]];
 const DRAW = ['rect', 'circle', 'poly', 'arrow'];
+const stripOn = () => EDIT() || S.draw; // elsewhere a click opens a zone and a drag moves the plan, so no tools are needed
 function tools() {
+  $('#tools').hidden = !stripOn(); $('.wrow').classList.toggle('notools', !stripOn()); if (!stripOn()) S.tool = 'select';
   const list = S.draw ? TOOLS : TOOLS.filter(t => t !== '-' && !DRAW.includes(t[0]));
   $('#tools').innerHTML = list.filter((t, i, a) => !(t === '-' && a[i - 1] === '-')).map(t => t === '-' ? '<div class="tsep"></div>' : t[0] === 'color'
     ? `<button class="tool" data-t="color" ${EDIT() ? '' : 'disabled'} data-tip="${t[1]}"><span class="sw-c" style="background:${S.fill}"></span></button>`
@@ -717,16 +717,7 @@ function props() {
     const sel = (id, v, opts, ph) => E ? `<select class="inp" id="${id}"><option value="">${ph}</option>${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>` : ro(v);
     $('#rph').innerHTML = `<span class="no" style="background:${z.color}">${z.no}</span><span class="t"><b class="ell">${esc(z.name || 'Untitled zone')}</b><small>${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</small></span>${colBtn}`;
     if (!E) {
-      const fl = z.files.length;
-      $('#rpb').innerHTML = `<div class="sec-b" style="padding-top:14px"><dl class="kv" style="grid-template-columns:96px 1fr;font-size:13px;gap:10px 12px">
-          <dt>Dates</dt><dd>${fmt(z.start)} – ${fmt(z.end)}<br><small class="muted">${days(z.start, z.end) + 1} days${z.locked ? ' · locked' : ''}</small></dd>
-          <dt>Status</dt><dd>${esc(z.status || '—')}</dd><dt>Organisation</dt><dd>${esc(z.org || '—')}</dd><dt>Layer</dt><dd>${esc(layers.find(l => l.id === z.layer)?.name || '—')}</dd>
-          <dt>Activities</dt><dd>${lk.length ? `${pl(lk.length, 'linked activity').replace('activitys', 'activities')}<br><small class="muted">${fmt(actRange[0])} – ${fmt(actRange[1])}</small>` : '<span class="muted">None yet</span>'}</dd></dl>
-          ${wkStart || wkEnd ? `<div class="warnl" style="margin-top:4px"><span class="ms s16">event_busy</span>${wkStart && wkEnd ? 'Starts and ends' : wkStart ? 'Starts' : 'Ends'} on a weekend</div>` : ''}
-          <div style="display:flex;gap:8px;margin-top:4px">${S.mode === 'link' ? '' : `<button class="pbtn" id="pLink"><span class="ms s18">link</span>Link activities</button>`}<button class="obtn" id="pEdit"><span class="ms s18">edit</span>Edit zone</button></div></div>`
-        + sec('zPerson', 'Responsible person', `<dl class="kv"><dt>Name</dt><dd>${esc(z.person.name || '—')}</dd><dt>Phone</dt><dd>${esc(z.person.phone || '—')}</dd><dt>Email</dt><dd>${esc(z.person.email || '—')}</dd></dl>`, z.person.name || '—')
-        + sec('zFiles', 'Photos & documents', zoneFiles(z, false), fl || '—')
-        + sec('zDesc', 'Description', ro(z.desc), z.desc ? '' : '—') + sec('zNotes', 'Notes', ro(z.notes), z.notes ? '' : '—');
+      $('#rpb').innerHTML = zoneView(z, lk, { sec, layer: layers.find(l => l.id === z.layer)?.name, noLink: S.mode === 'link' });
       $('#pEdit').onclick = () => setTask('edit'); $('#pLink') && ($('#pLink').onclick = () => setTask('link'));
     } else
     $('#rpb').innerHTML =
@@ -807,7 +798,7 @@ addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && S.sel && EDIT()) { e.preventDefault(); duplicate(S.sel); return; }
   if (e.key === 'Escape') { if (poly) { poly = null; $('#ghost').innerHTML = ''; } else if (DRAW.includes(S.tool)) setTool('select'); else if (S.actSel) { S.actSel = null; renderAll(); } else if (S.sel) { S.sel = null; renderAll(); } closeMenu(); $('.pop')?.remove(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel && EDIT()) { del(S.sel); return; }
-  const k = { v: 'select', h: 'pan', r: 'rect', c: 'circle', p: 'poly', a: 'arrow' }[e.key.toLowerCase()]; if (k && !e.metaKey && !e.ctrlKey) setTool(k);
+  const k = { v: 'select', h: 'pan', r: 'rect', c: 'circle', p: 'poly', a: 'arrow' }[e.key.toLowerCase()]; if (k && (k !== 'pan' || stripOn()) && !e.metaKey && !e.ctrlKey) setTool(k);
   if (e.key === '?') $('#help').click();
   if (e.key.toLowerCase() === 't') setPane('time');
 });

@@ -45,7 +45,7 @@ function dock() {
     <div class="g">${B('tbFile', 'swap_vert', 'File', { dd: 1 })}</div><div class="g">${B('tbMore', 'more_horiz', 'More', { dd: 1 })}</div>`;
   $('#dkf').innerHTML = `<button class="rs" id="dkReset"${dirty ? '' : ' disabled'}>Reset</button><button class="sv" id="dkSave"${dirty ? '' : ' disabled'}>Save</button>`;
   $('#dkReset').onclick = () => c.discard(); $('#dkSave').onclick = () => c.save();
-  $('#dkEdit') && ($('#dkEdit').onclick = () => c.tab('props'));
+  $('#dkEdit') && ($('#dkEdit').onclick = () => c.edit ? c.edit() : c.tab('props'));
   $('#tbS').onclick = () => { S.srch = !S.srch; dock(); if (S.srch) setTimeout(() => $('#aq')?.focus(), 0); };
   const radio = (cur, list, set) => list.map(([k, t]) => ({ label: t, icon: cur === k ? 'check' : '', do: () => { set(k); dock(); scrollToday(); } }));
   $('#tbScale').onclick = e => openMenu(e.currentTarget, radio(S.scale, SCALES, k => S.scale = k));
@@ -148,4 +148,19 @@ function bindFiles(root, change) {
   root.querySelectorAll('[data-rmf]').forEach(b => b.onclick = () => change(F => { F.splice(+b.dataset.rmf, 1); }));
   root.querySelectorAll('[data-addf]').forEach(b => b.onclick = () => change(F => { const img = b.dataset.addf === 'image'; let n = F.length + 1; const nm = () => img ? `photo-${n}.jpg` : `document-${n}.pdf`; while (F.some(f => f.n === nm())) n++;
     F.push(img ? { n: nm(), t: 'image', src: `assets/zone/photo${1 + n % 2}.jpg` } : { n: nm(), t: 'pdf' }); }));
+}
+const roTxt = v => `<div class="ro${v ? '' : ' empty'}">${v ? esc(v) : '—'}</div>`;
+// zone details, read-only: what you see first in both floors; Edit zone switches to the form. c = { sec, layer name, noLink, warn }
+function zoneView(z, lk, c) {
+  const fl = z.files.length, wknd = d => [0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay()), wkStart = wknd(z.start), wkEnd = wknd(z.end);
+  const actRange = lk.length ? [lk.reduce((m, x) => x.start < m ? x.start : m, '9999'), lk.reduce((m, x) => x.end > m ? x.end : m, '0000')] : null;
+  return `<div class="sec-b" style="padding-top:14px"><dl class="kv" style="grid-template-columns:96px 1fr;font-size:13px;gap:10px 12px">
+          <dt>Dates</dt><dd>${fmt(z.start)} – ${fmt(z.end)}<br><small class="muted">${lkDays(z.start, z.end) + 1} days${z.locked ? ' · locked' : ''}</small></dd>
+          <dt>Status</dt><dd>${esc(z.status || '—')}</dd><dt>Organisation</dt><dd>${esc(z.org || '—')}</dd><dt>Layer</dt><dd>${esc(c.layer || '—')}</dd>
+          <dt>Activities</dt><dd>${lk.length ? `${pl(lk.length, 'linked activity').replace('activitys', 'activities')}<br><small class="muted">${fmt(actRange[0])} – ${fmt(actRange[1])}</small>` : '<span class="muted">None yet</span>'}</dd></dl>
+          ${c.warn || ''}${wkStart || wkEnd ? `<div class="warnl" style="margin-top:4px"><span class="ms s16">event_busy</span>${wkStart && wkEnd ? 'Starts and ends' : wkStart ? 'Starts' : 'Ends'} on a weekend</div>` : ''}
+          <div style="display:flex;gap:8px;margin-top:4px">${c.noLink ? '' : `<button class="pbtn" id="pLink"><span class="ms s18">link</span>Link activities</button>`}<button class="obtn" id="pEdit"><span class="ms s18">edit</span>Edit zone</button></div></div>`
+        + c.sec('zPerson', 'Responsible person', `<dl class="kv"><dt>Name</dt><dd>${esc(z.person.name || '—')}</dd><dt>Phone</dt><dd>${esc(z.person.phone || '—')}</dd><dt>Email</dt><dd>${esc(z.person.email || '—')}</dd></dl>`, z.person.name || '—')
+        + c.sec('zFiles', 'Photos & documents', zoneFiles(z, false), fl || '—')
+        + c.sec('zDesc', 'Description', roTxt(z.desc), z.desc ? '' : '—') + c.sec('zNotes', 'Notes', roTxt(z.notes), z.notes ? '' : '—');
 }
