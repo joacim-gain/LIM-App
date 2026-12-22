@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=24">
+<link rel="stylesheet" href="shared.css?v=25">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -400,8 +400,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 
-<script src="data.js?v=24"></script>
-<script src="shell.js?v=24"></script>
+<script src="data.js?v=25"></script>
+<script src="shell.js?v=25"></script>
 <script>
 shell('a02-workspace.html');
 const P = new URLSearchParams(location.search);
@@ -458,7 +458,7 @@ $('#back').onclick = () => location.href = 'a01-option-1.html';
 // Task and drawer always agree: Edit zones = Details form, Link activities = Link activity, View = read-only details (or the zone list).
 const shown = z => !S.hidden.has(z.id) && layers.find(l => l.id === z.layer)?.visible !== false && (!S.typeFilter || S.typeFilter.has(z.id));
 function setTask(m) {
-  S.mode = m; S.actSel = null; S.draw = m === 'edit'; // drawing tools come with Edit zones; the rail icon shows / hides them any time
+  S.mode = m; S.actSel = null; S.act = null; S.draw = m === 'edit'; // drawing tools come with Edit zones; the rail icon shows / hides them any time
   if (m !== 'view' && !zone(S.sel)) { const z = zones.find(q => q.id === S.last && shown(q)) || zones.filter(shown).sort((a, b) => a.no - b.no)[0]; if (z) { S.sel = z.id; S.multi = z.shapes.length > 1; } }
   S.pane = m === 'link' ? 'acts' : m === 'edit' || zone(S.sel) ? 'props' : null;
   if (!S.draw) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; }
@@ -488,6 +488,7 @@ $('#floorMenu').onclick = e => openMenu(e.currentTarget, [
 // ---------- left panel ----------
 // ---------- right rail: one panel at a time, opens to the left of the rail ----------
 function setPane(p) {
+  S.act = p;
   if (p === 'shapes') { S.draw = !S.draw; if (!S.draw && DRAW.includes(S.tool)) { S.tool = 'select'; poly = null; } }
   else if (p === 'time') { S.tl.on = !S.tl.on; S.tl.open = false; }
   else S.pane = S.pane === p ? null : p;
@@ -497,8 +498,7 @@ const wide = () => S.pane === 'acts' || (S.mode === 'link' && S.pane === 'props'
 function rail() {
   $('#dp').hidden = !S.pane; $('#dp').style.width = (S.dpW[wide() ? 'acts' : 'x'] || (wide() ? Math.max(296, Math.min(640, Math.round(innerWidth * .45))) : 296)) + 'px';
   $$('#dp .pg').forEach(g => g.classList.toggle('on', g.dataset.pg === S.pane));
-  $$('#rail [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === S.pane || (b.dataset.p === 'shapes' && S.draw) || (b.dataset.p === 'time' && S.tl.on)));
-  [['filter', S.typeFilter], ['note', floorNotes.length]].forEach(([k, on]) => $(`#rail [data-p="${k}"]`).classList.toggle('flt', !!on));
+  railMark({ [S.pane]: true, shapes: S.draw, time: S.tl.on }, S.act, { filter: S.typeFilter, note: floorNotes.length });
   if (S.pane === 'overview') overview();
   if (S.pane === 'note') { $('#nttl').textContent = 'Note: ' + FLOOR.name; notePanel($('#npage'), floorNotes, (n, msg) => { floorNotes = n; commit(); toast(msg + '. Save the floor to keep it', 'note_add'); }); }
   if (S.pane === 'filter') typePanel($('#fpage'), zones, S.typeFilter, set => { S.typeFilter = set; if (set && S.sel && !set.has(S.sel)) S.sel = null; zlist(); drawSvg(); sbar(); $('#rail [data-p="filter"]').classList.toggle('flt', !!set); });
@@ -600,7 +600,7 @@ $('#tools').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || b
   setTool(b.dataset.t); };
 const COLORS = ['#4295FF', '#808080', '#9E4BFF', '#C2185B', '#F2994A', '#47A23A', '#FFE71B', '#D82034'];
 function colorMenu(b) { openMenu(b, COLORS.map(c => ({ label: c, icon: S.fill === c ? 'check' : 'circle', do: () => { S.fill = c; const z = zone(S.sel); if (z && EDIT()) { z.color = c; commit(); } else renderAll(); } }))); $$('.menu .mi .ms').forEach((m, i) => m.style.color = COLORS[i]); }
-function setTool(t) { if (DRAW.includes(t)) S.draw = true; S.tool = t; poly = null; renderAll(); }
+function setTool(t) { if (DRAW.includes(t)) { S.draw = true; S.act = 'shapes'; } S.tool = t; poly = null; renderAll(); }
 let tipEl;
 $('#tools').onmouseover = e => { const b = e.target.closest('[data-tip]'); tipEl?.remove(); if (!b) return; const r = b.getBoundingClientRect(); tipEl = document.createElement('div'); tipEl.className = 'tip';
   tipEl.innerHTML = esc(b.dataset.tip) + (b.dataset.k ? `<kbd>${b.dataset.k}</kbd>` : ''); tipEl.style.left = r.right + 8 + 'px'; tipEl.style.top = r.top + 8 + 'px'; document.body.appendChild(tipEl); };
