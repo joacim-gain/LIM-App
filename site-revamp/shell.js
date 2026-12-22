@@ -232,3 +232,9 @@ function notePanel(host, notes, changed) {
     q('[data-s]').onclick = () => { if (isNew) { noteDraft = null; changed([v, ...notes], 'Note added'); } else changed(notes.map(n => n === src ? v : n), 'Note saved'); };
     chk(); });
 }
+
+// sliders: tell the CSS how far each one is filled (when added to the page and while it moves)
+const fillRange = i => i.style.setProperty('--p', ((i.value - (i.min || 0)) / ((i.max || 100) - (i.min || 0) || 1)) * 100 + '%');
+addEventListener('input', e => { if (e.target.type === 'range') fillRange(e.target); }, true);
+document.querySelectorAll('input[type=range]').forEach(fillRange);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches('input[type=range]')) fillRange(n); n.querySelectorAll('input[type=range]').forEach(fillRange); } }))).observe(document.documentElement, { childList: true, subtree: true });
