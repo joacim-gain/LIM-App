@@ -36,19 +36,20 @@
 .lcol { position: sticky; left: 0; z-index: 3; flex: none; display: flex; align-items: center; background: inherit; border-right: 1px solid #E7E7EE; }
 .g-head .lcol { background: #fff; color: #54545D; }
 .g-head .xc, .gr .xc { width: 96px; flex: none; padding: 0 8px; border-left: 1px solid #F0F0F1; height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t2); }
+.g-head .lcol, .dk-b .gr .lcol { padding-left: 14px; } /* room for the drag icon */
 .cbc { width: 36px; flex: none; display: grid; place-items: center; }
 .tl-h { position: relative; height: 36px; }
 .tl-h .m { position: absolute; top: 0; height: 18px; font-size: 10px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; color: #54545D; text-align: center; border-left: 1px solid #E7E7EE; white-space: nowrap; overflow: hidden; line-height: 18px; }
 .tl-h .d { position: absolute; top: 18px; height: 18px; font-size: 9px; color: #7C7B8B; text-align: center; border-left: 1px solid #F0F0F1; border-top: 1px solid #E7E7EE; line-height: 17px; overflow: hidden; }
 .dk-b .gsec { display: flex; height: 32px; background: #fff; border-bottom: 1px solid #E7E7EE; cursor: pointer; }
-.dk-b .gsec .lcol { gap: 4px; padding-left: 36px; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #262633; background: #fff; }
+.dk-b .gsec .lcol { gap: 4px; padding-left: 50px; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #262633; background: #fff; }
 .dk-b .gsec .lcol .n { font-weight: 400; letter-spacing: 0; color: #54545D; margin-left: 4px; }
 .dk-b .gsec .ms { font-size: 18px; transition: transform .15s; } .dk-b .gsec.closed .ms { transform: rotate(-90deg); }
 .dk-b .gr { display: flex; height: 32px; border-bottom: 1px solid #F0F0F1; background: #fff; position: relative; }
 .dk-b .gr.on { background: #FFFCE6; } .dk-b .gr:hover { background: #FAFAF4; } .dk-b .gr.on:hover { background: #FBF7D9; }
 .dk-b .gr.sel { box-shadow: inset 3px 0 0 var(--olive); }
 .dk-b .gr { user-select: none; } .dk-b .gr .lcol { cursor: grab; touch-action: pan-y; } .dk-b .gr .cbc, .dk-b .gr .tw { cursor: pointer; }
-.dk-b .gr .lcol::before { content: 'drag_indicator'; font: 14px/1 'Material Icons'; font-feature-settings: 'liga'; color: var(--t3); position: absolute; left: -1px; top: 9px; opacity: 0; } .dk-b .gr:hover .lcol::before { opacity: 1; }
+.dk-b .gr .lcol::before { content: 'drag_indicator'; font: 14px/1 'Material Icons'; font-feature-settings: 'liga'; color: var(--t3); position: absolute; left: 6px; top: 9px; opacity: 0; } .dk-b .gr:hover .lcol::before { opacity: 1; }
 @media (max-width: 900px) { body.dnd .dp { opacity: .25; pointer-events: none; } } /* the drawer lies over the plan here: let the zones through */
 .dk-b .gr .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding-right: 8px; color: #262633; }
 .dk-b .gr .nm .tw { width: 18px; flex: none; display: grid; place-items: center; color: #54545D; } .dk-b .gr .nm .tw .ms { font-size: 18px; transition: transform .15s; } .dk-b .gr .nm .tw.closed .ms { transform: rotate(-90deg); }
