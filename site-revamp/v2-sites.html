@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=27">
+<link rel="stylesheet" href="shared.css?v=28">
 <style>
 /* V2 · Sites — explorer: columns (Site › Building › Floor) + live preview, and a Map view of all sites. Explorer ⇄ Map both ways. */
 .ex { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -16,7 +16,7 @@
 .ttlb { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .ttlb .ttl { font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bc span.cur { color: var(--t2); white-space: nowrap; }
-.views { margin: 0 8px; } .rep { flex: 1; display: flex; } .sx-new { width: min(380px, 100%); box-shadow: var(--pop); } .fby { height: 28px; padding: 0 8px; font-size: 12px; letter-spacing: 0; text-transform: none; } .it .pinI.off { color: #C4C4C8; } .it .pinI { padding: 6px 2px; } .it .pinI:hover { color: var(--olive-600); }
+.views { margin: 0 8px; } .rep { flex: 1; display: flex; } .sx-new { width: min(380px, 100%); box-shadow: var(--pop); } .c1 .gby { padding: 6px 16px 6px 10px; border-bottom: 1px solid var(--line-2); } .it .pinI.off { color: #C4C4C8; } .it .pinI { padding: 6px 2px; } .it .pinI:hover { color: var(--olive-600); }
 .views .pill .ms { font-size: 16px; margin-right: 6px; }
 .col-f .pills { flex: 1; min-width: 0; flex-wrap: wrap; gap: 6px; }
 .col-f .pill { height: 32px; padding: 0 12px; font-size: 14px; }
@@ -148,7 +148,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
         <div class="exv" id="exv" style="flex:1;min-height:0;display:flex;flex-direction:column">
         <div class="recent" id="recent"></div>
         <div class="cols">
-          <div class="col c1"><div class="col-h">Sites <span class="n" id="n1"></span><span class="sp"></span><button class="obtn fby" id="byBtn" title="Filter by"><span class="ms s18">filter_list</span><span id="byLbl">Name</span></button><button class="ibtn" id="sort1" title="Sort"><span class="ms s18">sort</span></button></div>
+          <div class="col c1"><div class="col-h">Sites <span class="n" id="n1"></span><span class="sp"></span></div>
+            <div class="gby"><button class="ibtn" id="sort1" title="Sort"><span class="ms">sort</span></button><span id="byRow" class="gr2"></span></div>
             <div class="sx-m" id="modeb" style="padding-top:8px" hidden></div><div class="col-b" id="c1"></div></div>
           <div class="col c2"><div class="col-h">Buildings & areas</div><div class="col-b" id="c2"></div></div>
           <div class="col c3"><div class="col-h">Floors</div><div class="col-b" id="c3"></div></div>
@@ -170,9 +171,9 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=27"></script>
-<script src="shell.js?v=27"></script>
-<script src="sites.js?v=27"></script>
+<script src="data.js?v=28"></script>
+<script src="shell.js?v=28"></script>
+<script src="sites.js?v=28"></script>
 <script>
 shell('v2-sites.html');
 const Q = new URLSearchParams(location.search);
@@ -180,7 +181,7 @@ let S = SITES.find(x => x.id === Q.get('site')) || SITES.find(x => x.id === 'ave
   Fl = (Bd && Bd.floors.find(f => f.name === Q.get('f'))) || null, AREA = null, sortBy = 'name', VIEW = ['map', 'analysis'].includes(Q.get('view')) ? Q.get('view') : 'explorer';
 const RECENT = [[HERO.site, HERO.b, HERO.f], ['bridge', 'Tower North', 'EG'], ['playground', 'Office Building', 'OG01']];
 const icon = { site: 'location_on', building: 'apartment', gate: 'door_sliding', platform: 'widgets', floor: 'layers' };
-const go = (s, b, f, lens = 'plan') => location.href = `v2-studio.html#/${s}/${encodeURIComponent(b)}/${encodeURIComponent(f)}/${lens}`;
+const go = (s, b, f, task) => location.href = `v2-floor.html?site=${s}&b=${encodeURIComponent(b)}&f=${encodeURIComponent(f)}` + (task ? '&m=' + task : '');
 
 // status filter pills removed (user: not needed)
 
@@ -190,7 +191,7 @@ function render() {
   if (VIEW === 'map') { crumb(); return bigMap(); }
   const list = SITES.filter(siteShown).sort((a, b) => (sortBy === 'name' ? (b.pinned | 0) - (a.pinned | 0) : a[sortBy].localeCompare(b[sortBy])) || a.name.localeCompare(b.name));
   if (list.length && !list.includes(S)) { S = list[0]; Bd = buildings(S)[0] || null; Fl = null; AREA = null; remember(); }
-  $('#byLbl').textContent = byLabel(); modeBar($('#modeb'), list.length, render);
+  $('#byRow').innerHTML = byRow(); modeBar($('#modeb'), list.length, render);
   $('#n1').textContent = list.length;
   $('#c1').innerHTML = list.map(s => { const c = siteCounts(s), st = siteStatus(s); return `<button class="it${s === S ? ' sel' : ''}" data-s="${s.id}">
       <span class="ic"><span class="ms s18">location_on</span></span>
@@ -260,7 +261,7 @@ function preview() {
   if (Fl) {
     const fd = floorData(S.id, Bd.name, Fl.name), zs = fd.zones;
     pv.innerHTML = `<div class="pv-h"><div class="sp"><h2>${esc(Fl.name)}</h2><div class="sub"><span class="ms s16">apartment</span>${esc(Bd.name)} · ${esc(S.name)}</div></div>
-      <div class="lens"><button class="obtn" id="edF"><span class="ms s18">edit</span>Edit floor</button><button class="sbtn" data-lens="schedule"><span class="ms">view_timeline</span>Schedule</button><button class="sbtn" data-lens="matrix"><span class="ms">grid_on</span>Matrix</button><button class="pbtn" id="open"><span class="ms s18">open_in_full</span>Open plan</button></div></div>
+      <div class="lens"><button class="obtn" id="edF"><span class="ms s18">edit</span>Edit floor</button><button class="sbtn" data-lens="edit"><span class="ms">draw</span>Edit zones</button><button class="sbtn" data-lens="link"><span class="ms">link</span>Link activities</button><button class="pbtn" id="open"><span class="ms s18">open_in_full</span>Open plan</button></div></div>
       <div class="pv-b"><div class="stats"><div class="stat"><b>${zs.length}</b><span>Zones</span></div><div class="stat"><b>${fd.acts.filter(a => a.zones.length).length}</b><span>Linked activities</span></div><div class="stat"><b>${zs.filter(z => z.status === 'In Progress').length}</b><span>Zones in progress</span></div><div class="stat"><b>${zs.length ? fmt(zs.map(z => z.end).sort()[0]) : '–'}</b><span>Next zone end</span></div></div>
       <div class="two"><div class="box"><div class="box-h"><span class="ms s18" style="color:var(--t3)">map</span>Floor plan</div><div class="plan"><div class="st"><img src="assets/floorplan.png" alt=""><svg viewBox="0 0 702 696">${zs.map(z => z.shapes.map(s => s.k === 'rect' ? `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${z.color}" fill-opacity=".6"/>` : s.k === 'circle' ? `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${z.color}" fill-opacity=".6"/>` : '').join('') + `<circle cx="${z.shapes[0].cx ?? z.shapes[0].x + z.shapes[0].w / 2}" cy="${z.shapes[0].cy ?? z.shapes[0].y + z.shapes[0].h / 2}" r="12" fill="#fff"/><text x="${z.shapes[0].cx ?? z.shapes[0].x + z.shapes[0].w / 2}" y="${(z.shapes[0].cy ?? z.shapes[0].y + z.shapes[0].h / 2) + 5}" text-anchor="middle" font-size="14" font-weight="700">${z.no}</text>`).join('')}</svg></div></div></div>
       <div class="box"><div class="box-h">Zones<span class="muted" style="font-weight:400">${zs.length}</span></div><div class="zl">${zs.map(z => `<div class="zr"><span class="no" style="background:${z.color}">${z.no}</span><span class="sp ell"><b style="font-weight:500">${esc(z.name)}</b><br><small class="muted">${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</small></span><small class="muted">${fmt(z.start)} – ${fmt(z.end)}</small></div>`).join('') || '<div class="none">No zones yet. Open the workspace to draw the first one.</div>'}</div></div></div></div>`;
@@ -305,11 +306,10 @@ $('#c3').onclick = e => {
   Fl = fl; render();
 };
 $('#sort1').onclick = e => openMenu(e.currentTarget, [['name', 'Pinned first, A–Z'], ['start', 'Start date'], ['end', 'End date']].map(([k, t]) => ({ label: t, icon: sortBy === k ? 'check' : '', do: () => { sortBy = k; render(); } })), 'right');
-$('#byBtn').onclick = e => byMenu(e.currentTarget, render);
+$('#byRow').onclick = e => { const b = e.target.closest('.dropb'); if (b) byMenu(b, render); };
 $('#newSite').onclick = () => siteForm($('#nform'), s => { INDEX = mkIndex(); FB.by = 'name'; pick(s); });
 const details = s => siteDetails(s, { changed: () => { INDEX = mkIndex(); render(); }, areas: pick, floor: go });
-siteRail({ rail: $('.sx-rail'), side: $('#side'), bar: $('#tbar'), changed: () => { render(); bmap?.invalidateSize(); }, floor: go,
-  site: (id, area) => { const s = SITES.find(x => x.id === id); if (!siteShown(s)) return toast('This site is hidden by the current filter or period', 'info'); pick(s); const x = area && s.shapes.find(y => y.name === area); if (x) { if (x.cat === 'Building') Bd = x; else AREA = area; render(); } } });
+siteRail({ rail: $('.sx-rail'), side: $('#side'), bar: $('#tbar'), changed: () => { render(); bmap?.invalidateSize(); } });
 $('#recent').innerHTML = '<span class="lbl">Recent floors</span>' + RECENT.map(([s, b, f]) => `<button class="chip" data-r="${s}|${esc(b)}|${esc(f)}"><span class="ms">history</span>${esc(f)} · ${esc(b)} · ${esc(SITES.find(x => x.id === s).name)}</button>`).join('');
 $('#recent').onclick = e => { const r = e.target.closest('[data-r]'); if (r) go(...r.dataset.r.split('|')); };
 

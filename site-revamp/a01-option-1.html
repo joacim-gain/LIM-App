@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=27">
+<link rel="stylesheet" href="shared.css?v=28">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -142,9 +142,8 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
         <div class="tools">
           <div class="r">
             <div class="qwrap"><label class="search"><span class="ms s18">search</span><input id="q" placeholder="Search or jump to a floor…" autocomplete="off"><kbd>/</kbd></label><div class="results" id="res" hidden></div></div>
-            <button class="obtn" id="byBtn" title="Filter by" style="height:32px"><span class="ms s18">filter_list</span><span id="byLbl">Name</span></button>
-            <button class="ibtn" id="sortBtn" title="Sort"><span class="ms">sort</span></button>
           </div>
+          <div class="r gby"><button class="ibtn" id="sortBtn" title="Sort"><span class="ms">sort</span></button><span id="byRow" class="gr2"></span></div>
         </div>
         <div class="sx-m" id="modeb" hidden></div>
         <div class="list" id="list"></div>
@@ -162,9 +161,9 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=27"></script>
-<script src="shell.js?v=27"></script>
-<script src="sites.js?v=27"></script>
+<script src="data.js?v=28"></script>
+<script src="shell.js?v=28"></script>
+<script src="sites.js?v=28"></script>
 <script>
 shell('a01-option-1.html');
 let sel = null, filter = 'all', sortBy = 'name';
@@ -172,7 +171,7 @@ const open = new Set(['avebida']);
 // live: categories and floor lists start collapsed; the demo opens the path to the main floor
 const openCat = new Set(['avebida|Building']), openFl = new Set(['avebida|Building A']);
 const hl = (t, q) => q ? esc(t).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') : esc(t);
-const go = (s, b, f) => location.href = `a02-workspace.html?site=${s}&b=${encodeURIComponent(b)}&f=${encodeURIComponent(f)}`;
+const go = (s, b, f) => location.href = `v1-floor.html#/${s}/${encodeURIComponent(b)}/${encodeURIComponent(f)}/plan`;
 
 // status filter pills removed (user: not needed); status still shows on every row
 
@@ -227,18 +226,18 @@ function render() {
   let list = SITES.filter(s => siteShown(s) && hit(s));
   list.sort(sortBy === 'start' ? (a, b) => a.start.localeCompare(b.start) : sortBy === 'end' ? (a, b) => a.end.localeCompare(b.end) : (a, b) => a.name.localeCompare(b.name));
   const pinned = list.filter(s => s.pinned), rest = list.filter(s => !s.pinned);
-  $('#byLbl').textContent = byLabel(); modeBar($('#modeb'), list.length, render);
+  $('#byRow').innerHTML = byRow(); modeBar($('#modeb'), list.length, render);
   $('#list').innerHTML = FB.by !== 'name' && list.length ? list.map(s => cardHTML(s, q)).join('') : (pinned.length ? `<div class="lh"><span class="ms s16">push_pin</span>Pinned</div>${pinned.map(s => siteHTML(s, q)).join('')}` : '')
     + (rest.length ? `<div class="lh">All sites · ${rest.length}</div>${rest.map(s => siteHTML(s, q)).join('')}` : '')
     + (!list.length ? `<div class="lh" style="text-transform:none;letter-spacing:0;font-size:13px;padding:24px 16px">${q ? `Nothing matches “${esc(q)}”.` : 'No sites here. Change the filter or the period.'}</div>` : '');
   drawPins();
 }
 $('#q').oninput = render;
-$('#byBtn').onclick = e => byMenu(e.currentTarget, render);
+$('#byRow').onclick = e => { const b = e.target.closest('.dropb'); if (b) byMenu(b, render); };
 $('#ptabs').onclick = e => { const b = e.target.closest('[data-pt]'); if (!b) return; const an = b.dataset.pt === 'analysis'; $$('#ptabs .dtab').forEach(x => x.classList.toggle('on', x === b));
   $('.tools').hidden = $('#list').hidden = an; $('#rep').hidden = !an; $('#rep').innerHTML = an ? noReport : ''; an ? $('#modeb').hidden = true : render(); };
 $('#sortBtn').onclick = e => openMenu(e.currentTarget, [['name', 'Name A–Z'], ['start', 'Start date'], ['end', 'End date']]
-  .map(([k, t]) => ({ label: t, icon: sortBy === k ? 'check' : '', do: () => { sortBy = k; render(); } })), 'right');
+  .map(([k, t]) => ({ label: t, icon: sortBy === k ? 'check' : '', do: () => { sortBy = k; render(); } })));
 $('#newSite').onclick = () => siteForm($('#nform'), s => { INDEX = mkIndex(); FB.by = 'name'; select(s.id, true); $(`.site[data-id="${s.id}"]`)?.scrollIntoView({ block: 'nearest' }); });
 
 $('#list').onclick = e => {
@@ -283,8 +282,7 @@ function select(id, fly) {
   const s = SITES.find(x => x.id === id);
   if (fly && s.ll) map.flyTo(s.ll, 15, { duration: .8 });
 }
-siteRail({ rail: $('.sx-rail'), side: $('#side'), bar: $('#tbar'), changed: () => { render(); map.invalidateSize(); },
-  site: id => { open.add(id); if (!siteShown(SITES.find(s => s.id === id))) toast('This site is hidden by the current filter or period', 'info'); select(id, true); $(`.site[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }); }, floor: go });
+siteRail({ rail: $('.sx-rail'), side: $('#side'), bar: $('#tbar'), changed: () => { render(); map.invalidateSize(); } });
 const details = s => siteDetails(s, { changed: () => { INDEX = mkIndex(); render(); }, floor: go,
   areas: x => { open.add(x.id); openCat.add(x.id + '|Building'); FB.by = 'name'; select(x.id, true); $(`.site[data-id="${x.id}"]`)?.scrollIntoView({ block: 'start' }); } });
 
@@ -324,6 +322,7 @@ $('#res').addEventListener('mousedown', e => { const r = e.target.closest('[data
 $('#q').addEventListener('blur', () => setTimeout(() => $('#res').hidden = true, 120));
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); } });
 render(); fitAll();
+const QS = SITES.find(x => x.id === new URLSearchParams(location.search).get('site')); if (QS) { open.add(QS.id); select(QS.id, true); $(`.site[data-id="${QS.id}"]`)?.scrollIntoView({ block: 'nearest' }); }
 </script>
 </body>
 </html>

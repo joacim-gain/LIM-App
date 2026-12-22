@@ -114,19 +114,19 @@ kbd { font: 500 10px/14px Roboto, sans-serif; color: var(--t3); border: 1px soli
 .mk-tl { left: 16px; top: 16px; display: flex; gap: 8px; align-items: flex-start; }
 .mk-tr { right: 16px; top: 16px; }
 .mk-br { right: 16px; bottom: 52px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.mk-seg { display: flex; gap: 2px; padding: 3px; background: #EDF1F4; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.18); } /* = live LIM map-view-toggle */
+.mk-seg { display: flex; gap: 2px; padding: 3px; background: #EDF1F4; border-radius: 6px; box-shadow: var(--pop); } /* = live LIM map-view-toggle */
 .mk-tl .mk-seg { position: static; }
-.mk-seg button { height: 32px; padding: 0 16px; border-radius: 4px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; color: #262633; white-space: nowrap; }
-.mk-tl .mk-seg button { height: 28px; padding: 0 10px; font-size: 12px; color: #000; }
+.mk-seg button { height: 32px; padding: 0 16px; border-radius: 4px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; color: #262633; white-space: nowrap; }
+.mk-tl .mk-seg button { padding: 0 12px; }
 .mk-seg button:hover:not(.on) { background: rgba(255,255,255,.6); }
 .mk-seg button.on { background: #FEFDFF; }
 .mk-seg .ms { font-size: 18px; color: #4A8F3A; } .mk-seg .ms.g { color: #E0453A; }
-.mk-b { width: 38px; height: 38px; border-radius: 8px; background: #fff; box-shadow: var(--pop); display: grid; place-items: center; color: var(--t1); }
+.mk-b { width: 38px; height: 38px; border-radius: 6px; background: #fff; box-shadow: var(--pop); display: grid; place-items: center; color: var(--t1); }
 .mk-b:hover { background: var(--subtle); }
-.mk-srch { display: flex; align-items: center; background: #fff; border-radius: 8px; box-shadow: var(--pop); }
+.mk-srch { display: flex; align-items: center; background: #fff; border-radius: 6px; box-shadow: var(--pop); }
 .mk-srch .mk-b { box-shadow: none; }
 .mk-srch input { width: 220px; height: 38px; border: 0; outline: 0; padding: 0 12px 0 0; font: inherit; background: none; }
-.mk-z { display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: var(--pop); overflow: hidden; }
+.mk-z { display: flex; flex-direction: column; background: #fff; border-radius: 6px; box-shadow: var(--pop); overflow: hidden; }
 .mk-z button { width: 38px; height: 38px; display: grid; place-items: center; color: var(--t1); }
 .mk-z button + button { border-top: 1px solid var(--line-2); }
 .mk-z button:hover { background: var(--subtle); }
@@ -184,3 +184,18 @@ kbd { font: 500 10px/14px Roboto, sans-serif; color: var(--t3); border: 1px soli
 .sx-nr { flex: 1; min-height: 160px; display: grid; place-items: center; font-size: 16px; font-weight: 500; }
 @media (max-width: 800px) { .sx-dr { display: none; } }
 .tbar .inp { height: 32px; border: 1px solid var(--bd); border-radius: 4px; padding: 0 8px; background: #fff; outline: 0; font-size: 13px; }
+/* Group by = live dropdown: text + arrow on an underline, list right below at the same width */
+.gby { display: flex; align-items: center; gap: 8px; } .gr2 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; } .gby .gl { font-size: 14px; color: var(--t1); white-space: nowrap; }
+.dropb { flex: 1; min-width: 0; width: 100%; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; font-size: 14px; color: var(--t2); border-bottom: 1px solid #A3A3AA; text-align: left; } .dropb:hover { border-color: var(--t1); }
+.dropb .ms { font-size: 20px; color: var(--t3); transition: transform .12s; } .dropb.open { border-bottom: 2px solid var(--olive); } .dropb.open .ms { transform: rotate(180deg); }
+.dropm { min-width: 0; padding: 8px 0; margin-top: -4px; max-height: 320px; overflow: auto; } .dropm .mi { min-height: 44px; font-size: 14px; } .mi.cur { background: #F2F2F2; }
+/* Drawing Tool = floating bar over the plan, as live: layer · colour · arrow, polygon, circle, rectangle · border style · border width */
+.dbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; height: 42px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 20px 0 8px; background: #fff; border: 1px solid #D5D5D8; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.18); white-space: nowrap; max-width: calc(100% - 64px); overflow-x: auto; scrollbar-width: none; }
+.dbar > * { flex: none; } .dbar .vsep { width: 1px; height: 18px; background: #DCDCDD; margin: 0 4px; }
+.dbar .lay { height: 26px; max-width: 160px; padding: 0 10px; border: 1px solid #E0DFAE; border-radius: 4px; background: #F2F2DF; color: #5F5F66; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .dbar .lay:hover { background: var(--olive-50); border-color: var(--olive-200); }
+.dbar .dbt { width: 32px; height: 32px; box-sizing: border-box; border: 1px solid #D5D5D8; border-radius: 4px; background: #fff; color: #7A7A80; display: grid; place-items: center; } .dbar .dbt:hover { background: #F3F3F3; }
+.dbar .dbt.on { border: 2px solid var(--olive); background: #fff; } .dbar .col { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.dbar .sty { height: 32px; padding: 0 4px 0 9px; border: 1px solid #D5D5D8; border-radius: 4px; background: #fff; display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--t1); } .dbar .sty:hover { background: #F3F3F3; } .dbar .sty .ms { font-size: 20px; color: #6B6B74; }
+.dbar label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6B6B74; } .dbar label b { min-width: 26px; font-size: 12px; font-weight: 700; color: var(--t1); }
+.dbar input[type=range] { -webkit-appearance: none; appearance: none; width: 80px; height: 6px; margin: 0; border-radius: 3px; background: linear-gradient(90deg, var(--olive) var(--p), #66666F var(--p)); }
+.dbar input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--olive); } .dbar input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--olive); }

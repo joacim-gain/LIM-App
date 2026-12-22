@@ -1,19 +1,23 @@
 /* LIM Site · Revamp — Sites screen features copied from the live app (checked on stage 22.12.2026), shared by V1 and V2:
-   Filter by (Name / Phases / Company), icon rail (Project Overview, Time Line, map layers), New Site form, Site details. */
+   Group by (Name / Phase / Organization), icon rail (Time Line, map layers), New Site form, Site details. */
 const PHASES = { 'Prep Phase': ['avebida', 'bridge', 'cricket'], 'Sub Prep Phase': ['playground', 'collab'], 'Post Phase': ['green'] };
-const FBY = [['name', 'Name'], ['phase', 'Phases'], ['org', 'Company']];
+const FBY = [['name', 'Name'], ['phase', 'Phase'], ['org', 'Organization']];
 const FB = { by: 'name', phase: 'Prep Phase', org: 'Wooders Tent' }, STL = newTl();
 const siteOrgs = () => [...new Set([...SITES.map(s => s.org), ...ORGS])].filter(Boolean).sort();
 const siteShown = s => tlActive(s, STL, []) && (FB.by === 'phase' ? PHASES[FB.phase].includes(s.id) : FB.by === 'org' ? s.org === FB.org : true);
 const byLabel = () => FBY.find(x => x[0] === FB.by)[1];
-const byMenu = (btn, changed) => openMenu(btn, FBY.map(([k, t]) => ({ label: t, icon: FB.by === k ? 'check' : '', do: () => { FB.by = k; changed(); } })), 'right');
-// line above the list: chosen period, second dropdown for Phases / Company, number of sites
+// dropdown as live: text + arrow on an underline, the list opens right under it at the same width
+const dropb = (id, v, label) => `<button class="dropb" id="${id}" aria-haspopup="listbox" aria-label="${label}"><span class="ell">${esc(v)}</span><span class="ms">expand_more</span></button>`;
+const dropMenu = (btn, items) => openMenu(btn, items.map(([t, cur, go]) => ({ label: t, cur, do: go })));
+const byRow = () => `<span class="gl">Group by</span>${dropb('byBtn', byLabel(), 'Group by')}`;
+const byMenu = (btn, changed) => dropMenu(btn, FBY.map(([k, t]) => [t, FB.by === k, () => { FB.by = k; changed(); }]));
+// line above the list: chosen period, second dropdown for Phase / Organization, number of sites
 function modeBar(host, n, changed) {
-  const p = tlPeriod(STL), opt = (l, v) => l.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  const p = tlPeriod(STL), l = FB.by === 'phase' ? Object.keys(PHASES) : siteOrgs();
   host.innerHTML = (p ? `<div class="sx-p">Showing timeline for: <b>${esc(tlText(p))}</b></div>` : '')
-    + (FB.by === 'name' ? '' : `<select class="sx-i" aria-label="${byLabel()}">${opt(FB.by === 'phase' ? Object.keys(PHASES) : siteOrgs(), FB[FB.by])}</select><div class="sx-n">Active sites: ${n}<br>Sites as on ${fmt(TODAY)}</div>`);
+    + (FB.by === 'name' ? '' : `${dropb('byVal', FB[FB.by], byLabel())}<div class="sx-n">Active sites: ${n}<br>Sites as on ${fmt(TODAY)}</div>`);
   host.hidden = !host.innerHTML;
-  const s = host.querySelector('select'); if (s) s.onchange = () => { FB[FB.by] = s.value; changed(); };
+  const b = host.querySelector('.dropb'); if (b) b.onclick = () => dropMenu(b, l.map(x => [x, x === FB[FB.by], () => { FB[FB.by] = x; changed(); }]));
 }
 const POI = [['directions_bus', 'Public space', ['Traffic lights', 'Parking', 'Public transport']],
   ['account_balance', 'Facilities', ['Banks', 'Café', 'Academic', 'Health care', 'Embassy', 'Accommodation', 'Shopping', 'Public safety', 'Postal services', 'Public buildings']],
@@ -29,20 +33,19 @@ function siteTree(host, cur, c) {
     const r = e.target.closest('.sx-t'); if (!r) return; const d = r.dataset; d.f ? c.floor(d.s, d.b, d.f) : c.site(d.s, d.b); };
   draw();
 }
-// right icon rail. c = { rail, side, bar, changed(), site(id, area), floor(s, b, f) }
+// right icon rail. c = { rail, side, bar, changed() }. Project Overview lives only in the floor workspaces
 function siteRail(c) {
   let open = null, last = null; c.bar.style.zIndex = 710; // Settings popup opens above an open side panel
-  c.rail.innerHTML = [['overview', 'chrome_reader_mode', 'Project Overview'], ['time', 'access_time', 'Time Line'], ['layers', 'layers', 'Map layers']]
+  c.rail.innerHTML = [['time', 'access_time', 'Time Line'], ['layers', 'layers', 'Map layers']]
     .map(([k, i, t]) => `<button class="ibtn" data-side="${k}" title="${t}" aria-label="${t}"><span class="ms">${i}</span><i></i></button>`).join('');
   const time = () => { timeBar(c.bar, STL, SITES, c.changed, { sites: true }); c.side.style.bottom = STL.on ? '56px' : 0; }; // the bar and its Settings stay reachable beside an open panel
   const mark = () => $$('[data-side]', c.rail).forEach(b => { const k = b.dataset.side, on = k === 'time' ? STL.on : k === open; // only one icon lit at a time
     b.classList.toggle('on', on && k === last); b.classList.toggle('used', (on && k !== last) || (k === 'layers' && poiOn.size > 0 && k !== open)); });
   const panel = () => {
     c.side.hidden = !open; if (!open) return;
-    c.side.innerHTML = `<div class="sx-h">${open === 'layers' ? 'Map layers' : 'Project Overview'}<span class="sp"></span><button class="ibtn" data-x title="Close"><span class="ms s18">close</span></button></div><div class="sx-b"></div>`;
+    c.side.innerHTML = `<div class="sx-h">Map layers<span class="sp"></span><button class="ibtn" data-x title="Close"><span class="ms s18">close</span></button></div><div class="sx-b"></div>`;
     c.side.querySelector('[data-x]').onclick = () => { open = null; last = STL.on ? 'time' : null; panel(); mark(); };
     const b = c.side.querySelector('.sx-b');
-    if (open === 'overview') return siteTree(b, null, c);
     b.innerHTML = POI.map(([i, g, l]) => `<div class="sx-g"><span class="ms s18">${i}</span>${g}</div>` + l.map(x => `<button class="sx-l" data-k="${esc(x)}"><span class="cb${poiOn.has(x) ? ' on' : ''}"></span>${esc(x)}</button>`).join('')).join('');
     b.onclick = e => { const r = e.target.closest('[data-k]'); if (!r) return; const k = r.dataset.k; poiOn.has(k) ? poiOn.delete(k) : poiOn.add(k); r.firstChild.classList.toggle('on', poiOn.has(k)); };
   };
@@ -62,7 +65,7 @@ function siteForm(host, done) {
     <form class="sx-f"><label>Site name *<input class="sx-i" data-k="name" maxlength="100" autocomplete="off"></label>
     <label>Address *<input class="sx-i" data-k="loc" list="sxA" autocomplete="off" placeholder="Switzerland, Germany, Austria or France"></label><datalist id="sxA">${ADDR.map(a => `<option value="${esc(a[0])}">`).join('')}</datalist>
     <label class="sx-c"><input type="checkbox" data-k="prot">This site is protected</label>
-    <label>Company *<select class="sx-i" data-k="org"><option value=""></option>${siteOrgs().map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
+    <label>Organization *<select class="sx-i" data-k="org"><option value=""></option>${siteOrgs().map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
     ${uom('Construction volume', 'vol', 'm³')}${uom('Building area', 'area', 'm²')}${uom('Building height', 'height', 'm')}<button type="submit" hidden></button></form>
     <div class="sx-ft"><button class="tbtn" data-x>Cancel</button><button class="pbtn" data-ok disabled>Save</button></div>`;
   const v = k => { const i = host.querySelector(`[data-k=${k}]`); return i.type === 'checkbox' ? i.checked : i.value.trim(); }, ok = host.querySelector('[data-ok]');
@@ -75,27 +78,27 @@ function siteForm(host, done) {
   $$('[data-x]', host).forEach(b => b.onclick = close); ok.onclick = save;
   host.querySelector('[data-k=name]').focus();
 }
-// Site details: Site | Building tabs, Back, information blocks left, Project Overview right. c = { changed(), areas(s), floor() }
+// Site details: Site | Building tabs, Back, information blocks. c = { changed(), areas(s) }; with c.host it fills a floor tab instead (no tabs / Back), c.tree adds Project Overview
 function siteDetails(s, c) {
   $('.sx-d')?.remove();
-  const el = document.createElement('section'); el.className = 'sx-d'; $('.body').appendChild(el);
+  const el = document.createElement('section'); el.className = 'sx-d'; (c.host || $('.body')).appendChild(el);
   let ed = null;
   const close = () => el.remove();
   const sec = (ic, t, body, e) => `<div class="sx-s"><span class="ms">${ic}</span><div class="sp"><h3>${t}${e && ed !== e ? `<button class="ibtn" data-e="${e}" title="Edit"><span class="ms s18">edit</span></button>` : ''}</h3>${body}</div></div>`;
   const btns = '<div class="sx-eb"><button class="tbtn" data-no>Cancel</button><button class="pbtn" data-sv>Save</button></div>';
   const draw = () => {
     const f = (l, k, t = 'text') => `<label>${l}<input class="sx-i" type="${t}" data-k="${k}" value="${esc(s[k])}"></label>`;
-    el.innerHTML = `<div class="tabs"><button class="dtab on">Site</button><button class="dtab" data-ar>Building</button></div><div class="sx-bk"><button class="tbtn" data-x><span class="ms s18">chevron_left</span>Back</button></div>
+    el.innerHTML = `${c.host ? '' : '<div class="tabs"><button class="dtab on">Site</button><button class="dtab" data-ar>Building</button></div><div class="sx-bk"><button class="tbtn" data-x><span class="ms s18">chevron_left</span>Back</button></div>'}
       <div class="sx-dc"><div class="sx-dl">${sec('info', 'Basic information', ed === 'info'
-        ? `<div class="sx-f">${f('Name', 'name')}${f('Location', 'loc')}<label>Company<select class="sx-i" data-k="org">${siteOrgs().map(o => `<option${o === s.org ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>${f('Start', 'start', 'date')}${f('End', 'end', 'date')}${btns}</div>`
-        : `<dl><dt>Name</dt><dd>${esc(s.name)}</dd><dt>Location</dt><dd>${esc(s.loc) || 'No location set'}</dd><dt>Company</dt><dd>${esc(s.org) || '–'}</dd><dt>Schedule</dt><dd>${fmt(s.start)} – ${fmt(s.end)}</dd></dl>`, 'info')}
+        ? `<div class="sx-f">${f('Name', 'name')}${f('Location', 'loc')}<label>Organization<select class="sx-i" data-k="org">${siteOrgs().map(o => `<option${o === s.org ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>${f('Start', 'start', 'date')}${f('End', 'end', 'date')}${btns}</div>`
+        : `<dl><dt>Name</dt><dd>${esc(s.name)}</dd><dt>Location</dt><dd>${esc(s.loc) || 'No location set'}</dd><dt>Organization</dt><dd>${esc(s.org) || '–'}</dd><dt>Schedule</dt><dd>${fmt(s.start)} – ${fmt(s.end)}</dd></dl>`, 'info')}
       ${sec('assignment', 'Site description', ed === 'desc' ? `<div class="sx-f"><textarea class="sx-i" data-k="desc" rows="4">${esc(s.desc)}</textarea>${btns}</div>` : `<p>${esc(s.desc) || 'No description added yet'}</p>`, 'desc')}
       ${sec('group', 'Dependencies', '<p>No dependencies added yet</p>', 'dep')}
       ${sec('person', 'Contacts', '<button class="tbtn" data-t="New contact form opens here"><span class="ms s18">add_circle</span>Add new contact</button>')}
       ${sec('description', 'Files', '<button class="tbtn" data-t="File picker opens here"><span class="ms s18">note_add</span>Add files</button>')}</div>
-      <aside class="sx-dr"><div class="sx-h">Project Overview</div><div class="sx-b"></div></aside></div>`;
-    siteTree(el.querySelector('aside .sx-b'), s.id, { site: id => siteDetails(SITES.find(x => x.id === id), c), floor: c.floor });
-    $('[data-x]', el).onclick = close; $('[data-ar]', el).onclick = () => { close(); c.areas(s); };
+      ${c.tree ? '<aside class="sx-dr"><div class="sx-h">Project Overview</div><div class="sx-b"></div></aside>' : ''}</div>`;
+    if (c.tree) siteTree(el.querySelector('aside .sx-b'), s.id, { site: id => siteDetails(SITES.find(x => x.id === id), c), floor: c.floor });
+    if (!c.host) { $('[data-x]', el).onclick = close; $('[data-ar]', el).onclick = () => { close(); c.areas(s); }; }
     $$('[data-t]', el).forEach(b => b.onclick = () => toast(b.dataset.t, 'info'));
     $$('[data-e]', el).forEach(b => b.onclick = () => { if (b.dataset.e === 'dep') return toast('Dependencies form opens here', 'edit'); ed = b.dataset.e; draw(); });
     if (!ed) return;
