@@ -959,7 +959,8 @@ addEventListener('dragover', e => { if (!dragAct) return; dghost.style.left = e.
   if (g) { e.preventDefault(); $$(`[data-z="${g.dataset.z}"]`).forEach(x => x.classList.add('drop')); } });
 addEventListener('drop', e => { if (!dragAct) return; e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY), g = el?.closest('.zone,[data-z]');
   if (g) { const z = zone(g.dataset.z); if (!dragAct.zones.includes(z.id)) { dragAct.zones.push(z.id); commit(); toast(`“${dragAct.name}” linked to ${z.name}`, 'link', ['Undo', undo]); } else toast(`Already linked to ${z.name}`, 'info'); } });
-addEventListener('dragend', () => { dragAct = null; dghost?.remove(); $$('.drop').forEach(x => x.classList.remove('drop')); });
+const dragDone = () => { dragAct = null; dghost?.remove(); $$('.drop').forEach(x => x.classList.remove('drop')); };
+addEventListener('dragend', dragDone); addEventListener('drop', dragDone); // the row is redrawn on drop, so its dragend may never reach us
 
 // drawer resize (live: the zone panel is resizable)
 $('#dpRz').onpointerdown = e => { e.preventDefault(); const h = $('#dpRz'), dp = $('#dp'), x0 = e.clientX, w0 = dp.offsetWidth, k = wide() ? 'acts' : 'x';
