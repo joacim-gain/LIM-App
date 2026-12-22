@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=17">
+<link rel="stylesheet" href="shared.css?v=18">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: 100vh; }
@@ -92,7 +92,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
           <li>Save the zone separately</li></ol></div>
         <div class="fl new"><h4>Version 1<span class="n">3 steps · 1 layout</span></h4><ol>
           <li>Click the floor right under its building, or type its name in search and press Enter</li>
-          <li>Click the zone → Properties fill on the right, Link activities opens the Activities drawer on the right</li>
+          <li>Click the zone → its Details open on the right. Edit zones opens the zone form there, Link activities opens the activity list in the same drawer</li>
           <li>Tick or drag activities onto the zone, edit fields if needed → one Save</li></ol>
           <p class="src"><b>Version 2:</b> ⌘K → type the floor → Matrix → tick the cells (any number of activities × zones) → Save. Or drag an activity from the list onto the zone on the plan. Hover an activity to light up the zones it’s linked to. Hover a zone to see it on the plan. “Within zone dates” and “Not linked” filters are one click.</p></div>
       </div>
@@ -105,7 +105,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <div><b>Properties panel</b><span>Follows the selection: zone, activity or floor. Grouped, collapsible sections; folds to an icon strip</span></div>
         <div><b>Link activity drawer</b><span>As live: zone header, Details | Link activity tabs, toolbar (Search, scale, Sort, Group, Column, View, Fit timeline, File, More), list + timeline, Reset / Save; resizable; drag a row onto a zone</span></div>
         <div><b>Contextual task bar</b><span>Under the selected zone: Link activities, Duplicate, Bring to front, Delete</span></div>
-        <div><b>Task workspaces</b><span>One switch: View · Edit zones · Link activities. Each task shows only its own tools; nothing else on screen</span></div>
+        <div><b>Task workspaces</b><span>One switch: View · Edit zones · Link activities. The right drawer always follows it: read-only details, zone form, or activity list</span></div>
         <div><b>History + status bar</b><span>Undo/redo, unsaved state, zoom %, cursor, layer, mode, week filter</span></div>
       </div>
 
@@ -148,8 +148,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=17"></script>
-<script src="shell.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="shell.js?v=18"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

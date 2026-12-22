@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=17">
+<link rel="stylesheet" href="shared.css?v=18">
 <style>
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
 .ws { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
@@ -387,8 +387,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 
-<script src="data.js?v=17"></script>
-<script src="shell.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="shell.js?v=18"></script>
 <script>
 shell('a02-workspace.html');
 const P = new URLSearchParams(location.search);
@@ -402,13 +402,17 @@ let acts = structuredClone(FD.acts);
 let floorNote = FLOOR_NOTE;
 
 // ---------- state ----------
-const S = { mode: REAL ? 'view' : 'edit', tool: 'select', sel: null, actSel: null, dockOpen: false, layer: FD.hero ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
+const S = { mode: REAL ? 'view' : 'edit', last: null, fitted: true, tool: 'select', sel: null, actSel: null, dockOpen: false, layer: FD.hero ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
   zoom: 1, tx: 0, ty: 0, hidden: new Set(), lockedZ: new Set(), typeFilter: null, q: '', aq: '', aflt: { within: false, notlinked: false }, group: 'none', scale: 'month',
-  closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, pane: 'zones', fsel: null, week: null, multi: false, dpW: {}, scale: 'month', sortBy: 'tree', cols: new Set(), view: 'both', srch: false };
+  closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, pane: REAL ? 'zones' : 'props', fsel: null, week: null, multi: false, dpW: {}, scale: 'month', sortBy: 'tree', cols: new Set(), view: 'both', srch: false };
 let saved = snapshot(), hist = [saved], hi = 0, histL = ['Opened floor'];
 function snapshot() { return JSON.stringify({ zones, layers, links: acts.map(a => a.zones), floorNote }); }
 function restore(js) { const o = JSON.parse(js); zones = o.zones; layers = o.layers; acts.forEach((a, i) => a.zones = o.links[i]); floorNote = o.floorNote; if (S.sel && !zones.find(z => z.id === S.sel)) S.sel = null; }
-function commit() { const s = snapshot(); if (s === hist[hi]) return; const l = hlabel(hist[hi], s); hist = hist.slice(0, hi + 1); histL = histL.slice(0, hi + 1); hist.push(s); histL.push(l); hi = hist.length - 1; renderAll(); }
+function commit() { const s = snapshot(); if (s === hist[hi]) return; const l = hlabel(hist[hi], s); hist = hist.slice(0, hi + 1); histL = histL.slice(0, hi + 1); hist.push(s); histL.push(l); hi = hist.length - 1; if (ptrDown) ptrPend = true; else renderAll(); }
+// a field commits on blur, i.e. between press and release of the next button: redraw only after that click has landed
+let ptrDown = false, ptrPend = false;
+addEventListener('pointerdown', () => { ptrDown = true; }, true);
+['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => setTimeout(() => { ptrDown = false; if (ptrPend) { ptrPend = false; renderAll(); } }, 0), true));
 function undo() { if (hi > 0) { hi--; restore(hist[hi]); renderAll(); } }
 function redo() { if (hi < hist.length - 1) { hi++; restore(hist[hi]); renderAll(); } }
 const zone = id => zones.find(z => z.id === id);
@@ -438,7 +442,16 @@ function header() {
 }
 $('#back').onclick = () => location.href = 'a01-option-1.html';
 // one task switch: View · Edit zones · Link activities. Each task shows only what it needs.
-function setTask(m) { S.mode = m; if (m === 'link') S.pane = 'acts'; if (!EDIT()) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; } renderAll(); setTimeout(() => fit(), 0); }
+// Task and drawer always agree: Edit zones = Details form, Link activities = Link activity, View = read-only details (or the zone list).
+const shown = z => !S.hidden.has(z.id) && layers.find(l => l.id === z.layer)?.visible !== false && (!S.typeFilter || S.typeFilter.has(z.type));
+function setTask(m) {
+  S.mode = m; S.actSel = null;
+  if (m !== 'view' && !zone(S.sel)) { const z = zones.find(q => q.id === S.last && shown(q)) || zones.filter(shown).sort((a, b) => a.no - b.no)[0]; if (z) { S.sel = z.id; S.multi = z.shapes.length > 1; } }
+  S.pane = m === 'link' ? 'acts' : m === 'edit' || zone(S.sel) ? 'props' : 'zones';
+  if (!EDIT()) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; }
+  renderAll(); setTimeout(() => { if (S.fitted) fit(); else { placeCtx(); if (S.sel) focusZone(S.sel); } }, 0);
+}
+function syncPane() { if (zone(S.sel)) S.last = S.sel; if (S.pane === 'acts') S.mode = 'link'; else if (S.mode === 'link' && S.pane === 'props' && !S.actSel) S.pane = 'acts'; }
 const PHI = 1.618;
 function applyDock() {} // activities moved from the bottom dock into the right drawer
 function setPreset(p) { if (p === 'link') return setTask('link'); renderAll(); }
@@ -462,7 +475,9 @@ $('#floorMenu').onclick = e => openMenu(e.currentTarget, [
 // ---------- left panel ----------
 // ---------- right rail: one panel at a time, opens to the left of the rail ----------
 function setPane(p) {
-  if (p === 'note') { S.sel = null; S.actSel = null; S.secClosed.delete('fNote'); S.pane = 'props'; renderAll(); setTimeout(() => $('#floorNoteIn')?.focus(), 0); return; }
+  if (p === 'note') { if (S.mode === 'link') S.mode = 'view'; S.sel = null; S.actSel = null; S.secClosed.delete('fNote'); S.pane = 'props'; renderAll(); setTimeout(() => $('#floorNoteIn')?.focus(), 0); return; }
+  if (S.pane !== p && p === 'acts') return setTask('link');
+  if (S.pane !== p && p === 'props' && S.mode === 'link' && !S.actSel) return setTask('edit');
   S.pane = S.pane === p ? null : p; if (S.pane === 'filter') S.fsel = S.typeFilter ? new Set(S.typeFilter) : new Set(ZTYPES);
   renderAll(); requestAnimationFrame(() => placeCtx());
 }
@@ -521,7 +536,7 @@ $('#zlist').onclick = e => {
   if (e.target.closest('[data-eye]')) { S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); if (S.hidden.has(id) && S.sel === id) S.sel = null; return renderAll(); }
   if (e.target.closest('[data-lock]')) { S.lockedZ.has(id) ? S.lockedZ.delete(id) : S.lockedZ.add(id); return renderAll(); }
   if (e.target.closest('[data-zm]')) return zoneMenu(e.target.closest('[data-zm]'), id);
-  select(id, true); focusZone(id);
+  select(id); requestAnimationFrame(() => focusZone(id));
 };
 $('#zlist').onmouseover = e => { const r = e.target.closest('[data-z]'); $$('.zone').forEach(g => g.classList.toggle('hl', !!r && g.dataset.z === r.dataset.z && S.sel !== r.dataset.z)); };
 $('#zlist').onmouseleave = () => $$('.zone.hl').forEach(g => g.classList.remove('hl'));
@@ -552,7 +567,7 @@ $('#llist').onclick = e => {
 };
 $('#addShapeL').onclick = () => { const n = layers.filter(l => l.kind === 'shape' && !l.base).length + 1; layers.unshift({ id: 'L' + Date.now(), name: 'Shape Layer ' + n, kind: 'shape', locked: false, visible: true, opacity: 100 }); S.layer = layers[0].id; commit(); };
 $('#addImgL').onclick = () => toast('Upload a drawing as a new image layer (as live)', 'image');
-$('#newZone').onclick = () => { setTool('rect'); toast('Draw the new zone on the plan', 'gesture'); };
+$('#newZone').onclick = () => { S.sel = null; S.multi = false; setTool('rect'); toast('Draw the new zone on the plan', 'gesture'); };
 
 // ---------- tools + options bar ----------
 const TOOLS = [['select', 'Select & move', 'V', '<span class="ms">near_me</span>'], ['pan', 'Pan', 'H', '<span class="ms">pan_tool</span>'], '-',
@@ -613,8 +628,8 @@ const svg = $('#svg'), stage = $('#stage'), cv = $('#canvas');
       if (s > .25) L = mx > 140 && L > 110 ? 255 : Math.max(70, L - 30); p[i] = p[i + 1] = p[i + 2] = L; }
     c.putImageData(d, 0, 0); }; img.src = 'assets/floorplan.png'; })();
 function applyT() { stage.style.transform = `translate(${S.tx}px,${S.ty}px) scale(${S.zoom})`; $('#zpct').textContent = Math.round(S.zoom * 100) + '%'; placeCtx(); sbar(); }
-function fit() { const r = cv.getBoundingClientRect(); if (!r.width) return; S.zoom = Math.min((r.width - 64) / 702, (r.height - 48) / 696); S.tx = (r.width - 702 * S.zoom) / 2; S.ty = (r.height - 696 * S.zoom) / 2; applyT(); }
-function zoomAt(f, cx, cy) { const r = cv.getBoundingClientRect(); cx ??= r.width / 2; cy ??= r.height / 2; const nz = Math.min(4, Math.max(.2, S.zoom * f)); S.tx = cx - (cx - S.tx) * nz / S.zoom; S.ty = cy - (cy - S.ty) * nz / S.zoom; S.zoom = nz; applyT(); }
+function fit() { const r = cv.getBoundingClientRect(); if (!r.width) return; S.zoom = Math.min((r.width - 64) / 702, (r.height - 48) / 696); S.tx = (r.width - 702 * S.zoom) / 2; S.ty = (r.height - 696 * S.zoom) / 2; S.fitted = true; applyT(); }
+function zoomAt(f, cx, cy) { const r = cv.getBoundingClientRect(); cx ??= r.width / 2; cy ??= r.height / 2; const nz = Math.min(4, Math.max(.2, S.zoom * f)); S.tx = cx - (cx - S.tx) * nz / S.zoom; S.ty = cy - (cy - S.ty) * nz / S.zoom; S.zoom = nz; S.fitted = false; applyT(); }
 $('#zin').onclick = () => zoomAt(1.2); $('#zout').onclick = () => zoomAt(1 / 1.2); $('#zfit').onclick = fit;
 $('#zfull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('.ws').requestFullscreen?.();
 cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
@@ -641,7 +656,7 @@ function drawSvg() {
       <circle cx="${c[0]}" cy="${c[1]}" r="11" fill="#fff" stroke="rgba(0,0,0,.25)" style="pointer-events:none"/><text x="${c[0]}" y="${c[1] + 4.5}" text-anchor="middle">${z.no}</text></g>`;
   }).join('');
   const z = zone(S.sel); let hd = '';
-  if (z && EDIT() && !S.lockedZ.has(z.id)) { const b = bbox(z); hd = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(([x, y]) => `<rect class="handle" x="${x - 4 / S.zoom}" y="${y - 4 / S.zoom}" width="${8 / S.zoom}" height="${8 / S.zoom}"/>`).join(''); }
+  if (z && EDIT() && !S.lockedZ.has(z.id)) { const b = bbox(z); hd = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(([x, y], i) => `<rect class="handle" data-h="${i}" style="cursor:${i === 0 || i === 3 ? 'nwse' : 'nesw'}-resize;pointer-events:all" x="${x - 4 / S.zoom}" y="${y - 4 / S.zoom}" width="${8 / S.zoom}" height="${8 / S.zoom}"/>`).join(''); }
   svg.innerHTML = `<defs>${defs}</defs>${body}${hd}<g id="ghost"></g>`;
   cv.className = 'canvas' + (S.tool === 'pan' ? ' pan' : DRAW.includes(S.tool) ? ' draw' : '');
   const dh = $('#drawhint');
@@ -659,6 +674,8 @@ cv.addEventListener('mousedown', e => {
     if (S.tool === 'poly') { poly ? poly.push(p) : (poly = [p]); ghost(); return; }
     drag = { k: 'draw', p0: p, p1: p }; return;
   }
+  const hn = e.target.closest('.handle');
+  if (hn) { const z = zone(S.sel), b = bbox(z), i = +hn.dataset.h; drag = { k: 'size', z, b, orig: JSON.stringify(z.shapes), ax: i % 2 ? b.x : b.x + b.w, ay: i > 1 ? b.y : b.y + b.h, moved: false }; return; }
   const g = e.target.closest('.zone');
   if (g) { select(g.dataset.z); const z = zone(g.dataset.z);
     if (EDIT() && !S.lockedZ.has(z.id) && !(layers.find(l => l.id === z.layer)?.locked && false)) drag = { k: 'move', p0: p, orig: JSON.stringify(z.shapes), z, moved: false };
@@ -668,14 +685,16 @@ addEventListener('mousemove', e => {
   if (cv.contains(e.target)) { cursor = pt(e); $('#sxy') && ($('#sxy').textContent = `${cursor[0]}, ${cursor[1]}`); }
   if (poly) { poly.hover = pt(e); ghost(); }
   if (!drag) return;
-  if (drag.k === 'pan') { S.tx = drag.tx + e.clientX - drag.x; S.ty = drag.ty + e.clientY - drag.y; applyT(); }
+  if (drag.k === 'pan') { S.tx = drag.tx + e.clientX - drag.x; S.ty = drag.ty + e.clientY - drag.y; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) S.fitted = false; applyT(); }
   if (drag.k === 'draw') { drag.p1 = pt(e); ghost(); }
+  if (drag.k === 'size') { const p = pt(e), { b, ax, ay } = drag, fx = Math.max(12, Math.abs(p[0] - ax)) / Math.max(1, b.w), fy = Math.max(12, Math.abs(p[1] - ay)) / Math.max(1, b.h), X = x => Math.round(ax + (x - ax) * fx), Y = y => Math.round(ay + (y - ay) * fy), f = Math.max(fx, fy); drag.moved = true;
+    drag.z.shapes = JSON.parse(drag.orig).map(s => s.k === 'circle' ? { ...s, r: Math.round(s.r * f), cx: Math.round(ax + (s.cx - ax) * f), cy: Math.round(ay + (s.cy - ay) * f) } : s.k === 'rect' ? { ...s, x: X(s.x), y: Y(s.y), w: Math.round(s.w * fx), h: Math.round(s.h * fy) } : { ...s, pts: s.pts.map(([x, y]) => [X(x), Y(y)]) }); drawSvg(); }
   if (drag.k === 'move') { const p = pt(e), dx = p[0] - drag.p0[0], dy = p[1] - drag.p0[1]; if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
     drag.z.shapes = JSON.parse(drag.orig).map(s => s.k === 'circle' ? { ...s, cx: s.cx + dx, cy: s.cy + dy } : s.k === 'rect' ? { ...s, x: s.x + dx, y: s.y + dy } : { ...s, pts: s.pts.map(([x, y]) => [x + dx, y + dy]) }); drawSvg(); }
 });
 addEventListener('mouseup', () => {
   if (!drag) return; const d = drag; drag = null; cv.classList.remove('panning');
-  if (d.k === 'move' && d.moved) commit();
+  if ((d.k === 'move' || d.k === 'size') && d.moved) commit(); else if (d.k === 'move' || d.k === 'size') placeCtx();
   if (d.k === 'draw') { const s = mkShape(S.tool, d.p0, d.p1); $('#ghost') && ($('#ghost').innerHTML = ''); if (s) addShape(s); }
 });
 cv.addEventListener('dblclick', () => { if (S.tool === 'poly' && poly && poly.length >= 3) { const pts = poly.map(p => [p[0], p[1]]); poly = null; addShape({ k: 'poly', pts }); } });
@@ -697,15 +716,15 @@ function addShape(s) {
   const no = Math.max(0, ...zones.map(z => z.no)) + 1;
   const z = { id: 'n' + Date.now(), no, name: '', type: 'Material Entry', status: '', org: '', color: S.fill, layer: S.layer, shapes: [s], start: SITE.start > TODAY ? SITE.start : TODAY, end: addDays(TODAY, 89), locked: false,
     person: { name: '', phone: '', email: '' }, files: [], notes: '', desc: '' };
-  zones.push(z); S.sel = z.id; S.tool = 'select'; commit();
+  zones.push(z); S.sel = z.id; S.pane = 'props'; S.tool = 'select'; commit();
   setTimeout(() => { const n = $('#fName'); n?.focus(); }, 30);
   toast(`Zone ${no} drawn · give it a name`, 'edit');
 }
 function duplicate(id) { const z = zone(id); const n = structuredClone(z); n.id = 'n' + Date.now(); n.no = Math.max(...zones.map(x => x.no)) + 1; n.name = z.name + ' (copy)';
   n.shapes = n.shapes.map(s => s.k === 'circle' ? { ...s, cx: s.cx + 20, cy: s.cy + 20 } : s.k === 'rect' ? { ...s, x: s.x + 20, y: s.y + 20 } : { ...s, pts: s.pts.map(([x, y]) => [x + 20, y + 20]) });
-  zones.push(n); S.sel = n.id; commit(); toast(`“${z.name}” duplicated`, 'content_copy'); }
+  zones.push(n); S.sel = n.id; S.pane = S.mode === 'link' ? 'acts' : 'props'; commit(); toast(`“${z.name}” duplicated`, 'content_copy'); }
 function del(id) { const z = zone(id); zones = zones.filter(x => x !== z); acts.forEach(a => a.zones = a.zones.filter(x => x !== id)); if (S.sel === id) S.sel = null; commit(); toast(`Zone “${z.name || z.no}” deleted`, 'delete', ['Undo', undo]); }
-function select(id, keep) { const ch = S.sel !== id; if (!keep && S.pane !== 'props' && S.pane !== 'acts' && id) S.pane = 'props'; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); }
+function select(id) { if (id) S.pane = S.mode === 'link' ? 'acts' : 'props'; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); }
 // contextual task bar under the selected zone
 function placeCtx() {
   const c = $('#ctx'), z = zone(S.sel);
@@ -799,7 +818,7 @@ function props() {
     $('#rpb').innerHTML = sec('fInfo', 'Floor', `<dl class="kv"><dt>Site</dt><dd>${esc(SITE.name)}</dd><dt>Building</dt><dd>${esc(BLD?.name || '')}</dd><dt>Zones</dt><dd>${zones.length}</dd><dt>Layers</dt><dd>${layers.length}</dd>
         <dt>Linked activities</dt><dd>${acts.filter(x => x.zones.length).length}</dd></dl>`)
       + sec('fNote', 'Floor note', `<textarea class="inp" id="floorNoteIn" placeholder="Note: ${esc(FLOOR.name)}">${esc(floorNote)}</textarea><div><button class="obtn" id="fnSave"><span class="ms s18">note_add</span>Save note</button></div>`)
-      + `<div class="empty-p"><span class="ms">touch_app</span>Click a zone on the plan or in the list.</div>`;
+      + `<div class="empty-p"><span class="ms">${EDIT() ? 'draw' : 'touch_app'}</span>${EDIT() ? (zones.length ? 'Click a zone to edit it, or pick a shape on the left to draw a new one.' : 'No zones yet. Pick a shape on the left and draw the first one.') : 'Click a zone on the plan or in the list.'}</div>`;
     $('#fnSave').onclick = () => { floorNote = $('#floorNoteIn').value; commit(); toast('Floor note saved to draft', 'note_add'); };
   }
   $$('#rpb [data-sec] > .sec-h').forEach(h => h.onclick = () => { const id = h.parentNode.dataset.sec; S.secClosed.has(id) ? S.secClosed.delete(id) : S.secClosed.add(id); h.parentNode.classList.toggle('closed'); });
@@ -839,7 +858,7 @@ const lw = () => 280 + S.cols.size * 96;
 function toggleLink(aid, zid) { const a = acts.find(x => x.id === aid); a.zones.includes(zid) ? a.zones = a.zones.filter(x => x !== zid) : a.zones.push(zid); commit(); }
 // tabs shared by the Details panel and the Link activity panel (live: Baustelle | Verknüpfung Aktivität n)
 function zdTabs(z, on) { return `<button class="${on === 'details' ? 'on' : ''}" data-zt="props">Details</button><button class="${on === 'link' ? 'on' : ''}" data-zt="acts">Link activity${z ? `<span class="bdg">${linked(z.id).length}</span>` : ''}</button>`; }
-document.addEventListener('click', e => { const t = e.target.closest('[data-zt]'); if (t && S.pane !== t.dataset.zt) { S.pane = t.dataset.zt; renderAll(); requestAnimationFrame(() => { placeCtx(); scrollToday(); }); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-zt]'); if (t && S.pane !== t.dataset.zt) setTask(t.dataset.zt === 'acts' ? 'link' : 'edit'); });
 function dock() {
   const z = zone(S.sel), dirty = snapshot() !== saved;
   $('#dkh').innerHTML = z ? `<span class="no" style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;background:${z.color}">${z.no}</span><h2 class="ell" style="margin-left:6px">${esc(z.name || 'Untitled zone')}</h2>
@@ -856,7 +875,7 @@ function dock() {
     <div class="g">${B('tbFile', 'swap_vert', 'File', { dd: 1 })}</div><div class="g">${B('tbMore', 'more_horiz', 'More', { dd: 1 })}</div>`;
   $('#dkf').innerHTML = `<button class="rs" id="dkReset"${dirty ? '' : ' disabled'}>Reset</button><button class="sv" id="dkSave"${dirty ? '' : ' disabled'}>Save</button>`;
   $('#dkReset').onclick = () => discard(); $('#dkSave').onclick = () => save();
-  $('#dkEdit') && ($('#dkEdit').onclick = () => { setTask('edit'); S.pane = 'props'; renderAll(); });
+  $('#dkEdit') && ($('#dkEdit').onclick = () => setTask('edit'));
   $('#tbS').onclick = () => { S.srch = !S.srch; dock(); if (S.srch) setTimeout(() => $('#aq')?.focus(), 0); };
   const radio = (cur, list, set) => list.map(([k, t]) => ({ label: t, icon: cur === k ? 'check' : '', do: () => { set(k); dock(); scrollToday(); } }));
   $('#tbScale').onclick = e => openMenu(e.currentTarget, radio(S.scale, SCALES, k => S.scale = k));
@@ -975,7 +994,7 @@ addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 't') toggleScrub();
 });
 
-function renderAll() { header(); rail(); zlist(); llist(); tools(); opt(); drawSvg(); props(); dock(); sbar(); }
+function renderAll() { syncPane(); header(); rail(); zlist(); llist(); tools(); opt(); drawSvg(); props(); dock(); sbar(); }
 renderAll(); requestAnimationFrame(() => fit());
 new ResizeObserver(() => placeCtx()).observe(cv);
 </script>
