@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=26">
+<link rel="stylesheet" href="shared.css?v=27">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -37,8 +37,7 @@
 .s-meta .ms { font-size: 14px; color: var(--t3); margin-right: 3px; }
 .s-meta span { display: inline-flex; align-items: center; }
 .s-stat { font-size: 11px; color: var(--t3); white-space: nowrap; overflow: hidden; } .s-stat .org { min-width: 0; }
-.s-act { display: flex; gap: 0; opacity: 0; transition: opacity .1s; }
-.s-row:hover .s-act, .site.sel .s-act { opacity: 1; }
+.s-act { display: flex; } .s-act .ibtn { width: 28px; } .s-act .pin.on { background: none; } .s-act .ibtn:not(.on) { color: var(--t3); } .site.pinned > .s-row { background: var(--olive-tint); } .card .s-meta .ell { display: block; } .card .s-meta .ms { vertical-align: -2px; } .card .s-row { padding-left: 16px; }
 .pin.on { color: var(--olive); opacity: 1; }
 .s-pin-fixed { color: var(--olive); }
 .s-row:hover .s-pin-fixed { display: none; }
@@ -84,7 +83,7 @@
 mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 
 /* map */
-.mapwrap { flex: 1; min-width: 0; position: relative; }
+.panel { position: relative; } .rep { flex: 1; display: flex; } .mapwrap { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; } .mapbox { flex: 1; min-height: 0; position: relative; isolation: isolate; }
 #map { position: absolute; inset: 0; background: #E8EBE4; }
 .m-top { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 500; display: flex; gap: 8px; pointer-events: none; }
 .m-top > * { pointer-events: auto; }
@@ -123,7 +122,7 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 /* narrow windows: list on top, map below, icon rail on the right */
 @media (max-width: 800px) {
   .body { display: grid; grid-template: minmax(0, 11fr) minmax(0, 9fr) / minmax(0, 1fr) 48px; }
-  .panel { width: auto; border-right: 0; border-bottom: 1px solid var(--line); grid-area: 1 / 1; } .mapwrap { grid-area: 2 / 1; position: relative; } .rail { grid-area: 1 / 2 / 3; }
+  .panel { width: auto; border-right: 0; border-bottom: 1px solid var(--line); grid-area: 1 / 1; } .mapwrap { grid-area: 2 / 1; position: relative; } .sx-rail { grid-area: 1 / 2 / 3; }
   .legend { display: none; } .side { position: fixed; top: 88px; right: 48px; max-width: calc(100% - 96px); } .results { width: min(340px, calc(100vw - 128px)); } .qwrap kbd { display: none; } .list { padding-bottom: 16px; } .s-meta { flex-wrap: wrap; row-gap: 2px; }
 }
 </style>
@@ -139,7 +138,7 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
           <div class="sp"><h1>Amazon</h1><div class="addr"><span class="ms">location_on</span><span class="ell">Europaallee, 8004 Zürich, Schweiz</span></div></div>
           <button class="pbtn" id="newSite"><span class="ms s18">add</span>Site</button>
         </div>
-        <div class="tabs"><button class="dtab on">Sites</button><button class="dtab">Analysis</button></div>
+        <div class="tabs" id="ptabs"><button class="dtab on" data-pt="sites">Sites</button><button class="dtab" data-pt="analysis">Analysis</button></div>
         <div class="tools">
           <div class="r">
             <div class="qwrap"><label class="search"><span class="ms s18">search</span><input id="q" placeholder="Search or jump to a floor…" autocomplete="off"><kbd>/</kbd></label><div class="results" id="res" hidden></div></div>
@@ -147,27 +146,28 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
             <button class="ibtn" id="sortBtn" title="Sort"><span class="ms">sort</span></button>
           </div>
         </div>
+        <div class="sx-m" id="modeb" hidden></div>
         <div class="list" id="list"></div>
+        <div id="rep" class="rep" hidden></div>
+        <div class="sx-new" id="nform" hidden></div>
       </aside>
       <section class="mapwrap">
-        <div id="map"></div>
-        <div class="legend"><span><i class="dot st-active"></i>Running</span><span><i class="dot st-upcoming"></i>Upcoming</span><span><i class="dot st-done"></i>Finished</span></div>
-        <div class="side" id="side" hidden></div>
+        <div class="mapbox"><div id="map"></div>
+        <div class="legend"><span><i class="dot st-active"></i>Running</span><span><i class="dot st-upcoming"></i>Upcoming</span><span><i class="dot st-done"></i>Finished</span></div></div>
+        <div class="tbar" id="tbar" hidden></div>
       </section>
-      <nav class="rail">
-        <button class="ibtn" data-side="overview" title="Project overview"><span class="ms">chrome_reader_mode</span></button>
-        <button class="ibtn" data-side="layers" title="Map layers"><span class="ms">layers</span></button>
-        <button class="ibtn" data-side="time" title="Timeline"><span class="ms">access_time</span></button>
-      </nav>
+      <nav class="sx-rail"></nav>
+      <div class="sx-side" id="side" hidden></div>
     </div>
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=26"></script>
-<script src="shell.js?v=26"></script>
+<script src="data.js?v=27"></script>
+<script src="shell.js?v=27"></script>
+<script src="sites.js?v=27"></script>
 <script>
 shell('a01-option-1.html');
-let sel = null, filter = 'all', sortBy = 'name', by = 'name';
+let sel = null, filter = 'all', sortBy = 'name';
 const open = new Set(['avebida']);
 // live: categories and floor lists start collapsed; the demo opens the path to the main floor
 const openCat = new Set(['avebida|Building']), openFl = new Set(['avebida|Building A']);
@@ -179,7 +179,7 @@ const go = (s, b, f) => location.href = `a02-workspace.html?site=${s}&b=${encode
 function siteHTML(s, q) {
   const c = siteCounts(s), st = siteStatus(s);
   const match = t => !q || t.toLowerCase().includes(q);
-  const kidHit = q && by === 'name' && s.shapes.some(b => match(b.name) || b.floors.some(f => match(f.name)));
+  const kidHit = q && s.shapes.some(b => match(b.name) || b.floors.some(f => match(f.name)));
   const isOpen = open.has(s.id) || kidHit;
   const bld = b => { const k = s.id + '|' + b.name, fo = openFl.has(k) || (q && b.floors.some(f => match(f.name)));
     return `<div class="bld">
@@ -199,54 +199,58 @@ function siteHTML(s, q) {
         <span class="cnt">${String(items.length).padStart(2, '0')}</span><button class="add" title="Add ${cat.one}" data-add="${cat.one}"><span class="ms s18">add</span></button></div>
       ${co ? `<div class="g-b">${items.length ? items.map(x => cat.id === 'Building' ? bld(x) : area(x)).join('') : `<div class="empty-k">No ${cat.label.toLowerCase()} yet · <button data-add="${cat.one}">Add ${cat.one}</button></div>`}</div>` : ''}`;
   }).join('');
-  return `<div class="site${isOpen ? ' open' : ''}${sel === s.id ? ' sel' : ''}" data-id="${s.id}">
+  return `<div class="site${isOpen ? ' open' : ''}${s.pinned ? ' pinned' : ''}${sel === s.id ? ' sel' : ''}" data-id="${s.id}">
     <div class="s-row">
       <span class="ms chev">chevron_right</span>
       <div class="s-main">
-        <div class="s-name"><span class="ell">${hl(s.name, q)}</span>${s.pinned ? '<span class="ms s16 s-pin-fixed">push_pin</span>' : ''}</div>
+        <div class="s-name"><span class="ell">${hl(s.name, q)}</span></div>
         <div class="s-meta"><span><i class="dot st-${st}" style="margin-right:6px"></i>${STATUS_LBL[st]}</span><span><span class="ms">event</span>${fmt(s.start)} – ${fmt(s.end)}</span></div>
-        <div class="s-meta s-stat"><span>${pl(c.buildings, 'building')}</span>·<span>${pl(c.floors, 'floor')}</span>·<span>${pl(c.zones, 'zone')}</span>${s.org ? `·<span class="org ell">${by === 'org' ? hl(s.org, q) : esc(s.org)}</span>` : ''}</div>
+        <div class="s-meta s-stat"><span>${pl(c.buildings, 'building')}</span>·<span>${pl(c.floors, 'floor')}</span>·<span>${pl(c.zones, 'zone')}</span>${s.org ? `·<span class="org ell">${esc(s.org)}</span>` : ''}</div>
         ${s.ll ? '' : '<div class="s-meta"><span class="noloc"><span class="ms">location_off</span>No location set</span></div>'}
       </div>
       <div class="s-act">
         <button class="ibtn pin${s.pinned ? ' on' : ''}" data-pin title="${s.pinned ? 'Unpin' : 'Pin to top'}"><span class="ms s18">push_pin</span></button>
+        <button class="ibtn" data-area title="Add area"><span class="ms s18">add</span></button>
         <button class="ibtn" data-open title="Open site details"><span class="ms s18">open_in_new</span></button>
-        <button class="ibtn" data-menu="site" title="More"><span class="ms s18">more_vert</span></button>
-      </div>
+              </div>
     </div>
     <div class="kids">${groups}</div>
   </div>`;
 }
+// Phases / Company: address card with ⋮ (Site, Building), as live
+const cardHTML = (s, q) => `<div class="site card${sel === s.id ? ' sel' : ''}" data-id="${s.id}"><div class="s-row"><div class="s-main"><div class="s-name"><span class="ell">${hl(s.name, q)}</span></div>
+  <div class="s-meta"><span class="ell"><span class="ms">location_on</span>${esc(s.loc) || 'No location set'}</span></div><div class="s-meta"><span><span class="ms">event</span>${fmt(s.start)} – ${fmt(s.end)}</span></div></div>
+  <button class="ibtn" data-menu="card" title="More"><span class="ms s18">more_vert</span></button></div></div>`;
 function render() {
   const q = $('#q').value.trim().toLowerCase();
-  const hit = s => !q || (by === 'org' ? (s.org || '').toLowerCase().includes(q) : by === 'loc' ? s.loc.toLowerCase().includes(q)
-    : s.name.toLowerCase().includes(q) || s.shapes.some(b => b.name.toLowerCase().includes(q) || b.floors.some(f => f.name.toLowerCase().includes(q))));
-  let list = SITES.filter(s => (filter === 'all' || siteStatus(s) === filter) && hit(s));
+  const hit = s => !q || (s.name.toLowerCase().includes(q) || s.shapes.some(b => b.name.toLowerCase().includes(q) || b.floors.some(f => f.name.toLowerCase().includes(q))));
+  let list = SITES.filter(s => siteShown(s) && hit(s));
   list.sort(sortBy === 'start' ? (a, b) => a.start.localeCompare(b.start) : sortBy === 'end' ? (a, b) => a.end.localeCompare(b.end) : (a, b) => a.name.localeCompare(b.name));
   const pinned = list.filter(s => s.pinned), rest = list.filter(s => !s.pinned);
-  $('#list').innerHTML = (pinned.length ? `<div class="lh"><span class="ms s16">push_pin</span>Pinned</div>${pinned.map(s => siteHTML(s, q)).join('')}` : '')
+  $('#byLbl').textContent = byLabel(); modeBar($('#modeb'), list.length, render);
+  $('#list').innerHTML = FB.by !== 'name' && list.length ? list.map(s => cardHTML(s, q)).join('') : (pinned.length ? `<div class="lh"><span class="ms s16">push_pin</span>Pinned</div>${pinned.map(s => siteHTML(s, q)).join('')}` : '')
     + (rest.length ? `<div class="lh">All sites · ${rest.length}</div>${rest.map(s => siteHTML(s, q)).join('')}` : '')
-    + (!list.length ? `<div class="lh" style="text-transform:none;letter-spacing:0;font-size:13px;padding:24px 16px">Nothing matches “${esc(q)}”.</div>` : '');
+    + (!list.length ? `<div class="lh" style="text-transform:none;letter-spacing:0;font-size:13px;padding:24px 16px">${q ? `Nothing matches “${esc(q)}”.` : 'No sites here. Change the filter or the period.'}</div>` : '');
   drawPins();
 }
 $('#q').oninput = render;
-$('#byBtn').onclick = e => openMenu(e.currentTarget, [['name', 'Name (incl. buildings & floors)'], ['org', 'Organisation'], ['loc', 'Location']]
-  .map(([k, t]) => ({ label: t, icon: by === k ? 'check' : '', do: () => { by = k; $('#byLbl').textContent = t.split(' ')[0]; render(); } })), 'right');
+$('#byBtn').onclick = e => byMenu(e.currentTarget, render);
+$('#ptabs').onclick = e => { const b = e.target.closest('[data-pt]'); if (!b) return; const an = b.dataset.pt === 'analysis'; $$('#ptabs .dtab').forEach(x => x.classList.toggle('on', x === b));
+  $('.tools').hidden = $('#list').hidden = an; $('#rep').hidden = !an; $('#rep').innerHTML = an ? noReport : ''; an ? $('#modeb').hidden = true : render(); };
 $('#sortBtn').onclick = e => openMenu(e.currentTarget, [['name', 'Name A–Z'], ['start', 'Start date'], ['end', 'End date']]
   .map(([k, t]) => ({ label: t, icon: sortBy === k ? 'check' : '', do: () => { sortBy = k; render(); } })), 'right');
-$('#newSite').onclick = () => toast('New site form opens here (as live; location in Switzerland, Germany, Austria or France)', 'add');
+$('#newSite').onclick = () => siteForm($('#nform'), s => { INDEX = mkIndex(); FB.by = 'name'; select(s.id, true); $(`.site[data-id="${s.id}"]`)?.scrollIntoView({ block: 'nearest' }); });
 
 $('#list').onclick = e => {
   const t = e.target;
   const siteEl = t.closest('.site'); if (!siteEl) return;
   const s = SITES.find(x => x.id === siteEl.dataset.id);
   if (t.closest('[data-pin]')) { s.pinned = !s.pinned; toast(s.pinned ? `${s.name} pinned to top` : `${s.name} unpinned`, 'push_pin'); return render(); }
-  if (t.closest('[data-open]')) return toast(`Site details of ${s.name} open (Site details tab, as live)`, 'open_in_new');
+  if (t.closest('[data-open]')) return details(s);
+  if (t.closest('[data-area]')) return toast(`Add area to ${s.name}: draw it on the map`, 'add');
   const m = t.closest('[data-menu]');
   if (m) {
-    const items = m.dataset.menu === 'site' ? [
-      ...CATS.map(c => ({ label: 'Add ' + c.one, icon: c.icon, do: () => toast(`Add ${c.one} to ${s.name}`, 'add') })), '-',
-      { label: 'Edit site', icon: 'edit' }, { label: 'Delete site', icon: 'delete', danger: true }]
+    const items = m.dataset.menu === 'card' ? [{ label: 'Site', do: () => details(s) }, { label: 'Building', do: () => { open.add(s.id); openCat.add(s.id + '|Building'); FB.by = 'name'; select(s.id, true); } }]
       : [{ label: 'Edit', icon: 'edit' }, ...(m.dataset.menu === 'bld' ? [{ label: 'Add floor', icon: 'layers' }] : []), '-', { label: 'Delete', icon: 'delete', danger: true }];
     return openMenu(m, items, 'right');
   }
@@ -261,7 +265,7 @@ $('#list').onclick = e => {
 // ---------- map ----------
 const map = L.map('map', { zoomControl: false }).setView([47.4, 8.5], 6);
 // live map controls: Open Street Map | Google Map · search · Map | Satellite · fit · zoom (shell.js mapKit)
-mapKit(map, $('.mapwrap'), { fitLabel: 'Show all sites', fit: () => { sel = null; render(); fitAll(); } });
+mapKit(map, $('.mapbox'), { fitLabel: 'Show all sites', fit: () => { sel = null; render(); fitAll(); } });
 let markers = {};
 function drawPins() {
   Object.values(markers).forEach(m => m.remove()); markers = {};
@@ -279,33 +283,20 @@ function select(id, fly) {
   const s = SITES.find(x => x.id === id);
   if (fly && s.ll) map.flyTo(s.ll, 15, { duration: .8 });
 }
-// right rail panels (live: Project overview, map layer list, timeline)
-const POI = [['directions_bus', 'Public space', ['Traffic lights', 'Parking', 'Public transport']],
-  ['account_balance', 'Facilities', ['Banks', 'Café', 'Academic', 'Health care', 'Embassy', 'Accommodation', 'Shopping', 'Public safety', 'Postal services', 'Public buildings']],
-  ['nature_people', 'Green space', ['Trees', 'Protected (extent)', 'Per tree protection law (BSchG)', 'Protected (replacement planting)']]];
-let sideOpen = null;
-$('.rail').onclick = e => {
-  const b = e.target.closest('[data-side]'); if (!b) return;
-  const k = b.dataset.side; sideOpen = sideOpen === k ? null : k;
-  $$('.rail .ibtn').forEach(x => x.classList.toggle('on', x.dataset.side === sideOpen));
-  const side = $('#side'); side.hidden = !sideOpen; if (!sideOpen) return;
-  const head = t => `<div class="side-h">${t}<span class="sp"></span><button class="ibtn" id="sx"><span class="ms s18">close</span></button></div>`;
-  if (k === 'layers') side.innerHTML = head('Map layers') + `<div class="side-b">${POI.map(([i, g, items]) => `<div class="lg"><span class="ms">${i}</span>${g}</div>${items.map(x => `<label class="li"><span class="cb"></span>${x}</label>`).join('')}`).join('')}</div>`;
-  if (k === 'overview') side.innerHTML = head('Project overview') + `<div class="side-b">${SITES.map(s => `<div class="li" style="padding-left:16px" data-ov="${s.id}"><span class="ms s18" style="color:var(--t3)">chevron_right</span>${esc(s.name)}</div>`).join('')}</div>`;
-  if (k === 'time') side.innerHTML = head('Timeline') + `<div class="tl"><b style="color:var(--t1)">Show sites active in</b><div>Week 51/2026 (14.12.2026 – 20.12.2026)</div><input type="range" min="0" max="100" value="20"><div style="display:flex;justify-content:space-between"><small>Week 1 2021</small><small>Week 52 2028</small></div></div>`;
-  $('#sx').onclick = () => b.click();
-  $$('.cb', side).forEach(c => c.parentNode.onclick = () => c.classList.toggle('on'));
-  $$('[data-ov]', side).forEach(r => r.onclick = () => { open.add(r.dataset.ov); select(r.dataset.ov, true); });
-};
+siteRail({ rail: $('.sx-rail'), side: $('#side'), bar: $('#tbar'), changed: () => { render(); map.invalidateSize(); },
+  site: id => { open.add(id); if (!siteShown(SITES.find(s => s.id === id))) toast('This site is hidden by the current filter or period', 'info'); select(id, true); $(`.site[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }); }, floor: go });
+const details = s => siteDetails(s, { changed: () => { INDEX = mkIndex(); render(); }, floor: go,
+  areas: x => { open.add(x.id); openCat.add(x.id + '|Building'); FB.by = 'name'; select(x.id, true); $(`.site[data-id="${x.id}"]`)?.scrollIntoView({ block: 'start' }); } });
 
 // ---------- jump-to search: results with their path; Enter on a floor opens the workspace ----------
-const INDEX = SITES.flatMap(s => [{ k: 'site', t: s.name, p: s.loc || 'Site', s },
+const mkIndex = () => SITES.flatMap(s => [{ k: 'site', t: s.name, p: s.loc || 'Site', s },
   ...s.shapes.flatMap(b => [{ k: b.cat, t: b.name, p: s.name, s, b }, ...b.floors.map(f => ({ k: 'floor', t: f.name, p: `${b.name} · ${s.name}`, s, b, f }))])]);
+let INDEX = mkIndex();
 const KIND = { site: ['location_on', 'Sites'], floor: ['layers', 'Floors'], Building: ['apartment', 'Buildings'], Gates: ['door_sliding', 'Gates'], 'Logistic platform': ['widgets', 'Logistic platforms'], Boundary: ['crop_free', 'Boundaries'] };
 let hits = [], ri = 0;
 function results() {
   const q = $('#q').value.trim().toLowerCase(), box = $('#res');
-  if (!q || by !== 'name') { box.hidden = true; return; }
+  if (!q || FB.by !== 'name') { box.hidden = true; return; }
   const order = ['floor', 'site', 'Building', 'Gates', 'Logistic platform', 'Boundary'];
   hits = INDEX.filter(x => x.t.toLowerCase().includes(q)).sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).slice(0, 14);
   ri = Math.min(ri, Math.max(0, hits.length - 1));

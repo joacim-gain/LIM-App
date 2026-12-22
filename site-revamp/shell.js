@@ -128,22 +128,24 @@ function tlStep(step, d) {
 const tlPeriod = tl => !tl.on ? null : tl.step === 'custom' ? { start: tl.from, end: tl.to, label: 'Custom' } : tlStep(tl.step, tl.at);
 const tlText = p => p.label + ' (' + (p.start === p.end ? fmt(p.start) : fmt(p.start) + ' - ' + fmt(p.end)) + ')';
 const tlActive = (z, tl, acts) => { const p = tlPeriod(tl); if (!p) return true; const hit = o => o.start <= p.end && o.end >= p.start; return tl.basis === 'activity' ? acts.some(a => a.zones.includes(z.id) && hit(a)) : hit(z); };
-function timeBar(host, tl, zs, changed) {
+function timeBar(host, tl, zs, changed, o = {}) { // o.sites: Sites screen, only the step can be set (as live)
   host.hidden = !tl.on; if (!tl.on) { host.innerHTML = ''; return; }
   const ds = [...zs.map(z => z.start), ...zs.map(z => z.end), TODAY].sort(), L = [];
   if (tl.step !== 'custom') for (let p = tlStep(tl.step, ds[0]); p.start <= ds[ds.length - 1]; p = tlStep(tl.step, plusD(p.end, 1))) L.push(p);
+  // a new step can start before the first or after the last period: move the date onto the slider, so list and slider always agree
+  if (L.length && !L.some(p => p.start === tlPeriod(tl).start)) tl.at = (tl.at < L[0].start ? L[0] : L[L.length - 1]).start;
   const cur = tlPeriod(tl); let v = Math.max(0, L.findIndex(p => p.start === cur.start));
   const opt = (list, val) => list.map(([k, t]) => `<option value="${k}"${k === val ? ' selected' : ''}>${t}</option>`).join('');
   host.innerHTML = (tl.step === 'custom'
     ? `<label class="tb-c">From <input type="date" class="inp" data-from value="${tl.from}"></label><label class="tb-c">To <input type="date" class="inp" data-to value="${tl.to}"></label><span class="sp"></span>`
     : `<div class="tb-s"><span class="tb-l"></span><input type="range" min="0" max="${L.length - 1}" value="${v}" aria-label="Time Line"></div><small class="tb-e">${L[L.length - 1].label}</small>`)
-    + `<button class="tbtn" data-set aria-expanded="${tl.open}">Settings</button>${tl.open ? `<div class="tb-p"><b>Timeline view</b><label>Dates<select class="inp" data-basis>${opt([['zone', 'Zone date'], ['activity', 'Activity date']], tl.basis)}</select></label>
+    + `<button class="tbtn" data-set aria-expanded="${tl.open}">Settings</button>${tl.open ? `<div class="tb-p"><b>Timeline view</b>${o.sites ? '' : `<label>Dates<select class="inp" data-basis>${opt([['zone', 'Zone date'], ['activity', 'Activity date']], tl.basis)}</select></label>`}
       <label>Step<select class="inp" data-step>${opt([['quarter', 'Quarterly'], ['week', 'Weekly'], ['day', 'Daily'], ['custom', 'Custom']], tl.step)}</select></label></div>` : ''}`;
   const q = s => host.querySelector(s), label = () => { const l = q('.tb-l'); if (!l) return; l.textContent = q('.tb-s').clientWidth < 300 ? L[v].label : tlText(L[v]); const f = L.length > 1 ? v / (L.length - 1) : 0; l.style.left = f * 100 + '%'; l.style.transform = `translateX(${-f * 100}%)`; };
   label();
   if (q('[type=range]')) q('[type=range]').oninput = e => { v = +e.target.value; tl.at = L[v].start; label(); changed(); };
-  const redo = () => { timeBar(host, tl, zs, changed); changed(); };
-  q('[data-set]').onclick = () => { tl.open = !tl.open; timeBar(host, tl, zs, changed); };
+  const redo = () => { timeBar(host, tl, zs, changed, o); changed(); };
+  q('[data-set]').onclick = () => { tl.open = !tl.open; timeBar(host, tl, zs, changed, o); };
   q('[data-basis]') && (q('[data-basis]').onchange = e => { tl.basis = e.target.value; changed(); });
   q('[data-step]') && (q('[data-step]').onchange = e => { const p = tlPeriod(tl); tl.step = e.target.value; if (tl.step === 'custom') { tl.from = p.start; tl.to = p.end; } else if (cur.label === 'Custom') tl.at = tl.from; redo(); });
   q('[data-from]') && (q('[data-from]').onchange = e => { if (e.target.value) { tl.from = e.target.value; if (tl.to < tl.from) tl.to = tl.from; redo(); } });
