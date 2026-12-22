@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=28">
+<link rel="stylesheet" href="shared.css?v=29">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: calc(100vh - 24px); }
@@ -58,9 +58,9 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
 
       <h2 style="margin-top:32px"><span class="ms">view_agenda</span>Two complete versions · each one flow from Sites to Floor</h2>
       <div class="cards" style="margin-top:0">
-        <a class="card" href="a01-option-1.html"><span class="tag">Version 01 · Polished</span><h3>Sites list + map → floor with three lenses</h3>
+        <a class="card" href="a01-option-1.html"><span class="tag">Version 01 · Polished</span><h3>Sites list + map → floor with Plan, Schedule, Matrix</h3>
           <p><b>Sites:</b> today’s layout kept, with jump-to search (type, see each match with its path, Enter opens the floor). Floors sit under each building, list and map are linked.</p>
-          <p><b>Floor:</b> the same zones as Plan (draw, drag an activity onto a zone), Schedule (zone rows over time) and Matrix (activities × zones, one tick links). The same six icons as live sit on the right. Site details is the fourth tab. Navigator, inspector, ⌘K, one floating Save.</p>
+          <p><b>Floor:</b> the same zones as Plan (draw, drag an activity onto a zone), Schedule (zone rows over time) and Matrix (activities × zones, one tick links). Link activities opens the same linking drawer as Version 02. The same six icons as live sit on the right. Site details is the last tab. Navigator, inspector, ⌘K, one floating Save.</p>
           <span class="go">Start at Sites<span class="ms s18">arrow_forward</span></span></a>
         <a class="card" href="v2-sites.html"><span class="tag">Version 02 · Explorer</span><h3>Explorer ⇄ Map → Photocraft floor workspace</h3>
           <p><b>Sites:</b> Site › Building › Floor in columns with a live preview; switch to Map to see every site, pick one and land back in the explorer. “/” jumps anywhere; recent floors are one click.</p>
@@ -74,10 +74,10 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Idea</td><td>Keep today’s Sites screen, then a floor you can see three ways</td><td>Columns to drill in, a map to look around, and one calm floor workspace (Photocraft model)</td></tr>
         <tr><td>Find a floor</td><td>Sites list → building → floor, or jump-to search (/); in the floor, ⌘K and the project tree</td><td>Explorer columns Site › Building › Floor, or Map → pick a site, or “/” search; in the floor, Project Overview</td></tr>
         <tr><td>Site overview</td><td>List row + map; the site opens in the list (no map card)</td><td>Explorer preview: status, dates, location map, counts; building as a floor stack</td></tr>
-        <tr><td>Floor modes</td><td>Tabs: Plan · Schedule · Matrix · Site details (editing happens in Plan, linking in all three)</td><td>Tabs: View · Edit zones · Link activities · Site details</td></tr>
-        <tr><td>Linking</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · tick in the zone’s Activities tab</td><td>Select zone → Link activity tab in the right drawer (as live: toolbar, list + timeline, Reset / Save), tick, or drag an activity onto any zone</td></tr>
+        <tr><td>Floor modes</td><td>Tabs: Plan · Schedule · Matrix · Link activities · Site details (editing happens in Plan)</td><td>Tabs: View · Edit zones · Link activities · Site details</td></tr>
+        <tr><td>Linking</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · Link activities tab: same drawer as Version 02</td><td>Select zone → Link activity tab in the right drawer (as live: toolbar, list + timeline, Reset / Save), tick, or drag an activity onto any zone</td></tr>
         <tr><td>Best for</td><td>Teams who know today’s Sites list, and planners linking many activities to many zones at once</td><td>Teams who jump between many sites, and want one simple task at a time on the floor</td></tr>
-        <tr><td>Zone fields</td><td>Inspector (right) with tabs Details · Activities · Files</td><td>Details tab in the right drawer, sections</td></tr>
+        <tr><td>Zone fields</td><td>Inspector (right) with tabs Details · Link activity · Files</td><td>Details tab in the right drawer, sections</td></tr>
         <tr><td>Saving</td><td>Floating save bar with the number of changes; ⌘S; undo/redo</td><td>Save / Discard in the header</td></tr>
       </table>
 
@@ -100,8 +100,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
 
       <h2><span class="ms">palette</span>Photoshop patterns used in the Version 02 floor</h2>
       <div class="ps">
-        <div><b>Drawing toolbar</b><span>As live: layer, colour, arrow, polygon, circle, rectangle, style, border. Comes with Edit zones. Shortcuts R C P A</span></div>
-        <div><b>Select and move</b><span>Two buttons above the zoom control (V, H), there in every task</span></div>
+        <div><b>Tool strip</b><span>Select, Pan, Rectangle, Circle, Polygon, Arrow, with shortcuts (V H R C P A)</span></div>
+        <div><b>Options bar</b><span>Changes with the tool: layer, fill, Solid/Hatched, border. With a zone selected: single or multi shape</span></div>
         <div><b>Layers panel</b><span>Live Layer Manager as a tab: image and shape layers, lock, show/hide, opacity, active layer</span></div>
         <div><b>Properties panel</b><span>Follows the selection: zone, activity or floor. Grouped, collapsible sections; folds to an icon strip</span></div>
         <div><b>Link activity drawer</b><span>As live: zone header, Details | Link activity tabs, toolbar (Search, scale, Sort, Group, Column, View, Fit timeline, File, More), list + timeline, Reset / Save; resizable; drag a row onto a zone</span></div>
@@ -120,27 +120,27 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Project overview tree (right rail)</td><td><span class="ms ok">check</span> Only in the floor workspace: the Project Overview icon opens the tree on the left, site › building › floor › zones</td><td><span class="ms ok">check</span> Only in the floor workspace: same tree in the right panel. Every floor opens to its zones</td></tr>
         <tr><td>Floor: zone list grouped by type, search, legend numbers</td><td><span class="ms ok">check</span> Navigator lists the floor’s zones; the floor panel on the right lists them with linked counts</td><td><span class="ms ok">check</span> Zone list on the left as live, can be folded away (+ show/hide, lock, linked count, ⋮ menu)</td></tr>
         <tr><td>Zone type filter (18 types, Select all)</td><td><span class="ms ok">check</span> V1 Floor icon → Zone Type, same list; also filters Schedule and Matrix</td><td><span class="ms ok">check</span> V2 Floor icon → Zone Type: Select all, each type with its zones; list and plan filter at once</td></tr>
-        <tr><td>Layer Manager (image / shape layers, opacity, highlight, rename, order, lock, visibility, add, delete)</td><td><span class="ms ok">check</span> V1 Floor icon → Layer Manager, same panel</td><td><span class="ms ok">check</span> V2 Floor icon → Layer Manager, all of these; active layer also in the toolbar</td></tr>
+        <tr><td>Layer Manager (image / shape layers, opacity, highlight, rename, order, lock, visibility, add, delete)</td><td><span class="ms ok">check</span> V1 Floor icon → Layer Manager, same panel</td><td><span class="ms ok">check</span> V2 Floor icon → Layer Manager, all of these; active layer also in the options bar</td></tr>
         <tr><td>Time Line (zones active in week X, Week 40/2026 – Week 52/2028)</td><td><span class="ms ok">check</span> V1 Floor icon → Time Line, same bar; Schedule shows every zone over time</td><td><span class="ms ok">check</span> V2 Floor icon → Time Line: slider bar at the bottom, settings for zone / activity dates and quarter, week, day or custom. New: zones not active then fade</td></tr>
         <tr><td>Floor note (Notiz, Notieren)</td><td><span class="ms ok">check</span> V1 Floor icon → Floor Note, same; also shown in the floor panel</td><td><span class="ms ok">check</span> V2 Floor icon → Floor Note: title, text, photos</td></tr>
         <tr><td>Floor ⋮: Report, Recurring reports, Copy shapes, Export zone info</td><td><span class="ms ok">check</span> Floor ⋮, same four items</td><td><span class="ms ok">check</span> Floor header ⋮, same four items + History</td></tr>
-        <tr><td>Toolbar: arrow, polygon, rectangle, circle, colour, Solid, Border slider</td><td><span class="ms ok">check</span> Drawing Tool icon shows or hides the live toolbar over the plan: layer, colour, arrow, polygon, circle, rectangle, style, border</td><td><span class="ms ok">check</span> Same live toolbar. Edit zones and the Drawing Tool icon open it together</td></tr>
+        <tr><td>Toolbar: arrow, polygon, rectangle, circle, colour, Solid, Border slider</td><td><span class="ms ok">check</span> Drawing Tool icon shows or hides the live toolbar over the plan: layer, colour, arrow, polygon, circle, rectangle, style, border</td><td><span class="ms ok">check</span> Edit zones: tool strip on the left + options bar on top. The Drawing Tool icon shows or hides them (adds Hatched/Outline, select/move, pan)</td></tr>
         <tr><td>Zone: Name (50), Single / Multi shape, Type*, Status, Organisation</td><td><span class="ms ok">check</span> Inspector › Details (+ Layer)</td><td><span class="ms ok">check</span> Properties › Zone (+ Layer)</td></tr>
         <tr><td>Start* / Duration / End*, weekend warning, “Steuerung Zonendatum”</td><td><span class="ms ok">check</span> Inspector › Details › Zone dates: start, days, end, weekend + outside-dates warnings, Lock zone dates</td><td><span class="ms ok">check</span> Properties › Zone dates: dates, days, warning, Lock zone dates, linked-activity range</td></tr>
         <tr><td>Photos, documents, Add photos / documents, delete</td><td><span class="ms ok">check</span> Inspector › Files</td><td><span class="ms ok">check</span> Properties › Photos & documents</td></tr>
         <tr><td>Responsible person: name, phone, email</td><td><span class="ms ok">check</span> Inspector › Details › Responsible person</td><td><span class="ms ok">check</span> Properties › Responsible person</td></tr>
         <tr><td>Description (500), zone notes (Notieren)</td><td><span class="ms ok">check</span> Inspector › Details › Description, Notes</td><td><span class="ms ok">check</span> Properties › Description, Notes</td></tr>
-        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Inspector › Activities tab, Schedule lens and Matrix lens; floating save bar</td><td><span class="ms ok">check</span> Link activity drawer (as live): Linked to this zone + Other activities (tree), toolbar, timeline; Reset / Save in the drawer and the header; Discard / Save in the header</td></tr>
-        <tr><td>Link Activity · Timeline button</td><td><span class="ms ok">check</span> Schedule lens (zone band + activity bars)</td><td><span class="ms ok">check</span> Timeline inside the Link activity drawer (yearly … weekly, project duration, Fit timeline to the zone dates)</td></tr>
+        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Link activities tab: same drawer as Version 02, with Reset / Save; also Schedule and Matrix</td><td><span class="ms ok">check</span> Link activity drawer (as live): Linked to this zone + Other activities (tree), toolbar, timeline; Reset / Save in the drawer and the header; Discard / Save in the header</td></tr>
+        <tr><td>Link Activity · Timeline button</td><td><span class="ms ok">check</span> Timeline inside the Link activity drawer, same as Version 02; also Schedule (zone band + activity bars)</td><td><span class="ms ok">check</span> Timeline inside the Link activity drawer (yearly … weekly, project duration, Fit timeline to the zone dates)</td></tr>
         <tr><td>Zoom +/−, fit, full screen</td><td><span class="ms ok">check</span> Wheel zoom, +/−, fit (0)</td><td><span class="ms ok">check</span> Canvas zoom control + wheel zoom + status bar %</td></tr>
-        <tr><td>Site details / Site areas tabs (BAUSTELLE / GEBÄUDE)</td><td><span class="ms ok">check</span> Site details from the Sites list, and as a tab in the floor beside Matrix</td><td><span class="ms ok">check</span> Site details from the Sites column, and as a tab in the floor beside Link activities</td></tr>
+        <tr><td>Site details / Site areas tabs (BAUSTELLE / GEBÄUDE)</td><td><span class="ms ok">check</span> Site details from the Sites list, and as a tab in the floor beside Link activities</td><td><span class="ms ok">check</span> Site details from the Sites column, and as a tab in the floor beside Link activities</td></tr>
       </table>
       <p class="src">Data fields from stage project “Amazon”, read 20.12.2026; amounts made realistic (6 sites, 2–3 buildings each, up to 11 floors, 4–14 zones per floor, every floor has zones). The main floor (Avebida › Building A › EG) has 14 hand-made zones with all their fields; layers, zone types, organisations. Stand-ins: the floor-plan image (the real drawing is client data) and the dates/links of the activity list.</p>
 
       <h2><span class="ms">help</span>Open questions for you</h2>
       <ol class="qs">
         
-        <li><b>Which version</b> goes to the team: V1, V2, or a mix, for example V1’s Matrix as the linking view in V2?</li>
+        <li><b>Which version</b> goes to the team: V1, V2, or a mix? Activity linking is now the same in both.</li>
         <li><b>Tasks:</b> is one workspace with a View · Edit zones · Link activities switch OK for the team, or must View stay a separate screen?</li>
         <li><b>Linking scale:</b> how many activities does a real project have? The activities drawer is built for hundreds; thousands would need server search and paging.</li>
         <li><b>Drag to link:</b> keep it as a second way next to the checkbox, or checkbox only?</li>
@@ -149,8 +149,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=28"></script>
-<script src="shell.js?v=28"></script>
+<script src="data.js?v=29"></script>
+<script src="shell.js?v=29"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

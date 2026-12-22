@@ -7,7 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=28">
+<link rel="stylesheet" href="shared.css?v=29">
+<link rel="stylesheet" href="link.css?v=29">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -88,10 +89,6 @@
 .rail .bdg { position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--olive); border: 2px solid #fff; display: none; }
 .rail button.flt .bdg { display: block; }
 .rail .rsep { width: 24px; height: 1px; background: var(--line); margin: 4px 0; }
-.dp { width: 296px; flex: none; display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line); min-height: 0; }
-.dp[hidden] { display: none; }
-.dp .pg { display: none; flex: 1; min-height: 0; flex-direction: column; }
-.dp .pg.on { display: flex; }
 .pg-h { height: 48px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; color: var(--t1); }
 .pg-h .n { font-weight: 400; color: var(--t3); letter-spacing: .4px; }
 .pg-tip { padding: 8px 16px 12px; color: var(--t3); font-size: 12px; border-top: 1px solid var(--line-2); }
@@ -111,6 +108,18 @@
 .tip { position: fixed; z-index: 130; background: var(--raisin); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 4px; pointer-events: none; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
 .tip kbd { background: none; color: #B9B9C0; border-color: #55555F; }
 /* centre column */
+.tools { width: 56px; flex: none; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 8px; z-index: 3; }
+.tool { width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center; color: var(--t2); position: relative; }
+.tool:hover { background: var(--subtle); color: var(--t1); }
+.tool.on { background: var(--olive); color: #fff; }
+.tool:disabled { color: #CFCFD3; cursor: default; background: none; }
+.tool .ms { font-size: 20px; }
+.tool img { width: 22px; height: 22px; }
+.tool.on img { filter: brightness(0) invert(1); }
+.tool:disabled img { opacity: .3; }
+.tsep { width: 24px; height: 1px; background: var(--line); margin: 0; }
+.opt { height: 48px; transition: none; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; z-index: 2; }
+.opt .lbl { color: var(--t3); font-size: 12px; }
 .cc { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
 .dd { height: 30px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--t1); }
 .dd:hover { border-color: var(--olive-200); }
@@ -149,8 +158,7 @@
 .zoomc button + button { border-top: 1px solid var(--line-2); }
 .zoomc button:hover { background: var(--subtle); }
 .zoomc #zpct { display: none; } /* % shows in the status bar */
-.zoomc.ptr { bottom: 218px; } .zoomc button.on { background: var(--olive-50); color: var(--olive-600); }
-.drawhint { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); z-index: 4; background: var(--raisin); color: #fff; border-radius: 16px; padding: 6px 14px; display: flex; gap: 8px; align-items: center; box-shadow: var(--pop); }
+.drawhint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 4; background: var(--raisin); color: #fff; border-radius: 16px; padding: 6px 14px; display: flex; gap: 8px; align-items: center; box-shadow: var(--pop); }
 .drawhint kbd { background: none; color: #C9C9CF; border-color: #55555F; }
 .pt { height: 36px; width: 100%; display: flex; align-items: center; gap: 6px; padding-right: 12px; text-align: left; }
 .pt:hover { background: #F6F6F7; } .pt.on { background: var(--olive-50); font-weight: 500; }
@@ -222,73 +230,12 @@ select.inp { padding-right: 4px; }
 .empty-p .ms { font-size: 40px; color: var(--line); }
 .rp-col { width: 32px; height: 32px; }
 .rp.min .rp-h { padding: 0 6px; justify-content: center; }
-/* Zone drawer = live "zone-details-panel": header · tabs Details | Link activity · gantt toolbar · grid + timeline · Reset / SAVE footer; resizable */
-.dp { position: relative; }
-.dp-rz { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 6; }
-.dp-rz:hover, .dp-rz.on { background: linear-gradient(90deg, transparent 3px, var(--olive) 3px, var(--olive) 5px, transparent 5px); }
-.dp.rzing, .dp.rzing * { user-select: none; cursor: col-resize !important; }
-.zd-tabs[hidden] { display: none !important; }
-.zd-tabs { display: flex; height: 40px; flex: none; background: #fff; border-bottom: 1px solid #DCDCDD; }
-.zd-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 500; letter-spacing: .4px; color: #7C7B8B; border-bottom: 2px solid transparent; white-space: nowrap; min-width: 0; }
-.zd-tabs button.on { color: var(--olive); font-weight: 600; background: rgba(239,239,216,.5); border-color: var(--olive); }
-.zd-tabs .bdg { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--olive); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; letter-spacing: 0; }
-.pg[data-pg="acts"] { background: #F9F9F9; }
-.zd-h { height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; background: #fff; border-bottom: 1px solid #DCDCDD; }
-.zd-h h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; color: #262633; }
-.zd-tb { flex: none; display: flex; align-items: stretch; height: 56px; padding: 4px 4px; background: #fff; border-bottom: 1px solid #E7E7EE; overflow-x: auto; scrollbar-width: none; }
-.zd-tb .g { display: flex; align-items: center; padding: 0 2px; border-right: 1px solid #E7E7EE; flex: none; }
-.zd-tb .g:last-child { border-right: 0; }
-.zd-tb button { height: 48px; min-width: 44px; padding: 4px 6px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #54545D; font-size: 12px; letter-spacing: .2px; white-space: nowrap; position: relative; }
-.zd-tb button .ms { font-size: 20px; }
-.zd-tb button .lb { display: flex; align-items: center; } .zd-tb button .lb .ms { font-size: 14px; }
-.zd-tb button:hover:not(:disabled) { background: var(--subtle); }
-.zd-tb button.on { background: #EFEFD8; color: var(--olive); }
-.zd-tb button:disabled { color: #B9B9BF; font-size: 10px; cursor: default; }
-.zd-tb .cnt { position: absolute; top: 4px; right: 6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--olive); color: #fff; font-size: 9px; display: grid; place-items: center; padding: 0 3px; }
-.zd-srch { position: absolute; z-index: 20; left: 8px; top: 4px; right: 8px; max-width: 440px; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 10px; background: #fff; border: 1px solid var(--olive); border-radius: 4px; box-shadow: var(--pop); }
-.zd-srch input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 13px; }
-.zd-srch .chip { height: 22px; padding: 0 4px 0 8px; border-radius: 11px; background: var(--subtle); font-size: 11px; display: inline-flex; align-items: center; gap: 2px; }
-.zd-srch .chip .ms { font-size: 14px; color: var(--t3); }
-.dk-b { flex: 1; min-height: 0; overflow: auto; background: #fff; position: relative; }
-.gt { position: relative; min-width: 100%; font-size: 12px; }
-.g-head { position: sticky; top: 0; z-index: 4; display: flex; height: 36px; background: #fff; border-bottom: 1px solid #E7E7EE; }
-.lcol { position: sticky; left: 0; z-index: 3; flex: none; display: flex; align-items: center; background: inherit; border-right: 1px solid #E7E7EE; }
-.g-head .lcol { background: #fff; color: #54545D; }
-.g-head .xc, .gr .xc { width: 96px; flex: none; padding: 0 8px; border-left: 1px solid #F0F0F1; height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t2); }
-.cbc { width: 36px; flex: none; display: grid; place-items: center; }
-.tl-h { position: relative; height: 36px; }
-.tl-h .m { position: absolute; top: 0; height: 18px; font-size: 10px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; color: #54545D; text-align: center; border-left: 1px solid #E7E7EE; white-space: nowrap; overflow: hidden; line-height: 18px; }
-.tl-h .d { position: absolute; top: 18px; height: 18px; font-size: 9px; color: #7C7B8B; text-align: center; border-left: 1px solid #F0F0F1; border-top: 1px solid #E7E7EE; line-height: 17px; overflow: hidden; }
-.gsec { display: flex; height: 32px; background: #fff; border-bottom: 1px solid #E7E7EE; cursor: pointer; }
-.gsec .lcol { gap: 4px; padding-left: 36px; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #262633; background: #fff; }
-.gsec .lcol .n { font-weight: 400; letter-spacing: 0; color: #54545D; margin-left: 4px; }
-.gsec .ms { font-size: 18px; transition: transform .15s; } .gsec.closed .ms { transform: rotate(-90deg); }
-.gr { display: flex; height: 32px; border-bottom: 1px solid #F0F0F1; background: #fff; position: relative; }
-.gr.on { background: #FFFCE6; } .gr:hover { background: #FAFAF4; } .gr.on:hover { background: #FBF7D9; }
-.gr.sel { box-shadow: inset 3px 0 0 var(--olive); }
-.gr[draggable="true"] .lcol { cursor: grab; }
-.gr .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding-right: 8px; color: #262633; }
-.gr .nm .tw { width: 18px; flex: none; display: grid; place-items: center; color: #54545D; } .gr .nm .tw .ms { font-size: 18px; transition: transform .15s; } .gr .nm .tw.closed .ms { transform: rotate(-90deg); }
-.gr .nm.par b { font-weight: 500; }
-.gr .oz { font-size: 10px; color: var(--t3); background: var(--subtle); border-radius: 8px; padding: 1px 6px; display: inline-flex; gap: 2px; align-items: center; flex: none; margin-left: 4px; } .gr .oz .ms { font-size: 12px; }
-.tr { position: relative; flex: none; }
-.bar { position: absolute; top: 8px; height: 16px; border-radius: 3px; overflow: hidden; font-size: 10px; color: #fff; line-height: 16px; padding-left: 6px; white-space: nowrap; }
-.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(0,0,0,.18); } .bar span { position: relative; }
-.bar.st-ip { background: #6E9FE8; } .bar.st-done { background: #81C784; } .bar.st-ns { background: #BEBEC2; } .bar.out { opacity: .45; }
-.zband { position: absolute; top: 36px; bottom: 0; background: rgba(150,147,0,.07); border-left: 1px dashed rgba(150,147,0,.6); border-right: 1px dashed rgba(150,147,0,.6); pointer-events: none; z-index: 1; }
-.today { position: absolute; top: 36px; bottom: 0; width: 0; border-left: 2px solid var(--red); z-index: 1; pointer-events: none; }
-.dk-empty { padding: 24px 16px; color: var(--t3); position: sticky; left: 0; }
-.zd-f { height: 56px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px; background: #fff; border-top: 1px solid #E7E7EE; }
-.zd-f .rs { height: 36px; padding: 0 8px; color: var(--olive); font-size: 14px; font-weight: 600; letter-spacing: 1.25px; border-radius: 4px; } .zd-f .rs:disabled { color: #B9B9BF; }
-.zd-f .sv { height: 36px; padding: 0 16px; border-radius: 4px; background: var(--olive); color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 1.25px; text-transform: uppercase; }
-.zd-f .sv:disabled { background: rgba(0,0,0,.1); color: rgba(0,0,0,.33); }
 /* status bar */
 .sbar { height: 24px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #fff; border-top: 1px solid var(--line); color: var(--t2); font-size: 11px; white-space: nowrap; overflow: hidden; z-index: 3; }
 .sbar span { display: flex; align-items: center; gap: 4px; }
 .sbar .ms { font-size: 14px; color: var(--t3); }
 .sbar button { display: flex; align-items: center; gap: 4px; color: var(--t2); }
 .sbar button:hover { color: var(--olive-600); }
-.dragghost { position: fixed; z-index: 140; pointer-events: none; background: var(--raisin); color: #fff; padding: 6px 10px; border-radius: 4px; box-shadow: var(--pop); font-size: 12px; display: flex; align-items: center; gap: 6px; }
 .pop { position: fixed; z-index: 110; background: #fff; border-radius: 6px; box-shadow: var(--menu); width: 280px; max-height: 420px; display: flex; flex-direction: column; }
 .pop-h { height: 40px; display: flex; align-items: center; padding: 0 8px 0 12px; font-weight: 500; border-bottom: 1px solid var(--line-2); }
 .pop-b { overflow: auto; padding: 4px 0; }
@@ -305,13 +252,15 @@ select.inp { padding-right: 4px; }
 .note .x { position: absolute; right: 2px; top: 2px; }
 .note.mini { width: auto; padding: 6px 12px; cursor: pointer; } .note.mini ul, .note.mini .x { display: none; }
 
+#opt > * { flex-shrink: 0; } #opt { overflow-x: auto; scrollbar-width: none; }
 .sdet { flex: 1; min-height: 0; position: relative; } .sdet[hidden], .wrow.off { display: none; }
 /* narrow windows: panels lie over the plan, the icon rail always stays */
 .wrow { position: relative; }
 @media (max-width: 900px) {
   .wh { height: auto; flex-wrap: wrap; padding: 6px 8px; row-gap: 6px; } .modes { position: static; transform: none; order: 9; width: 100%; justify-content: center; gap: 4px; } .modes .pill { padding: 0 12px; font-size: 13px; }
+  .tools { width: 44px; } .tool { width: 36px; height: 36px; } .opt { overflow-x: auto; scrollbar-width: none; } .opt > * { flex: none; }
   .dp { position: absolute; right: 48px; top: 0; bottom: 0; z-index: 7; max-width: calc(100% - 48px); box-shadow: -4px 0 12px rgba(0,0,0,.14); }
-  .lp { position: absolute; left: 0; top: 0; bottom: 0; z-index: 6; max-width: calc(100% - 48px); box-shadow: 4px 0 12px rgba(0,0,0,.14); }
+  .lp { position: absolute; left: 44px; top: 0; bottom: 0; z-index: 6; max-width: calc(100% - 92px); box-shadow: 4px 0 12px rgba(0,0,0,.14); }
   .sbar span:last-child { display: none; } .tbar { gap: 8px; } .tb-e { display: none; }
   .saved { display: none; } .fmeta { display: none; }
 }
@@ -337,6 +286,7 @@ select.inp { padding-right: 4px; }
         </div>
         <div class="sdet" id="sdet" hidden></div>
         <div class="wrow">
+          <div class="tools" id="tools"></div>
           <aside class="lp" id="lp">
             <div class="lp-h" id="lph"></div>
             <div class="lp-tools"><label class="search"><span class="ms s18">search</span><input id="zq" placeholder="Search zones"></label></div>
@@ -345,13 +295,13 @@ select.inp { padding-right: 4px; }
             <div class="lp-rz" id="lpRz" title="Drag to resize · double-click to reset"></div>
           </aside>
           <div class="cc">
+            <div class="opt" id="opt"></div>
             <div class="mid">
               <div class="canvas" id="canvas">
                 <div class="stage" id="stage"><canvas id="plan" width="702" height="696"></canvas><svg id="svg" viewBox="0 0 702 696"></svg></div>
                 <button class="lp-t" id="lpT"><span class="ms"></span></button>
                 <div class="ctx" id="ctx" hidden></div>
-                <div class="dbar" id="dbar" hidden></div><div class="drawhint" id="drawhint" hidden></div>
-                <div class="zoomc ptr" id="ptr"><button data-t="select" title="Select (V)"><span class="ms s18">near_me</span></button><button data-t="pan" title="Move the plan (H)"><span class="ms s18">pan_tool</span></button></div>
+                <div class="drawhint" id="drawhint" hidden></div>
                 <div class="zoomc"><button id="zin" title="Zoom in"><span class="ms s18">add</span></button><button id="zout" title="Zoom out"><span class="ms s18">remove</span></button><span id="zpct">100%</span><button id="zfit" title="Fit to screen"><span class="ms s18">fit_screen</span></button><button id="zfull" title="Full screen"><span class="ms s18">fullscreen</span></button></div>
               </div>
             </div>
@@ -391,9 +341,10 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 
-<script src="data.js?v=28"></script>
-<script src="shell.js?v=28"></script>
-<script src="sites.js?v=28"></script>
+<script src="data.js?v=29"></script>
+<script src="shell.js?v=29"></script>
+<script src="sites.js?v=29"></script>
+<script src="link.js?v=29"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -452,7 +403,7 @@ $('#back').onclick = toSites;
 const shown = z => !S.hidden.has(z.id) && layers.find(l => l.id === z.layer)?.visible !== false && (!S.typeFilter || S.typeFilter.has(z.id));
 function setTask(m) {
   if (m === 'site') { S.det = true; poly = null; if (DRAW.includes(S.tool)) S.tool = 'select'; return renderAll(); }
-  S.mode = m; S.actSel = null; S.act = null; S.draw = m === 'edit'; S.det = false; // drawing toolbar and Edit zones always open together
+  S.mode = m; S.actSel = null; S.act = null; S.draw = m === 'edit'; S.det = false; // drawing tools come with Edit zones; the rail icon shows / hides them any time
   if (m !== 'view' && !zone(S.sel)) { const z = zones.find(q => q.id === S.last && shown(q)) || zones.filter(shown).sort((a, b) => a.no - b.no)[0]; if (z) { S.sel = z.id; S.multi = z.shapes.length > 1; } }
   S.pane = m === 'link' ? 'acts' : m === 'edit' || zone(S.sel) ? 'props' : null;
   if (!S.draw) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; }
@@ -488,7 +439,7 @@ $('#floorMenu').onclick = e => openMenu(e.currentTarget, [
 // ---------- right rail: one panel at a time, opens to the left of the rail ----------
 function setPane(p) {
   S.act = p;
-  if (p === 'shapes') { setTask(EDIT() ? 'view' : 'edit'); S.act = 'shapes'; return rail(); } // Drawing Tool and Edit zones are one thing
+  if (p === 'shapes') { S.draw = !S.draw; if (!S.draw && DRAW.includes(S.tool)) { S.tool = 'select'; poly = null; } }
   else if (p === 'time') { S.tl.on = !S.tl.on; S.tl.open = false; }
   else S.pane = S.pane === p ? null : p;
   renderAll(); requestAnimationFrame(() => placeCtx());
@@ -586,25 +537,54 @@ function llist() {
 }
 const shapeLayer = () => layers.find(l => l.id === S.layer && l.kind === 'shape') || layers.find(l => l.id === 'LB'); // zones always go on a shape layer
 
-// ---------- drawing toolbar: comes with Edit zones, same bar as live ----------
+// ---------- tools + options bar ----------
+const TOOLS = [['select', 'Select & move', 'V', '<span class="ms">near_me</span>'], ['pan', 'Pan', 'H', '<span class="ms">pan_tool</span>'], '-',
+  ['rect', 'Rectangle', 'R', DICON.rect], ['circle', 'Circle', 'C', DICON.circle],
+  ['poly', 'Polygon', 'P', DICON.poly], ['arrow', 'Arrow', 'A', DICON.arrow]];
 const DRAW = ['rect', 'circle', 'poly', 'arrow'];
+function tools() {
+  const list = S.draw ? TOOLS : TOOLS.filter(t => t !== '-' && !DRAW.includes(t[0]));
+  $('#tools').innerHTML = list.filter((t, i, a) => !(t === '-' && a[i - 1] === '-')).map(t => t === '-' ? '<div class="tsep"></div>' : t[0] === 'color'
+    ? `<button class="tool" data-t="color" ${EDIT() ? '' : 'disabled'} data-tip="${t[1]}"><span class="sw-c" style="background:${S.fill}"></span></button>`
+    : `<button class="tool${S.tool === t[0] ? ' on' : ''}" data-t="${t[0]}" data-tip="${t[1]}" data-k="${t[2]}" >${t[3]}</button>`).join('');
+}
+$('#tools').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || b.disabled) return;
+  if (b.dataset.t === 'color') return colorMenu(b);
+  setTool(b.dataset.t); };
 const COLORS = ['#4295FF', '#808080', '#9E4BFF', '#C2185B', '#F2994A', '#47A23A', '#FFE71B', '#D82034'];
-const recolor = () => EDIT() && (!DRAW.includes(S.tool) || S.multi) && zone(S.sel) || null; // colour belongs to the picked zone, or to the next new one while drawing
-function colorMenu(b) { openMenu(b, COLORS.map(c => ({ label: c, icon: (recolor()?.color || S.fill) === c ? 'check' : 'circle', do: () => { S.fill = c; const z = recolor(); if (z) { z.color = c; commit(); } else renderAll(); } }))); $$('.menu .mi .ms').forEach((m, i) => m.style.color = COLORS[i]); }
-function setTool(t) { if (DRAW.includes(t) && !EDIT()) setTask('edit'); S.tool = t; poly = null; renderAll(); }
-$('#ptr').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTool(b.dataset.t); };
-function dbar() {
-  $$('#ptr button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tool));
-  const z = recolor(), l = shapeLayer(), el = $('#dbar'), pc = () => (S.border - 1) / 11 * 100 + '%'; el.hidden = !S.draw; if (!S.draw) return;
-  const d = (k, tip) => `<button class="dbt${S.tool === k ? ' on' : ''}" data-tool="${k}" data-tipb="${tip}" aria-label="${tip}">${DICON[k]}</button>`;
-  el.innerHTML = `<button class="lay" id="dL" data-tipb="New zones go on this layer">${esc(l.name)}</button><span class="vsep"></span><button class="dbt" id="dC" data-tipb="Select Color" aria-label="Select Color"><i class="col" style="background:${z ? z.color : S.fill}"></i></button>`
-    + d('arrow', 'Arrow Tool') + d('poly', 'Polygon Tool') + d('circle', 'Circle Tool') + d('rect', 'Rectangle Tool')
-    + `<span class="vsep"></span><button class="sty" id="dS">${S.style}<span class="ms">arrow_drop_down</span></button><span class="vsep"></span><label>Border: <input type="range" min="1" max="12" value="${S.border}" id="dB" style="--p:${pc()}"><b>${S.border}px</b></label>`;
-  $('#dL').onclick = e => openMenu(e.currentTarget, layers.filter(x => x.kind === 'shape').map(x => ({ label: x.name + (x.locked ? ' (locked)' : ''), icon: x === l ? 'check' : 'category', do: () => { S.layer = x.id; renderAll(); } })));
-  $('#dC').onclick = e => colorMenu(e.currentTarget);
-  $('#dS').onclick = e => openMenu(e.currentTarget, ['Solid', 'Hatched', 'Outline'].map(v => ({ label: v, icon: S.style === v ? 'check' : '', do: () => { S.style = v; renderAll(); } })));
-  $('#dB').oninput = e => { S.border = +e.target.value; e.target.style.setProperty('--p', pc()); e.target.nextElementSibling.textContent = S.border + 'px'; drawSvg(); };
-  $$('[data-tool]', el).forEach(b => b.onclick = () => setTool(b.dataset.tool));
+function colorMenu(b) { openMenu(b, COLORS.map(c => ({ label: c, icon: S.fill === c ? 'check' : 'circle', do: () => { S.fill = c; const z = zone(S.sel); if (z && EDIT()) { z.color = c; commit(); } else renderAll(); } }))); $$('.menu .mi .ms').forEach((m, i) => m.style.color = COLORS[i]); }
+function setTool(t) { if (DRAW.includes(t)) { S.draw = true; S.act = 'shapes'; } S.tool = t; poly = null; renderAll(); }
+let tipEl;
+$('#tools').onmouseover = e => { const b = e.target.closest('[data-tip]'); tipEl?.remove(); if (!b) return; const r = b.getBoundingClientRect(); tipEl = document.createElement('div'); tipEl.className = 'tip';
+  tipEl.innerHTML = esc(b.dataset.tip) + (b.dataset.k ? `<kbd>${b.dataset.k}</kbd>` : ''); tipEl.style.left = r.right + 8 + 'px'; tipEl.style.top = r.top + 8 + 'px'; document.body.appendChild(tipEl); };
+$('#tools').onmouseleave = () => tipEl?.remove();
+function opt() {
+  const z = zone(S.sel), L = shapeLayer();
+  $('#opt').style.display = S.draw ? 'flex' : 'none';
+  let h = '';
+  if (DRAW.includes(S.tool)) {
+    h = `<span class="lbl">${{ rect: 'Rectangle', circle: 'Circle', poly: 'Polygon', arrow: 'Arrow' }[S.tool]}</span><span class="vsep"></span>
+      <span class="lbl">Layer</span><button class="dd" id="oLayer">${esc(L ? L.name : '–')}<span class="ms">expand_more</span></button>
+      <span class="lbl">Fill</span><button class="dd" id="oFill"><span class="sw-c" style="background:${S.fill};width:16px;height:16px"></span><span class="ms">expand_more</span></button>
+      <button class="dd" id="oStyle">${S.style}<span class="ms">expand_more</span></button>
+      <span class="rng">Border <input type="range" min="1" max="12" value="${S.border}" id="oBorder"><b id="oBv">${S.border}px</b></span>
+      ${z && S.multi ? `<span class="vsep"></span><span class="hintx"><span class="ms">add_circle</span>Adds a shape to “${esc(z.name)}”</span>` : ''}`;
+  } else if (z && EDIT()) {
+    h = `<span class="no" style="width:20px;height:20px;border-radius:50%;background:${z.color};color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700">${z.no}</span><b style="font-weight:500">${esc(z.name)}</b>
+      <span class="muted">${esc(layers.find(l => l.id === z.layer)?.name || '')}</span><span class="vsep"></span>
+      ${EDIT() ? `<span class="lbl">Fill</span><button class="dd" id="oFill"><span class="sw-c" style="background:${z.color};width:16px;height:16px"></span><span class="ms">expand_more</span></button>
+      <button class="dd" id="oStyle">${S.style}<span class="ms">expand_more</span></button>
+      <span class="rng">Border <input type="range" min="1" max="12" value="${S.border}" id="oBorder"><b id="oBv">${S.border}px</b></span>` : '<span class="hintx"><span class="ms">visibility</span>View mode · switch to Edit to change shapes and fields</span>'}`;
+  } else {
+    h = `<span class="hintx"><span class="ms">near_me</span>${EDIT() ? 'Select a zone to edit it, or pick a shape on the left to draw a new one.' : 'Pick a shape on the left and draw a new zone.'}</span>
+      <span class="sp"></span><span class="lbl">Active layer</span><button class="dd" id="oLayer">${esc(L ? L.name : '–')}<span class="ms">expand_more</span></button>`;
+  }
+  $('#opt').innerHTML = h;
+  $('#oLayer') && ($('#oLayer').onclick = e => openMenu(e.currentTarget, layers.filter(l => l.kind === 'shape').map(l => ({ label: l.name + (l.locked ? ' (locked)' : ''), icon: l === L ? 'check' : 'category', do: () => { S.layer = l.id; renderAll(); } }))));
+  $('#oFill') && ($('#oFill').onclick = e => colorMenu(e.currentTarget));
+  $('#oStyle') && ($('#oStyle').onclick = e => openMenu(e.currentTarget, ['Solid', 'Hatched', 'Outline'].map(v => ({ label: v, icon: S.style === v ? 'check' : '', do: () => { S.style = v; renderAll(); } }))));
+  $('#oBorder') && ($('#oBorder').oninput = e => { S.border = +e.target.value; $('#oBv').textContent = S.border + 'px'; drawSvg(); });
+  $$('[data-multi]').forEach(r => r.onclick = () => { S.multi = r.dataset.multi === '1'; if (S.multi) toast('Multi shape: draw more shapes for this zone', 'add_circle'); renderAll(); });
 }
 
 // ---------- canvas ----------
@@ -655,7 +635,7 @@ function drawSvg() {
 const pt = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [Math.round(q.x), Math.round(q.y)]; };
 let drag = null, poly = null, cursor = [0, 0];
 cv.addEventListener('mousedown', e => {
-  if (e.button !== 0 || e.target.closest('.ctx,.zoomc,.drawhint,.dbar,.lp-t')) return;
+  if (e.button !== 0 || e.target.closest('.ctx,.zoomc,.drawhint')) return;
   const p = pt(e);
   if (S.tool === 'pan' || e.altKey) { drag = { k: 'pan', x: e.clientX, y: e.clientY, tx: S.tx, ty: S.ty }; cv.classList.add('panning'); return; }
   if (DRAW.includes(S.tool)) {
@@ -736,18 +716,12 @@ function props() {
   const colBtn = `<button class="ibtn rp-col" data-close title="Close panel"><span class="ms s18">close</span></button>`;
   const a = acts.find(x => x.id === S.actSel), z = zone(S.sel);
   if (a) {
-    $('#rph').innerHTML = `<button class="ibtn" id="aBack" title="Back to the activity list"><span class="ms s18">arrow_back</span></button><span class="t"><b class="ell">${esc(a.name)}</b><small>Activity · ${a.status}</small></span>${colBtn}`;
+    const [hd, bd] = actHtml(a, z, { acts, zone, sec, site: SITE, bld: BLD, floor: FLOOR });
+    $('#rph').innerHTML = hd + colBtn;
     $('#aBack').onclick = () => { S.actSel = null; S.pane = 'acts'; renderAll(); };
-    const par = acts.find(x => x.id === a.parent);
-    $('#rpb').innerHTML = sec('aLink', 'Linked zones', `<div class="chiprow">${a.zones.map(id => { const q = zone(id); return q ? `<span class="zchip"><span class="no" style="background:${q.color}">${q.no}</span>${esc(q.name)}<button data-unlink="${id}" title="Unlink"><span class="ms">close</span></button></span>` : ''; }).join('') || '<span class="muted">Not linked to a zone on this floor</span>'}</div>
-        ${z ? `<button class="obtn" id="aToggle"><span class="ms s18">${a.zones.includes(z.id) ? 'link_off' : 'link'}</span>${a.zones.includes(z.id) ? 'Unlink from' : 'Link to'} “${esc(z.name)}”</button>` : ''}
-        <div class="infol"><span class="ms">drag_indicator</span>Tip: drag the activity from the list onto any zone.</div>`, a.zones.length)
-      + sec('aInfo', 'Task info', `<dl class="kv"><dt>Start</dt><dd>${fmt(a.start)}</dd><dt>End</dt><dd>${fmt(a.end)}</dd><dt>Duration</dt><dd>${days(a.start, a.end) + 1} days</dd><dt>Progress</dt><dd>${a.progress}%</dd><dt>Status</dt><dd>${a.status}</dd>
-        <dt>Organisation</dt><dd>${esc(a.org || '—')}</dd><dt>Discipline</dt><dd>${esc(a.discipline || '—')}</dd>${par ? `<dt>Parent</dt><dd>${esc(par.name)}</dd>` : ''}</dl>`)
-      + sec('aLoc', 'Location', `<dl class="kv"><dt>Site</dt><dd>${esc(SITE.name)}</dd><dt>Building</dt><dd>${esc(BLD?.name || '')}</dd><dt>Floor</dt><dd>${esc(FLOOR.name)}</dd></dl>`)
-      + `<div style="padding:12px"><button class="tbtn"><span class="ms s18">open_in_new</span>Jump to activity in Planning</button></div>`;
+    $('#rpb').innerHTML = bd;
   } else if (z) {
-    $('#rptabs').hidden = false; $('#rptabs').innerHTML = zdTabs(z, 'details');
+    $('#rptabs').hidden = false; $('#rptabs').innerHTML = zdTabs(z, 'details', linked(z.id).length);
     const E = EDIT(), lk = linked(z.id), wkEnd = weekend(z.end), wkStart = weekend(z.start);
     const actRange = lk.length ? [lk.reduce((m, x) => x.start < m ? x.start : m, '9999'), lk.reduce((m, x) => x.end > m ? x.end : m, '0000')] : null;
     const inp = (id, v, ph = '', max = 50) => E ? `<input class="inp" id="${id}" value="${esc(v)}" placeholder="${ph}" maxlength="${max}">` : ro(v);
@@ -791,7 +765,7 @@ function props() {
     $('#rph').innerHTML = `<span class="ms" style="color:var(--t3)">layers</span><span class="t"><b class="ell">${esc(FLOOR.name)}</b><small>Floor · ${esc(BLD?.name || '')}</small></span>${colBtn}`;
     $('#rpb').innerHTML = sec('fInfo', 'Floor', `<dl class="kv"><dt>Site</dt><dd>${esc(SITE.name)}</dd><dt>Building</dt><dd>${esc(BLD?.name || '')}</dd><dt>Zones</dt><dd>${zones.length}</dd><dt>Layers</dt><dd>${layers.length}</dd>
         <dt>Linked activities</dt><dd>${acts.filter(x => x.zones.length).length}</dd></dl>`)
-      + `<div class="empty-p"><span class="ms">${EDIT() ? 'draw' : 'touch_app'}</span>${EDIT() ? (zones.length ? 'Click a zone to edit it, or pick a shape in the toolbar to draw a new one.' : 'No zones yet. Pick a shape in the toolbar and draw the first one.') : 'Click a zone on the plan or in the list.'}</div>`;
+      + `<div class="empty-p"><span class="ms">${EDIT() ? 'draw' : 'touch_app'}</span>${EDIT() ? (zones.length ? 'Click a zone to edit it, or pick a shape on the left to draw a new one.' : 'No zones yet. Pick a shape on the left and draw the first one.') : 'Click a zone on the plan or in the list.'}</div>`;
   }
   $$('#rpb [data-sec] > .sec-h').forEach(h => h.onclick = () => { const id = h.parentNode.dataset.sec; S.secClosed.has(id) ? S.secClosed.delete(id) : S.secClosed.add(id); h.parentNode.classList.toggle('closed'); });
   $$('#rpb [data-unlink]').forEach(b => b.onclick = () => { a.zones = a.zones.filter(x => x !== b.dataset.unlink); commit(); });
@@ -820,123 +794,9 @@ function bindZoneForm(z) {
 }
 
 // ---------- activities dock ----------
-const ORIGIN = '2026-01-01', END = '2029-06-30';
-const PX = { year: .5, quarter: 1.6, month: 14, week: 30 };
-const SCALES = [['year', 'Yearly'], ['quarter', 'Quarterly'], ['month', 'Monthly'], ['week', 'Weekly'], ['project', 'Project duration']];
-const LCOLS = [['discipline', 'Discipline'], ['org', 'Company'], ['zones', 'Zones']];
-const pxd = () => S.scale === 'project' ? Math.max(.2, (($('#dkb')?.clientWidth || 600) - lw() - 8) / days(ORIGIN, END)) : PX[S.scale];
-const xOf = d => days(ORIGIN, d) * pxd();
-const lw = () => 280 + S.cols.size * 96;
-function toggleLink(aid, zid) { const a = acts.find(x => x.id === aid); a.zones.includes(zid) ? a.zones = a.zones.filter(x => x !== zid) : a.zones.push(zid); commit(); }
-// tabs shared by the Details panel and the Link activity panel (live: Baustelle | Verknüpfung Aktivität n)
-function zdTabs(z, on) { return `<button class="${on === 'details' ? 'on' : ''}" data-zt="props">Details</button><button class="${on === 'link' ? 'on' : ''}" data-zt="acts">Link activity${z ? `<span class="bdg">${linked(z.id).length}</span>` : ''}</button>`; }
-document.addEventListener('click', e => { const t = e.target.closest('[data-zt]'); if (t && S.pane !== t.dataset.zt) setTask(t.dataset.zt === 'acts' ? 'link' : 'edit'); });
-function dock() {
-  const z = zone(S.sel), dirty = snapshot() !== saved;
-  $('#dkh').innerHTML = z ? `<span class="no" style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;background:${z.color}">${z.no}</span><h2 class="ell" style="margin-left:6px">${esc(z.name || 'Untitled zone')}</h2>
-      <button class="ibtn" id="dkEdit" title="Edit zone"><span class="ms s18">edit</span></button><button class="ibtn" data-close title="Close"><span class="ms s18">close</span></button>`
-    : `<h2>Link activity</h2><button class="ibtn" data-close title="Close"><span class="ms s18">close</span></button>`;
-  $('#dktabs').hidden = !z; $('#dktabs').innerHTML = z ? zdTabs(z, 'link') : '';
-  const nf = (S.aflt.within ? 1 : 0) + (S.aflt.notlinked ? 1 : 0) + (S.aq ? 1 : 0);
-  const B = (id, ic, lb, o = {}) => `<button id="${id}"${o.on ? ' class="on"' : ''}${o.dis ? ' disabled' : ''} title="${o.tip || lb}"><span class="ms">${ic}</span><span class="lb">${lb}${o.dd ? '<span class="ms">arrow_drop_down</span>' : ''}</span>${o.cnt ? `<i class="cnt">${o.cnt}</i>` : ''}</button>`;
-  $('#dktb').innerHTML = `<div class="g">${B('tbS', 'search', 'Search', { on: S.srch || nf, cnt: nf || '' })}</div>
-    <div class="g">${B('tbScale', 'calendar_month', SCALES.find(x => x[0] === S.scale)[1], { dd: 1, tip: 'Time scale' })}</div>
-    <div class="g">${B('tbSort', 'sort', 'Sort by', { dd: 1 })}</div><div class="g">${B('tbGroup', 'workspaces', 'Group', { dd: 1, on: S.group !== 'none' })}</div>
-    <div class="g">${B('tbCol', 'view_column', 'Column', { dd: 1, on: S.cols.size })}</div><div class="g">${B('tbView', 'visibility', 'View', { dd: 1 })}</div>
-    <div class="g">${B('tbFit', 'aspect_ratio', 'Fit timeline', { dis: !z, tip: z ? 'Show the zone dates' : 'Select a zone first' })}</div>
-    <div class="g">${B('tbFile', 'swap_vert', 'File', { dd: 1 })}</div><div class="g">${B('tbMore', 'more_horiz', 'More', { dd: 1 })}</div>`;
-  $('#dkf').innerHTML = `<button class="rs" id="dkReset"${dirty ? '' : ' disabled'}>Reset</button><button class="sv" id="dkSave"${dirty ? '' : ' disabled'}>Save</button>`;
-  $('#dkReset').onclick = () => discard(); $('#dkSave').onclick = () => save();
-  $('#dkEdit') && ($('#dkEdit').onclick = () => setTask('edit'));
-  $('#tbS').onclick = () => { S.srch = !S.srch; dock(); if (S.srch) setTimeout(() => $('#aq')?.focus(), 0); };
-  const radio = (cur, list, set) => list.map(([k, t]) => ({ label: t, icon: cur === k ? 'check' : '', do: () => { set(k); dock(); scrollToday(); } }));
-  $('#tbScale').onclick = e => openMenu(e.currentTarget, radio(S.scale, SCALES, k => S.scale = k));
-  $('#tbSort').onclick = e => openMenu(e.currentTarget, radio(S.sortBy, [['tree', 'Planning order'], ['name', 'Name A–Z'], ['start', 'Start date'], ['end', 'End date']], k => S.sortBy = k));
-  $('#tbGroup').onclick = e => openMenu(e.currentTarget, radio(S.group, [['none', 'No group (activity tree)'], ['discipline', 'Discipline'], ['org', 'Company'], ['status', 'Status']], k => S.group = k));
-  $('#tbCol').onclick = e => openMenu(e.currentTarget, LCOLS.map(([k, t]) => ({ label: t, icon: S.cols.has(k) ? 'check_box' : 'check_box_outline_blank', do: () => { S.cols.has(k) ? S.cols.delete(k) : S.cols.add(k); dock(); } })));
-  $('#tbView').onclick = e => openMenu(e.currentTarget, radio(S.view, [['both', 'List and timeline'], ['list', 'List only']], k => S.view = k));
-  $('#tbFit').onclick = () => { if (!z) return; const W = $('#dkb').clientWidth - lw() - 24, d = days(z.start, z.end) + 1, best = SCALES.map(x => x[0]).filter(k => PX[k]).sort((a, b) => PX[b] - PX[a]).find(k => d * PX[k] <= W) || 'year'; S.scale = best; dock(); scrollToday(); };
-  $('#tbFile').onclick = e => openMenu(e.currentTarget, [{ label: 'Export Excel', icon: 'table_view', do: () => toast('Excel export downloads (as live)', 'file_download') }, { label: 'Export PDF', icon: 'picture_as_pdf', do: () => toast('PDF export downloads (as live)', 'file_download') }]);
-  $('#tbMore').onclick = e => openMenu(e.currentTarget, [{ label: 'Refresh data', icon: 'sync', do: () => toast('Activities refreshed from Planning', 'sync') }, { label: 'Last updated ' + fmt(TODAY), icon: 'info' }, '-',
-    { label: 'Only within zone dates', icon: S.aflt.within ? 'check_box' : 'check_box_outline_blank', do: () => { if (!z) return toast('Select a zone first', 'info'); S.aflt.within = !S.aflt.within; dock(); } },
-    { label: 'Only not linked to any zone', icon: S.aflt.notlinked ? 'check_box' : 'check_box_outline_blank', do: () => { S.aflt.notlinked = !S.aflt.notlinked; dock(); } }]);
-  gantt();
-}
-function gantt() {
-  const z = zone(S.sel), q = S.aq.trim().toLowerCase(), list = S.view === 'list', W = list ? 0 : xOf(END), L = lw();
-  const kids = id => acts.filter(a => a.parent === id);
-  const pass = a => (!q || a.name.toLowerCase().includes(q)) && (!S.aflt.notlinked || !a.zones.length) && (!S.aflt.within || !z || (a.start <= z.end && a.end >= z.start));
-  const passT = a => pass(a) || kids(a.id).some(passT);
-  const srt = arr => S.sortBy === 'name' ? arr.sort((a, b) => a.name.localeCompare(b.name)) : S.sortBy === 'start' ? arr.sort((a, b) => a.start.localeCompare(b.start)) : S.sortBy === 'end' ? arr.sort((a, b) => a.end.localeCompare(b.end)) : arr;
-  const xc = a => [...S.cols].map(k => `<span class="xc" title="${esc(k === 'zones' ? a.zones.map(id => zone(id)?.name).join(', ') : a[k] || '')}">${k === 'zones' ? (a.zones.map(id => zone(id)?.no).filter(Boolean).join(', ') || '—') : esc(a[k] || '—')}</span>`).join('');
-  const row = (a, depth, tree) => {
-    const on = z && a.zones.includes(z.id), oth = a.zones.filter(x => !z || x !== z.id), hasK = tree && kids(a.id).length, cl = S.closed.has(a.id);
-    const st = a.status === 'Completed' ? 'st-done' : a.status === 'Not Started' ? 'st-ns' : 'st-ip', out = z && (a.end < z.start || a.start > z.end);
-    return `<div class="gr${on ? ' on' : ''}${S.actSel === a.id ? ' sel' : ''}" data-a="${a.id}" draggable="${CANLINK()}" title="${CANLINK() ? 'Drag onto any zone on the plan to link' : ''}">
-      <div class="lcol" style="width:${L}px"><span class="cbc">${z ? `<span class="cb${on ? ' on' : ''}" data-cb></span>` : ''}</span>
-        <span class="nm${hasK ? ' par' : ''}"><span style="width:${depth * 16}px;flex:none"></span><span class="tw${cl ? ' closed' : ''}" ${hasK ? 'data-tw' : ''}>${hasK ? '<span class="ms">expand_more</span>' : ''}</span><b class="ell" style="font-weight:400" title="${esc(a.name)}">${esc(a.name)}</b>
-        ${oth.length && !S.cols.has('zones') ? `<span class="oz" title="Also linked to ${oth.map(id => zone(id)?.name).join(', ')}"><span class="ms">link</span>${oth.map(id => zone(id)?.no).join(', ')}</span>` : ''}</span>${xc(a)}</div>
-      ${list ? '' : `<div class="tr" style="width:${W}px"><div class="bar ${st}${out ? ' out' : ''}" style="left:${xOf(a.start)}px;width:${Math.max(4, xOf(a.end) - xOf(a.start))}px" title="${esc(a.name)} · ${fmt(a.start)} – ${fmt(a.end)} · ${a.progress}%"><i style="width:${a.progress}%"></i><span>${a.progress}%</span></div></div>`}</div>`;
-  };
-  const treeRows = (parent, depth) => srt(acts.filter(a => a.parent === parent && passT(a))).map(a => row(a, depth, true) + (S.closed.has(a.id) ? '' : treeRows(a.id, depth + 1))).join('');
-  const secH = (id, t, n) => `<div class="gsec${S.closed.has(id) ? ' closed' : ''}" data-sec="${id}"><div class="lcol" style="width:${L}px"><span class="ms">expand_more</span>${t}<span class="n">${n}</span></div>${list ? '' : `<div style="width:${W}px"></div>`}</div>`;
-  let body = '';
-  const lk = z ? srt(acts.filter(a => a.zones.includes(z.id) && pass(a))) : [];
-  if (z) body += secH('s-linked', 'Linked to this zone', lk.length) + (S.closed.has('s-linked') ? '' : lk.map(a => row(a, 0, false)).join(''));
-  const other = acts.filter(a => pass(a) && (!z || !a.zones.includes(z.id)));
-  if (S.group === 'none') body += secH('s-all', z ? 'Other activities' : 'All activities', other.length) + (S.closed.has('s-all') ? '' : treeRows(null, 0));
-  else { const key = S.group; const groups = [...new Set(acts.filter(pass).map(a => a[key] || '—'))].sort();
-    body += groups.map(g => { const r = srt(acts.filter(a => pass(a) && (a[key] || '—') === g)); return secH('g-' + g, esc(g), r.length) + (S.closed.has('g-' + g) ? '' : r.map(a => row(a, 0, false)).join('')); }).join(''); }
-  // timeline header: top = month (or year), bottom = days (or months)
-  let top = '', bot = '';
-  if (!list) {
-    const fine = pxd() >= 8, mid = pxd() >= 1.2;
-    let d = new Date(ORIGIN + 'T00:00:00Z');
-    while (d.toISOString().slice(0, 10) < END) {
-      const s0 = d.toISOString().slice(0, 10), n = new Date(d); n.setUTCMonth(n.getUTCMonth() + 1); const e0 = n.toISOString().slice(0, 10), x0 = xOf(s0), w0 = xOf(e0) - x0;
-      if (fine) { top += `<div class="m" style="left:${x0}px;width:${w0}px">${d.toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</div>`;
-        for (let k = 0, dd = new Date(d); dd < n; k++, dd.setUTCDate(dd.getUTCDate() + 1)) bot += `<div class="d" style="left:${x0 + k * pxd()}px;width:${pxd()}px">${dd.getUTCDate()}</div>`; }
-      else { if (d.getUTCMonth() === 0 || s0 === ORIGIN) { const ny = new Date(Date.UTC(d.getUTCFullYear() + 1, 0, 1)).toISOString().slice(0, 10); top += `<div class="m" style="left:${x0}px;width:${xOf(ny < END ? ny : END) - x0}px">${d.getUTCFullYear()}</div>`; }
-        bot += `<div class="d" style="left:${x0}px;width:${w0}px">${mid ? d.toLocaleString('en', { month: 'short', timeZone: 'UTC' }) : d.toLocaleString('en', { month: 'narrow', timeZone: 'UTC' })}</div>`; }
-      d = n; }
-  }
-  const vis = [...lk, ...other].filter(Boolean), nOn = z ? vis.filter(a => a.zones.includes(z.id)).length : 0;
-  const hcb = z ? `<span class="cb${nOn && nOn === vis.length ? ' on' : nOn ? ' mix' : ''}" data-all title="Link / unlink all shown"></span>` : '';
-  $('#dkb').innerHTML = `<div class="gt" style="width:${L + W}px"><div class="g-head"><div class="lcol" style="width:${L}px"><span class="cbc">${hcb}</span>Activity${[...S.cols].map(k => `<span class="xc">${LCOLS.find(c => c[0] === k)[1]}</span>`).join('')}</div>${list ? '' : `<div class="tl-h" style="width:${W}px">${top}${bot}</div>`}</div>
-    ${body || '<div class="dk-empty">No activity matches.</div>'}
-    ${!list && z ? `<div class="zband" style="left:${L + xOf(z.start)}px;width:${xOf(addDays(z.end, 1)) - xOf(z.start)}px"></div>` : ''}${list ? '' : `<div class="today" style="left:${L + xOf(TODAY)}px" title="Today"></div>`}</div>`;
-  const sk = (S.sel || '') + S.scale + S.view + S.pane; if (S._sk !== sk) { S._sk = sk; requestAnimationFrame(scrollToday); }
-  if (S.srch) { const p = document.createElement('div'); p.className = 'zd-srch'; p.innerHTML = `<span class="ms s18" style="color:var(--t3)">search</span><span class="chip">${esc(SITE.name)}<span class="ms">close</span></span><span class="chip">${esc(FLOOR.name)}<span class="ms">close</span></span>
-      <input id="aq" placeholder="Search in the visible activities" value="${esc(S.aq)}"><button class="ibtn" id="aqx" title="Clear"><span class="ms s18">close</span></button>`;
-    $('#dkb').appendChild(p); $('#aq').oninput = e => { S.aq = e.target.value; const c = e.target.selectionStart; gantt(); const i = $('#aq'); i.focus(); i.setSelectionRange(c, c); };
-    $('#aqx').onclick = () => { S.aq = ''; S.srch = false; dock(); }; }
-}
-function scrollToday() { const b = $('#dkb'); if (b && S.view !== 'list') b.scrollLeft = Math.max(0, xOf(zone(S.sel)?.start || TODAY) - 40); }
-$('#dkb').addEventListener('click', e => {
-  if (e.target.closest('[data-all]')) { const z = zone(S.sel); if (!z) return; if (!CANLINK()) setTask('link'); const vis = $$('#dkb .gr').map(r => acts.find(a => a.id === +r.dataset.a)); const all = vis.every(a => a.zones.includes(z.id));
-    vis.forEach(a => { if (all) a.zones = a.zones.filter(x => x !== z.id); else if (!a.zones.includes(z.id)) a.zones.push(z.id); }); return commit(); }
-  const sh = e.target.closest('.gsec'); if (sh) { const id = sh.dataset.sec; S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id); return gantt(); }
-  const r = e.target.closest('[data-a]'); if (!r) return; const id = +r.dataset.a;
-  if (e.target.closest('[data-tw]')) { S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id); return gantt(); }
-  if (e.target.closest('[data-cb]')) { if (!CANLINK()) { setTask('link'); toast('Switched to Link activities', 'link'); } return toggleLink(id, S.sel); }
-  S.actSel = id; S.pane = 'props'; renderAll();
-});
-$('#dkb').addEventListener('mouseover', e => { const r = e.target.closest('[data-a]'); const a = r && acts.find(x => x.id === +r.dataset.a);
-  $$('.zone').forEach(g => g.classList.toggle('hl', !!a && a.zones.includes(g.dataset.z) && g.dataset.z !== S.sel)); });
-$('#dkb').addEventListener('mouseleave', () => $$('.zone.hl').forEach(g => g.classList.remove('hl')));
-// drag an activity onto a zone (canvas or zone list) to link
-let dragAct = null, dghost;
-$('#dkb').addEventListener('dragstart', e => { const r = e.target.closest('[data-a]'); if (!r || !CANLINK()) return; dragAct = acts.find(x => x.id === +r.dataset.a);
-  e.dataTransfer.setData('text/plain', dragAct.name); const im = new Image(); im.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; e.dataTransfer.setDragImage(im, 0, 0);
-  dghost = document.createElement('div'); dghost.className = 'dragghost'; dghost.innerHTML = `<span class="ms s16">link</span>${esc(dragAct.name)}`; document.body.appendChild(dghost); });
-addEventListener('dragover', e => { if (!dragAct) return; dghost.style.left = e.clientX + 14 + 'px'; dghost.style.top = e.clientY + 10 + 'px';
-  const el = document.elementFromPoint(e.clientX, e.clientY), g = el?.closest('.zone,[data-z]'); $$('.zone.drop,.zr.drop').forEach(x => x.classList.remove('drop'));
-  if (g) { e.preventDefault(); $$(`[data-z="${g.dataset.z}"]`).forEach(x => x.classList.add('drop')); } });
-addEventListener('drop', e => { if (!dragAct) return; e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY), g = el?.closest('.zone,[data-z]');
-  if (g) { const z = zone(g.dataset.z); if (!dragAct.zones.includes(z.id)) { dragAct.zones.push(z.id); commit(); toast(`“${dragAct.name}” linked to ${z.name}`, 'link', ['Undo', undo]); } else toast(`Already linked to ${z.name}`, 'info'); } });
-const dragDone = () => { dragAct = null; dghost?.remove(); $$('.drop').forEach(x => x.classList.remove('drop')); };
-addEventListener('dragend', dragDone); addEventListener('drop', dragDone); // the row is redrawn on drop, so its dragend may never reach us
-
+// the drawer itself lives in link.js, shared with V1
+const { dock, gantt } = linkDrawer({ S, zone, acts: () => acts, place: () => ({ site: SITE, floor: FLOOR }), dirty: () => snapshot() !== saved, save, discard, undo, can: CANLINK,
+  change: fn => { fn(); commit(); }, tab: k => setTask(k === 'acts' ? 'link' : 'edit'), pick: id => { S.actSel = id; S.pane = 'props'; renderAll(); }, shape: '.zone', drop: '.zone,[data-z]', key: 'z' });
 // drawer resize (live: the zone panel is resizable)
 $('#dpRz').onpointerdown = e => { e.preventDefault(); const h = $('#dpRz'), dp = $('#dp'), x0 = e.clientX, w0 = dp.offsetWidth, k = wide() ? 'acts' : 'x';
   h.setPointerCapture(e.pointerId); h.classList.add('on'); dp.classList.add('rzing');
@@ -967,7 +827,7 @@ addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 't') setPane('time');
 });
 
-function renderAll() { syncPane(); header(); rail(); lpanel(); tbar(); zlist(); llist(); dbar(); siteTab(); drawSvg(); props(); dock(); sbar(); }
+function renderAll() { syncPane(); header(); rail(); lpanel(); tbar(); zlist(); llist(); tools(); opt(); siteTab(); drawSvg(); props(); dock(); sbar(); }
 renderAll(); requestAnimationFrame(() => fit());
 if (['edit', 'link', 'site'].includes(P.get('m'))) setTask(P.get('m'));
 if (zone(P.get('z'))) { select(P.get('z')); setTimeout(() => focusZone(S.sel), 50); }
