@@ -4,7 +4,16 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const pl = (n, w) => `${n} ${n === 1 ? w : w.endsWith('y') && !/[aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'}`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// GitHub Pages lets browsers keep a page for 10 minutes: on opening, ask the server for the newest one and reload once if this copy is old
+async function freshen() {
+  const v = t => (t.match(/shell\.js\?v=(\d+)/) || [])[1], mine = v($('script[src*="shell.js"]')?.src || '');
+  try {
+    const now = v(await (await fetch(location.href.split('#')[0], { cache: 'reload' })).text());
+    if (now && mine && +now > +mine && sessionStorage.getItem('fresh') !== location.pathname + now) { sessionStorage.setItem('fresh', location.pathname + now); location.reload(); }
+  } catch { /* offline: keep this copy */ }
+}
 function shell(page) {
+  freshen();
   const nav = [['planning', 'Planning'], ['sites', 'Sites'], ['analysis', 'Analysis'], ['project', 'Project'], ['team', 'Team'], ['admin', 'Administrator'], ['upload', 'File Upload'], ['dms', 'DMS']];
   $('#sidenav').innerHTML = `<div class="sn-logo"><img src="assets/nav/lim-mark.svg" alt="LIM"></div><div class="sn-items">${
     nav.map(([k, t]) => `<a class="sn-item${k === 'sites' ? ' active' : ''}" title="${t}" href="${k === 'sites' ? (page.startsWith('v2') ? 'v2-sites.html' : 'a01-option-1.html') : '#'}"><img src="assets/nav/${k}.svg" alt=""></a>`).join('')}</div>`;
