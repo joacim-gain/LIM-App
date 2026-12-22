@@ -47,7 +47,9 @@
 .dk-b .gr { display: flex; height: 32px; border-bottom: 1px solid #F0F0F1; background: #fff; position: relative; }
 .dk-b .gr.on { background: #FFFCE6; } .dk-b .gr:hover { background: #FAFAF4; } .dk-b .gr.on:hover { background: #FBF7D9; }
 .dk-b .gr.sel { box-shadow: inset 3px 0 0 var(--olive); }
-.dk-b .gr[draggable="true"] .lcol { cursor: grab; }
+.dk-b .gr { user-select: none; } .dk-b .gr .lcol { cursor: grab; touch-action: pan-y; } .dk-b .gr .cbc, .dk-b .gr .tw { cursor: pointer; }
+.dk-b .gr .lcol::before { content: 'drag_indicator'; font: 14px/1 'Material Icons'; font-feature-settings: 'liga'; color: var(--t3); position: absolute; left: -1px; top: 9px; opacity: 0; } .dk-b .gr:hover .lcol::before { opacity: 1; }
+@media (max-width: 900px) { body.dnd .dp { opacity: .25; pointer-events: none; } } /* the drawer lies over the plan here: let the zones through */
 .dk-b .gr .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding-right: 8px; color: #262633; }
 .dk-b .gr .nm .tw { width: 18px; flex: none; display: grid; place-items: center; color: #54545D; } .dk-b .gr .nm .tw .ms { font-size: 18px; transition: transform .15s; } .dk-b .gr .nm .tw.closed .ms { transform: rotate(-90deg); }
 .dk-b .gr .nm.par b { font-weight: 500; }
@@ -64,7 +66,6 @@
 .zd-f .sv { height: 36px; padding: 0 16px; border-radius: 4px; background: var(--olive); color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 1.25px; text-transform: uppercase; }
 .zd-f .sv:disabled { background: rgba(0,0,0,.1); color: rgba(0,0,0,.33); }
 .dk-b .bar { display: block; min-height: 0; padding: 0 0 0 6px; border: 0; gap: 0; z-index: auto; }
-.dragghost { position: fixed; z-index: 140; pointer-events: none; background: var(--raisin); color: #fff; padding: 6px 10px; border-radius: 4px; box-shadow: var(--pop); font-size: 12px; display: flex; align-items: center; gap: 6px; }
 /* activity details inside the V1 drawer */
 .ldr .rp-h { height: 64px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--line); }
 .ldr .rp-h .no { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); flex: none; }

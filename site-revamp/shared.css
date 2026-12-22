@@ -145,8 +145,8 @@ kbd { font: 500 10px/14px Roboto, sans-serif; color: var(--t3); border: 1px soli
 .lm-a { margin: 12px 12px 0; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 12px; background: var(--subtle); border-radius: 4px; color: var(--t2); } .lm-a b { flex: 1; font-weight: 500; color: var(--t1); } .lm-a .ibtn:disabled { opacity: .35; cursor: default; background: none; }
 .lm-n { display: flex; gap: 8px; padding: 12px; } .lm-n .obtn { flex: 1; padding: 0 4px; font-size: 13px; letter-spacing: .2px; }
 .lm { margin: 0 12px 8px; display: flex; align-items: center; gap: 4px; padding: 8px; background: var(--subtle); border: 1px solid transparent; border-radius: 4px; cursor: pointer; }
-.lm:hover { background: #E9E9EC; } .lm.on { background: var(--olive-50); border-color: var(--olive-200); } .lm.ov { border-color: var(--olive); border-style: dashed; }
-.lm .gr { color: var(--t3); font-size: 18px; cursor: grab; } .lm-b { flex: 1; min-width: 0; }
+.lm:hover { background: #E9E9EC; } .lm.on { background: var(--olive-50); border-color: var(--olive-200); } .lm { user-select: none; } .lm.mv { opacity: .45; } .lm.ta { box-shadow: 0 -5px 0 -2px var(--olive); } .lm.tb { box-shadow: 0 5px 0 -2px var(--olive); }
+.lm .gr { color: var(--t3); font-size: 18px; cursor: grab; touch-action: none; } .lm-b { flex: 1; min-width: 0; }
 .lm-t { display: flex; align-items: center; gap: 6px; height: 22px; color: var(--t2); } .lm-t b { font-weight: 500; color: var(--t1); font-size: 12px; } .lm-t i { font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: 1px; color: #fff; background: var(--t2); border-radius: 8px; padding: 0 7px; line-height: 16px; flex: none; } .lm-t .inp { height: 22px; font-size: 12px; }
 .lm-t button, .lm-c button { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--t2); } .lm button:hover { background: rgba(0,0,0,.07); } .lm-c button.on { background: var(--olive-100); color: var(--olive-600); } .lm button:disabled { cursor: default; }
 .lm-c { display: flex; align-items: center; gap: 4px; color: var(--t2); } .lm-c input { flex: 1; min-width: 0; margin: 0 2px; accent-color: var(--olive); } .lm-c small { width: 32px; font-size: 11px; }
@@ -207,3 +207,5 @@ select.inp.inp, select.sx-i.sx-i { -webkit-appearance: none; appearance: none; p
 .g3 .inp::-webkit-calendar-picker-indicator, .row3 .inp::-webkit-calendar-picker-indicator { margin: 0; padding: 0; width: 14px; height: 14px; }
 .g3 .inp::-webkit-datetime-edit, .row3 .inp::-webkit-datetime-edit { padding: 0; }
 .g3 .inp[type=number] { padding: 0 6px; font-size: 12px; -moz-appearance: textfield; appearance: textfield; } .g3 .inp::-webkit-inner-spin-button { display: none; }
+.dragghost { position: fixed; z-index: 140; pointer-events: none; background: var(--raisin); color: #fff; padding: 6px 10px; border-radius: 4px; box-shadow: var(--pop); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+body.dnd, body.dnd * { cursor: grabbing !important; user-select: none !important; }

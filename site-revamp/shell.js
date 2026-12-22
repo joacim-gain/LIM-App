@@ -171,28 +171,49 @@ function typePanel(host, zs, set, changed) {
 
 // Layer Manager: selected layer + delete, add buttons, one card per layer (rename, opacity, highlight, lock, show/hide, drag to reorder)
 // c = { layers, active, hl, count(l), pick(l), highlight(id), live(), done(), add(kind), del(l) }
+// drag with mouse, pen or finger. Call on pointerdown. o = { label, icon, move(e), drop(e), end() }; a press without movement stays a normal click
+function pointerDrag(e, o) {
+  if (e.button) return; const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let g = null;
+  const off = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', no, true); removeEventListener('keydown', key, true);
+    if (g) { g.remove(); document.body.classList.remove('dnd'); } };
+  const mv = ev => { if (ev.pointerId !== id) return;
+    if (!g) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; getSelection()?.removeAllRanges(); document.body.classList.add('dnd');
+      g = document.createElement('div'); g.className = 'dragghost'; g.innerHTML = `<span class="ms s16">${o.icon}</span>${esc(o.label)}`; document.body.appendChild(g); }
+    ev.preventDefault(); g.style.left = ev.clientX + 14 + 'px'; g.style.top = ev.clientY + 10 + 'px'; o.move(ev); };
+  const up = ev => { if (ev.pointerId !== id) return; const was = !!g; off(); if (!was) return;
+    const eat = c => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 0); // the drop is not a click
+    o.drop(ev); o.end?.(); };
+  const no = () => { const was = !!g; off(); if (was) o.end?.(); }, key = k => { if (k.key === 'Escape' && g) { k.stopPropagation(); no(); } };
+  addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', no, true); addEventListener('keydown', key, true);
+}
+// zones in drawing order: the layer on top of the list is drawn last, so it lies over the others
+const byLayer = (zs, layers) => { const p = id => layers.findIndex(l => l.id === id); return zs.map((z, i) => [z, i]).sort((a, b) => p(b[0].layer) - p(a[0].layer) || a[1] - b[1]).map(x => x[0]); };
 function layerPanel(host, c) {
   const act = c.layers.find(l => l.id === c.active) || c.layers[0], ic = l => l.kind === 'image' ? 'image' : 'category';
   host.innerHTML = `<div class="lm-a"><span class="ms s18">${ic(act)}</span><b class="ell">${esc(act.name)}</b><button class="ibtn" data-del title="${act.base ? 'A base layer can’t be deleted' : 'Delete layer'}"${act.base ? ' disabled' : ''}><span class="ms s18">delete</span></button></div>
     <div class="lm-n"><button class="obtn" data-add="shape"><span class="ms s18">add</span>Shape layer</button><button class="obtn" data-add="image"><span class="ms s18">add</span>Image layer</button></div>
-    ${c.layers.map(l => `<div class="lm${l.id === act.id ? ' on' : ''}${l.base ? ' base' : ''}" data-l="${l.id}"${l.base ? '' : ' draggable="true"'}>${l.base ? '' : '<span class="ms gr" title="Drag to reorder">drag_indicator</span>'}
+    ${c.layers.map(l => `<div class="lm${l.id === act.id ? ' on' : ''}${l.base ? ' base' : ''}" data-l="${l.id}"><span class="ms gr" title="Drag to reorder">drag_indicator</span>
       <div class="lm-b"><div class="lm-t">${l.base ? '<i>BASE</i>' : ''}<b class="ell" title="${esc(l.name)}">${esc(l.name)}</b>${l.base ? '' : '<button data-ren title="Rename layer"><span class="ms s16">edit</span></button>'}<span class="sp"></span><span class="ms s16" title="${l.kind === 'image' ? 'Image layer' : 'Shape layer · ' + pl(c.count(l), 'zone')}">${ic(l)}</span></div>
       <div class="lm-c"><span class="ms s16" title="Transparency / Opacity">opacity</span><input type="range" min="0" max="100" value="${l.opacity}" aria-label="Opacity of ${esc(l.name)}"><small>${l.opacity}%</small>
         <button data-hl class="${c.hl === l.id ? 'on' : ''}" title="Highlight Layer"><span class="ms s16">highlight</span></button><button data-lk class="${l.locked ? 'on' : ''}" title="${l.locked ? 'Unlock' : 'Lock'} layer"${l.base ? ' disabled' : ''}><span class="ms s16">${l.locked ? 'lock' : 'lock_open'}</span></button>
         <button data-vi title="${l.visible ? 'Hide' : 'Show'} layer"><span class="ms s16">${l.visible ? 'visibility' : 'visibility_off'}</span></button></div></div></div>`).join('')}`;
   host.querySelector('[data-del]').onclick = () => c.count(act) ? toast(`Move or delete the ${pl(c.count(act), 'zone')} on “${act.name}” first`, 'info') : c.del(act);
   $$('[data-add]', host).forEach(b => b.onclick = () => c.add(b.dataset.add));
-  let from = null;
   $$('.lm', host).forEach(r => { const l = c.layers.find(x => x.id === r.dataset.l), on = (s, f) => { const b = r.querySelector(s); if (b) b.onclick = e => { e.stopPropagation(); f(b); }; };
     r.onclick = e => { if (!e.target.closest('input')) c.pick(l); };
     on('[data-hl]', () => c.highlight(c.hl === l.id ? null : l.id)); on('[data-lk]', () => { l.locked = !l.locked; c.done(); }); on('[data-vi]', () => { l.visible = !l.visible; c.done(); });
-    on('[data-ren]', () => { const b = r.querySelector('.lm-t b'), i = document.createElement('input'); i.className = 'inp'; i.value = l.name; i.maxLength = 50; b.replaceWith(i); r.draggable = false; i.focus(); i.select();
+    on('[data-ren]', () => { const b = r.querySelector('.lm-t b'), i = document.createElement('input'); i.className = 'inp'; i.value = l.name; i.maxLength = 50; b.replaceWith(i); i.focus(); i.select();
       let end = false; const fin = ok => { if (end) return; end = true; const v = i.value.trim(); if (ok && v) l.name = v; c.done(); };
       i.onclick = e => e.stopPropagation(); i.onblur = () => fin(true); i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') fin(true); if (e.key === 'Escape') fin(false); }; });
-    const g = r.querySelector('[type=range]'); g.onpointerdown = () => { r.draggable = false; }; g.oninput = () => { l.opacity = +g.value; r.querySelector('small').textContent = g.value + '%'; c.live(); }; g.onchange = () => c.done();
-    r.ondragstart = e => { from = l; e.dataTransfer.setData('text/plain', l.name); e.dataTransfer.effectAllowed = 'move'; };
-    r.ondragover = e => { if (from && from !== l && !l.base) { e.preventDefault(); r.classList.add('ov'); } }; r.ondragleave = () => r.classList.remove('ov'); r.ondragend = () => { from = null; };
-    r.ondrop = e => { if (!from || l.base) return; e.preventDefault(); e.stopPropagation(); const a = c.layers, i = a.indexOf(from), j = a.indexOf(l); a.splice(i, 1); a.splice(j, 0, from); from = null; c.done(); }; });
+    const g = r.querySelector('[type=range]'); g.oninput = () => { l.opacity = +g.value; r.querySelector('small').textContent = g.value + '%'; c.live(); }; g.onchange = () => c.done();
+    r.onpointerdown = e => { const grip = e.target.closest('.gr'); if (e.target.closest('button,input') || (e.pointerType === 'touch' && !grip)) return; let to = null; // to = [layer, below it?]
+      const clear = () => $$('.lm', host).forEach(x => x.classList.remove('mv', 'ta', 'tb'));
+      pointerDrag(e, { label: l.name, icon: ic(l),
+        move: ev => { clear(); r.classList.add('mv'); const sc = host.scrollHeight > host.clientHeight ? host : host.parentElement, b = sc.getBoundingClientRect(); if (ev.clientY < b.top + 24) sc.scrollTop -= 10; else if (ev.clientY > b.bottom - 24) sc.scrollTop += 10;
+          const o = $$('.lm', host).map(x => [x, x.getBoundingClientRect()]).reduce((m, x) => { const d = Math.abs(ev.clientY - (x[1].top + x[1].bottom) / 2); return !m || d < m[0] ? [d, ...x] : m; }, null), h = host.getBoundingClientRect();
+          to = null; if (ev.clientX < h.left - 40 || ev.clientX > h.right + 40 || o[1] === r) return; const below = ev.clientY > (o[2].top + o[2].bottom) / 2; to = [c.layers.find(x => x.id === o[1].dataset.l), below]; o[1].classList.add(below ? 'tb' : 'ta'); },
+        drop: () => { if (!to) return; const a = c.layers, was = a.map(x => x.id).join(); a.splice(a.indexOf(l), 1); a.splice(a.indexOf(to[0]) + (to[1] ? 1 : 0), 0, l); if (a.map(x => x.id).join() !== was) c.done(); },
+        end: clear }); }; });
 }
 
 // Floor Note: "+ Add note" opens a card with title, text (250), photos, Save. notes = [{ title, text, photos }]

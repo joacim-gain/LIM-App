@@ -71,7 +71,7 @@ function gantt() {
   const row = (a, depth, tree) => {
     const on = z && a.zones.includes(z.id), oth = a.zones.filter(x => !z || x !== z.id), hasK = tree && kids(a.id).length, cl = S.closed.has(a.id);
     const st = a.status === 'Completed' ? 'st-done' : a.status === 'Not Started' ? 'st-ns' : 'st-ip', out = z && (a.end < z.start || a.start > z.end);
-    return `<div class="gr${on ? ' on' : ''}${S.actSel === a.id ? ' sel' : ''}" data-a="${a.id}" draggable="${c.can()}" title="${c.can() ? 'Drag onto any zone on the plan to link' : ''}">
+    return `<div class="gr${on ? ' on' : ''}${S.actSel === a.id ? ' sel' : ''}" data-a="${a.id}" title="${c.can() ? 'Drag onto any zone on the plan to link' : ''}">
       <div class="lcol" style="width:${L}px"><span class="cbc">${z ? `<span class="cb${on ? ' on' : ''}" data-cb></span>` : ''}</span>
         <span class="nm${hasK ? ' par' : ''}"><span style="width:${depth * 16}px;flex:none"></span><span class="tw${cl ? ' closed' : ''}" ${hasK ? 'data-tw' : ''}>${hasK ? '<span class="ms">expand_more</span>' : ''}</span><b class="ell" style="font-weight:400" title="${esc(a.name)}">${esc(a.name)}</b>
         ${oth.length && !S.cols.has('zones') ? `<span class="oz" title="Also linked to ${oth.map(id => zone(id)?.name).join(', ')}"><span class="ms">link</span>${oth.map(id => zone(id)?.no).join(', ')}</span>` : ''}</span>${xc(a)}</div>
@@ -124,17 +124,13 @@ $('#dkb').addEventListener('mouseover', e => { const r = e.target.closest('[data
   $$(c.shape).forEach(g => g.classList.toggle('hl', !!a && a.zones.includes(g.dataset[c.key]) && g.dataset[c.key] !== S.sel)); });
 $('#dkb').addEventListener('mouseleave', () => $$(c.shape + '.hl').forEach(g => g.classList.remove('hl')));
 // drag an activity onto a zone (canvas or zone list) to link
-let dragAct = null, dghost;
-$('#dkb').addEventListener('dragstart', e => { const r = e.target.closest('[data-a]'); if (!r || !c.can()) return; dragAct = acts.find(x => x.id === +r.dataset.a);
-  e.dataTransfer.setData('text/plain', dragAct.name); const im = new Image(); im.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; e.dataTransfer.setDragImage(im, 0, 0);
-  dghost = document.createElement('div'); dghost.className = 'dragghost'; dghost.innerHTML = `<span class="ms s16">link</span>${esc(dragAct.name)}`; document.body.appendChild(dghost); });
-addEventListener('dragover', e => { if (!dragAct) return; dghost.style.left = e.clientX + 14 + 'px'; dghost.style.top = e.clientY + 10 + 'px';
-  const el = document.elementFromPoint(e.clientX, e.clientY), g = el?.closest(c.drop); $$('.drop').forEach(x => x.classList.remove('drop'));
-  if (g) { e.preventDefault(); $$(c.drop).filter(x => x.dataset[c.key] === g.dataset[c.key]).forEach(x => x.classList.add('drop')); } });
-addEventListener('drop', e => { if (!dragAct) return; e.preventDefault(); const el = document.elementFromPoint(e.clientX, e.clientY), g = el?.closest(c.drop);
-  if (g) { const z = zone(g.dataset[c.key]); if (!dragAct.zones.includes(z.id)) { const a = dragAct; c.change(() => { a.zones = [...a.zones, z.id]; }); toast(`“${a.name}” linked to ${z.name}`, 'link', ['Undo', c.undo]); } else toast(`Already linked to ${z.name}`, 'info'); } });
-const dragDone = () => { dragAct = null; dghost?.remove(); $$('.drop').forEach(x => x.classList.remove('drop')); };
-addEventListener('dragend', dragDone); addEventListener('drop', dragDone); // the row is redrawn on drop, so its dragend may never reach us
+$('#dkb').addEventListener('pointerdown', e => { const r = e.target.closest('[data-a]'); if (!r || !c.can() || e.target.closest('[data-cb],[data-tw],input,button')) return;
+  load(); const id = +r.dataset.a, a0 = acts.find(x => x.id === id), at = ev => document.elementFromPoint(ev.clientX, ev.clientY)?.closest(c.drop), clear = () => $$('.drop').forEach(x => x.classList.remove('drop'));
+  pointerDrag(e, { label: a0.name, icon: 'link', end: clear,
+    move: ev => { const g = at(ev); clear(); if (g) $$(c.drop).filter(x => x.dataset[c.key] === g.dataset[c.key]).forEach(x => x.classList.add('drop')); },
+    drop: ev => { const g = at(ev); if (!g) return; load(); const z = zone(g.dataset[c.key]), a = acts.find(x => x.id === id); if (!z || !a) return;
+      if (a.zones.includes(z.id)) return toast(`Already linked to ${z.name}`, 'info');
+      c.change(() => { a.zones = [...a.zones, z.id]; }); toast(`“${a.name}” linked to ${z.name}`, 'link', ['Undo', c.undo]); } }); });
 return { dock, gantt };
 }
 const linkState = () => ({ actSel: null, aq: '', aflt: { within: false, notlinked: false }, group: 'none', scale: 'month', sortBy: 'tree', cols: new Set(), view: 'both', srch: false, closed: new Set(), secClosed: new Set(['aLoc']) });
