@@ -7,8 +7,9 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=21">
+<link rel="stylesheet" href="shared.css?v=22">
 <style>
+.app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
 .ws { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); }
 /* workspace header */
@@ -31,7 +32,7 @@
 .wrow { flex: 1; min-height: 0; display: flex; }
 /* left panel: Zones | Layers */
 .lp { width: 264px; flex: none; display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line); position: relative; z-index: 2; }
-.lp .lp-b { padding-bottom: 72px; } /* clear of the switcher */
+.lp .lp-b { padding-bottom: 16px; }
 .lp-h { padding: 14px 16px 6px; } .lp-h b { font-size: 14px; font-weight: 500; } .lp-h b span { font-weight: 400; color: var(--t3); margin-left: 4px; } .lp-h p { margin: 6px 0 0; color: var(--t2); } .lp-h p strong { display: block; font-weight: 500; color: var(--t1); }
 .lp-rz { position: absolute; right: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 6; } .lp-rz:hover, .lp-rz.on { background: linear-gradient(90deg, transparent 3px, var(--olive) 3px, var(--olive) 5px, transparent 5px); }
 .lp-t { position: absolute; left: 0; top: 0; z-index: 4; width: 24px; height: 40px; display: grid; place-items: center; background: #fff; color: var(--olive); box-shadow: 0 1px 4px rgba(0,0,0,.2); border-radius: 0 0 4px 0; } .lp-t:hover { background: var(--outline-h); }
@@ -399,8 +400,8 @@ select.inp { padding-right: 4px; }
   </div>
 </div>
 
-<script src="data.js?v=21"></script>
-<script src="shell.js?v=21"></script>
+<script src="data.js?v=22"></script>
+<script src="shell.js?v=22"></script>
 <script>
 shell('a02-workspace.html');
 const P = new URLSearchParams(location.search);
@@ -510,7 +511,7 @@ function lpanel() { const on = lpOn(); $('#lp').hidden = !on; $('#lp').style.wid
 $('#lpT').onclick = () => { if (lpOn()) S.lp[S.mode] = false; else { S.lp[S.mode] = true; if (TIGHT()) S.pane = null; } renderAll(); };
 $('#lpRz').onpointerdown = e => { e.preventDefault(); const h = $('#lpRz'), x0 = e.clientX, w0 = $('#lp').offsetWidth; h.setPointerCapture(e.pointerId); h.classList.add('on');
   h.onpointermove = ev => { S.lpW = Math.max(220, Math.min(480, w0 + ev.clientX - x0)); lpanel(); };
-  h.onpointerup = () => { h.onpointermove = h.onpointerup = null; h.classList.remove('on'); if (S.tl.on) barPad($('#tbar')); }; };
+  h.onpointerup = () => { h.onpointermove = h.onpointerup = null; h.classList.remove('on'); }; };
 $('#lpRz').ondblclick = () => { S.lpW = 264; lpanel(); };
 function tbar() { timeBar($('#tbar'), S.tl, zones, () => { zlist(); drawSvg(); sbar(); }); }
 // Project overview = one tree, as live: site > building > floor > zones of this floor
@@ -995,7 +996,7 @@ addEventListener('keydown', e => {
 function renderAll() { syncPane(); header(); rail(); lpanel(); tbar(); zlist(); llist(); tools(); opt(); drawSvg(); props(); dock(); sbar(); }
 renderAll(); requestAnimationFrame(() => fit());
 new ResizeObserver(() => S.fitted ? fit() : placeCtx()).observe(cv);
-let rzW = innerWidth; addEventListener('resize', () => { if (innerWidth !== rzW) { rzW = innerWidth; rail(); lpanel(); if (S.tl.on) barPad($('#tbar')); } });
+let rzW = innerWidth; addEventListener('resize', () => { if (innerWidth !== rzW) { rzW = innerWidth; rail(); lpanel(); } });
 </script>
 </body>
 </html>

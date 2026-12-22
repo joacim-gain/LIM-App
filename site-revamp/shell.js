@@ -1,4 +1,4 @@
-// Shared shell: left nav, top bar, proposal switcher, toast, menu helpers.
+// Shared shell: left nav, top bar, version ribbon, toast, menu helpers.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const pl = (n, w) => `${n} ${n === 1 ? w : w.endsWith('y') && !/[aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'}`;
@@ -11,13 +11,11 @@ function shell(page) {
   $('#appbar').innerHTML = `<div class="ab-project">Viewing Project :<button class="ab-pick">Amazon<img src="assets/nav/caret-project.svg" alt=""></button></div>
     <div class="ab-right"><button class="ab-lang">EN<img src="assets/nav/caret-lang.svg" alt=""></button><div class="ab-user"><img src="assets/nav/avatar.png" alt=""></div></div>`;
   // one entry per version: each version is one flow, Sites → Floor
-  const pages = [['index.html', 'Overview', ['index.html']], ['a01-option-1.html', 'Version 1', ['a01-option-1.html', 'a02-workspace.html']], ['v2-sites.html', 'Version 2', ['v2-sites.html', 'v2-studio.html']]];
-  const step = { 'a01-option-1.html': 'Sites', 'a02-workspace.html': 'Floor', 'v2-sites.html': 'Sites', 'v2-studio.html': 'Floor' }[page];
-  const p = document.createElement('div'); p.className = 'prop';
-  p.innerHTML = `<span class="tag">Proposal<b></b></span>${pages.map(([h, t, g]) => `<a href="${h}" class="${g.includes(page) ? 'on' : ''}">${t}${g.includes(page) && step ? `<small style="opacity:.75;font-weight:400"> · ${step}</small>` : ''}</a>`).join('')}<button class="x" title="Hide / show"><span class="ms s18">unfold_less</span></button>`;
-  p.querySelector('.x').onclick = () => p.classList.toggle('min');
-  document.body.appendChild(p);
-  if (innerWidth < 900) p.classList.add('min'); // little room: start folded
+  const pages = [['index.html', 'Overview', ['index.html']], ['a01-option-1.html', 'Version 01', ['a01-option-1.html', 'a02-workspace.html']], ['v2-sites.html', 'Version 02', ['v2-sites.html', 'v2-studio.html']]];
+  // slim ribbon above the app window, same place on every page
+  const p = document.createElement('nav'); p.className = 'ribbon'; p.setAttribute('aria-label', 'Proposal versions');
+  p.innerHTML = pages.map(([h, t, g]) => `<a href="${h}"${g.includes(page) ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
+  document.body.prepend(p);
 }
 
 let toastT;
@@ -124,10 +122,8 @@ function timeBar(host, tl, zs, changed) {
   q('[data-step]') && (q('[data-step]').onchange = e => { const p = tlPeriod(tl); tl.step = e.target.value; if (tl.step === 'custom') { tl.from = p.start; tl.to = p.end; } else if (cur.label === 'Custom') tl.at = tl.from; redo(); });
   q('[data-from]') && (q('[data-from]').onchange = e => { if (e.target.value) { tl.from = e.target.value; if (tl.to < tl.from) tl.to = tl.from; redo(); } });
   q('[data-to]') && (q('[data-to]').onchange = e => { if (e.target.value) { tl.to = e.target.value; if (tl.to < tl.from) tl.from = tl.to; redo(); } });
-  barPad(host); q('.tb-e') && (q('.tb-e').hidden = host.clientWidth < 640); label();
+  q('.tb-e') && (q('.tb-e').hidden = host.clientWidth < 640); label();
 }
-// the proposal switcher stays bottom-left: the bar starts to the right of it
-function barPad(host) { const p = $('.prop')?.getBoundingClientRect(), b = host.getBoundingClientRect(); host.style.paddingLeft = p ? Math.max(16, p.right - b.left + 16) + 'px' : ''; }
 
 // Zone Type: types with their zones below; ticking shows only what is ticked, nothing ticked = all zones. set = Set of zone ids and 't:Type' keys, or null
 function typePanel(host, zs, set, changed) {

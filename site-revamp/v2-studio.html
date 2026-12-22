@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=21">
+<link rel="stylesheet" href="shared.css?v=22">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -247,7 +247,7 @@ select.inp { padding-right: 4px; }
 .mx tfoot td.an { text-align: left; }
 /* save bar + palette + dialog */
 .toast { bottom: 96px !important; } body:has(.savebar) .toast { bottom: 152px !important; } body:has(.savebar) .ftb { bottom: 88px; }
-.ov { z-index: 2000 !important; } .menu, .pop { z-index: 2100 !important; } .toast { z-index: 2200 !important; } .savebar { z-index: 1500 !important; } .prop { z-index: 1600 !important; }
+.ov { z-index: 2000 !important; } .menu, .pop { z-index: 2100 !important; } .toast { z-index: 2200 !important; } .savebar { z-index: 1500 !important; }
 .savebar { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--raisin); color: #fff; border-radius: 8px; box-shadow: var(--pop); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; }
 .savebar .tbtn { color: var(--olive-200); } .savebar .tbtn:hover { color: #fff; }
 .savebar .ms.w { color: var(--olive-200); font-size: 18px; }
@@ -273,7 +273,7 @@ select.inp { padding-right: 4px; }
 .lyr .ibtn { width: 28px; height: 28px; } .lyr .ibtn .ms { font-size: 18px; }
 .pop-f { padding: 8px; display: flex; gap: 8px; } .pop-f .obtn { flex: 1; }
 .stc { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.tree { padding-bottom: 72px; } /* clear of the switcher */
+.tree { padding-bottom: 16px; }
 /* Drawing Tool = floating bar over the plan, as live: layer · colour · arrow, polygon, circle, rectangle · border style · border width */
 .dbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #fff; border-radius: 6px; box-shadow: var(--pop); white-space: nowrap; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
 .dbar > * { flex: none; } .dbar select { height: 30px; width: auto; max-width: 150px; border: 1px solid var(--line); border-radius: 4px; background: #fff; padding: 0 4px 0 8px; } .dbar .vsep { width: 1px; height: 24px; background: var(--line); } .dbar .col { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
@@ -289,7 +289,7 @@ body:has(.tbar:not([hidden])) .savebar { bottom: 72px; }
   .stg:has(> .pool) { flex-direction: column; } .pool { width: 100% !important; height: 38%; border-left: 0; border-top: 1px solid var(--line); }
   .mh .corner, .lane .lh { width: 150px !important; padding-left: 8px; padding-right: 8px; } .sch-h { overflow-x: auto; scrollbar-width: none; } .sch-h .muted { display: none; }
   .tbar { gap: 8px; } .tb-e { display: none; }
-  .ftb { bottom: 64px; } .savebar { bottom: 64px; white-space: nowrap; } body:has(.savebar) .ftb { bottom: 128px; } body:has(.tbar:not([hidden])) .ftb { bottom: 16px; } body:has(.tbar:not([hidden])):has(.savebar) .ftb { bottom: 80px; }
+  .savebar { white-space: nowrap; }
 }
 </style>
 </head>
@@ -317,8 +317,8 @@ body:has(.tbar:not([hidden])) .savebar { bottom: 72px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=21"></script>
-<script src="shell.js?v=21"></script>
+<script src="data.js?v=22"></script>
+<script src="shell.js?v=22"></script>
 <script>
 shell('v2-studio.html');
 // ================= state =================
@@ -465,7 +465,7 @@ function renderBar() {
       ${n ? '' : '<span class="saved"><span class="ms">check_circle</span>Saved</span>'}`;
   }
   $('#bar').innerHTML = left + '<span class="sp"></span>' + mid + (S.level === 'floor' ? `<button class="jump" id="bJump" style="width:auto" title="Jump to a site, floor, zone or activity"><span class="ms s18">search</span><kbd>⌘K</kbd></button>` : `<button class="jump" id="bJump"><span class="ms s18">search</span>Jump to…<kbd>⌘K</kbd></button>`) + right;
-  $('#nvT').onclick = () => { $('#nv').classList.toggle('min'); renderBar(); railState(); if (S.tl.on) setTimeout(() => barPad($('#tbar')), 200); setTimeout(() => { S.fitNext = true; layoutStage(); map?.invalidateSize(); }, 180); };
+  $('#nvT').onclick = () => { $('#nv').classList.toggle('min'); renderBar(); railState(); setTimeout(() => { S.fitNext = true; layoutStage(); map?.invalidateSize(); }, 180); };
   $('#bJump').onclick = palette;
   $$('[data-go]', $('#bar')).forEach(b => b.onclick = () => location.href = b.dataset.go === 'project' ? 'v2-sites.html?view=map' : `v2-sites.html?site=${S.site.id}` + (b.dataset.go === 'bld' ? `&b=${encodeURIComponent(S.bld.name)}&f=${encodeURIComponent(S.floor.name)}` : ''));
   $$('[data-lens]').forEach(b => b.onclick = () => go('floor', S.site, S.bld, S.floor, b.dataset.lens));
@@ -923,7 +923,7 @@ addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; if (S.t
 addEventListener('resize', () => { if (S.level === 'floor' && S.lens === 'plan') fit(); });
 function renderAll() { renderNav(); renderBar(); renderStage(); if (FL()) { railState(); timeBar($('#tbar'), S.tl, FL().zones, refade); } renderSave(); }
 if (innerWidth <= 1200) $('#nv').classList.add('min');
-let rzW = innerWidth; addEventListener('resize', () => { if (innerWidth !== rzW) { rzW = innerWidth; if (innerWidth <= 1200) $('#nv').classList.add('min'); if (FL()) railState(); if (S.tl.on) barPad($('#tbar')); S.fitNext = true; layoutStage(); } });
+let rzW = innerWidth; addEventListener('resize', () => { if (innerWidth !== rzW) { rzW = innerWidth; if (innerWidth <= 1200) $('#nv').classList.add('min'); if (FL()) railState(); S.fitNext = true; layoutStage(); } });
 route();
 // drag the navigator's right edge to resize it (220–560px), remembered per browser
 (() => {

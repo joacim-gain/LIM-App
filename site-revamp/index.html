@@ -7,12 +7,12 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=21">
+<link rel="stylesheet" href="shared.css?v=22">
 <style>
 body { overflow: auto; background: var(--canvas); }
-.app { height: auto; min-height: 100vh; }
-.sidenav { position: sticky; top: 0; height: 100vh; }
-.appbar { position: sticky; top: 0; }
+.app { height: auto; min-height: calc(100vh - 32px); }
+.sidenav { position: sticky; top: 32px; height: calc(100vh - 32px); }
+.appbar { position: sticky; top: 32px; }
 .doc { max-width: 1120px; margin: 0 auto; padding: 32px 32px 80px; }
 h1 { font-size: 28px; line-height: 36px; font-weight: 500; margin: 0 0 6px; }
 .lead { font-size: 15px; line-height: 22px; color: var(--t2); max-width: 760px; margin: 0; }
@@ -58,11 +58,11 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
 
       <h2 style="margin-top:32px"><span class="ms">view_agenda</span>Two complete versions · each one flow from Sites to Floor</h2>
       <div class="cards" style="margin-top:0">
-        <a class="card" href="a01-option-1.html"><span class="tag">Version 1 · Polished</span><h3>Sites list + map → Photocraft floor workspace</h3>
+        <a class="card" href="a01-option-1.html"><span class="tag">Version 01 · Polished</span><h3>Sites list + map → Photocraft floor workspace</h3>
           <p><b>Sites:</b> today’s layout kept, with jump-to search (type, see each match with its path, Enter opens the floor). Floors sit under each building, list and map are linked.</p>
           <p><b>Floor:</b> zone list on the left, plan in the middle and the same six icons as live on the right: Project Overview, Drawing Tool, Layer Manager, Zone Type, Time Line, Floor Note. Each one does what it does in the live app. Task switch View · Edit zones · Link activities, one Save.</p>
           <span class="go">Start at Sites<span class="ms s18">arrow_forward</span></span></a>
-        <a class="card" href="v2-sites.html"><span class="tag">Version 2 · Explorer</span><h3>Explorer ⇄ Map → floor with three lenses</h3>
+        <a class="card" href="v2-sites.html"><span class="tag">Version 02 · Explorer</span><h3>Explorer ⇄ Map → floor with three lenses</h3>
           <p><b>Sites:</b> Site › Building › Floor in columns with a live preview; switch to Map to see every site, pick one and land back in the explorer. “/” jumps anywhere; recent floors are one click.</p>
           <p><b>Floor:</b> the same zones as Plan (draw, drag an activity onto a zone), Schedule (zone rows over time) and Matrix (activities × zones, one tick links). The same six icons as live sit on the right. Navigator, inspector, ⌘K, one floating Save.</p>
           <span class="go">Start at Sites<span class="ms s18">arrow_forward</span></span></a>
@@ -70,7 +70,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
 
       <h2><span class="ms">compare</span>V1 and V2 side by side</h2>
       <table>
-        <tr><th></th><th>Version 1 · Polished</th><th>Version 2 · Explorer</th></tr>
+        <tr><th></th><th>Version 01 · Polished</th><th>Version 02 · Explorer</th></tr>
         <tr><td>Idea</td><td>Keep today’s two screens, make each calmer (Photocraft model)</td><td>Columns to drill in, a map to look around, and a floor you can see three ways</td></tr>
         <tr><td>Find a floor</td><td>Sites list → building → floor, or jump-to search (/)</td><td>Explorer columns Site › Building › Floor, or Map → pick a site, or “/” search; in the floor, ⌘K and the Navigator</td></tr>
         <tr><td>Site overview</td><td>List row + map; the site opens in the list (no map card)</td><td>Explorer preview: status, dates, location map, counts; building as a floor stack</td></tr>
@@ -81,7 +81,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Saving</td><td>Save / Discard in the header</td><td>Floating save bar with the number of changes; ⌘S; undo/redo</td></tr>
       </table>
 
-      <h2><span class="ms">route</span>Linking an activity to a zone · live vs. Version 1</h2>
+      <h2><span class="ms">route</span>Linking an activity to a zone · live vs. Version 01</h2>
       <div class="flow">
         <div class="fl old"><h4>Live today<span class="n">7 steps · 3 layouts</span></h4><ol>
           <li>Sites list → expand site → expand BUILDING → expand “2 Geschoss”</li>
@@ -91,14 +91,14 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
           <li>Tick activities, Speichern (own save)</li>
           <li>For zone fields: pencil → edit layout (form left, details right, toolbar over the form)</li>
           <li>Save the zone separately</li></ol></div>
-        <div class="fl new"><h4>Version 1<span class="n">3 steps · 1 layout</span></h4><ol>
+        <div class="fl new"><h4>Version 01<span class="n">3 steps · 1 layout</span></h4><ol>
           <li>Click the floor right under its building, or type its name in search and press Enter</li>
           <li>Click the zone → its Details open on the right. Edit zones opens the zone form there, Link activities opens the activity list in the same drawer</li>
           <li>Tick or drag activities onto the zone, edit fields if needed → one Save</li></ol>
-          <p class="src"><b>Version 2:</b> ⌘K → type the floor → Matrix → tick the cells (any number of activities × zones) → Save. Or drag an activity from the list onto the zone on the plan. Hover an activity to light up the zones it’s linked to. Hover a zone to see it on the plan. “Within zone dates” and “Not linked” filters are one click.</p></div>
+          <p class="src"><b>Version 02:</b> ⌘K → type the floor → Matrix → tick the cells (any number of activities × zones) → Save. Or drag an activity from the list onto the zone on the plan. Hover an activity to light up the zones it’s linked to. Hover a zone to see it on the plan. “Within zone dates” and “Not linked” filters are one click.</p></div>
       </div>
 
-      <h2><span class="ms">palette</span>Photoshop patterns used in Version 1</h2>
+      <h2><span class="ms">palette</span>Photoshop patterns used in Version 01</h2>
       <div class="ps">
         <div><b>Tool strip</b><span>Select, Pan, Rectangle, Circle, Polygon, Arrow, with shortcuts (V H R C P A)</span></div>
         <div><b>Options bar</b><span>Changes with the tool: layer, fill, Solid/Hatched, border. With a zone selected: single or multi shape</span></div>
@@ -112,7 +112,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
 
       <h2><span class="ms">checklist</span>Nothing missed · live feature → where it is now</h2>
       <table>
-        <tr><th>Live (stage)</th><th>Version 1</th><th>Version 2</th></tr>
+        <tr><th>Live (stage)</th><th>Version 01</th><th>Version 02</th></tr>
         <tr><td>Sites list: search, “Filter nach: Namen”, sort, pin, + add, open site</td><td><span class="ms ok">check</span> A01: search (+ jump-to results with path), Filter by (name / organisation / location), sort, pin (Pinned group), add per category, open site details</td><td><span class="ms ok">check</span> V2 Sites column: status pills, sort, pinned first, “/” jump with path, + Site, site ⋮: pin, edit, add, delete</td></tr>
         <tr><td>Site tree: BUILDING / GATES / LOGISTIC PLATFORM, Boundary in data</td><td><span class="ms ok">check</span> All four categories with counts and a labelled “+”; floors shown with their zone counts</td><td><span class="ms ok">check</span> Explorer column 2: Buildings, Gates, Logistic platforms with counts and “+”; building preview = floor stack</td></tr>
         <tr><td>Map: OSM / Google, Map / Satellite, search, zoom, fit</td><td><span class="ms ok">check</span> A01 Option 1 map toolbar; status-coloured pins; “Show all sites”; sites without a location are flagged</td><td><span class="ms ok">check</span> Map view: Map / Satellite, zoom, status pins with popup → Open in explorer, legend filters by status, sites without a location listed</td></tr>
@@ -149,8 +149,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=21"></script>
-<script src="shell.js?v=21"></script>
+<script src="data.js?v=22"></script>
+<script src="shell.js?v=22"></script>
 <script>shell('index.html');</script>
 </body>
 </html>
