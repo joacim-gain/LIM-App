@@ -80,3 +80,35 @@ function mapKit(m, host, o = {}) {
   tiles(); draw();
   return st;
 }
+
+// ---------- floor workspace rail: the same six icons, in the same order, as the live app ----------
+const FLOOR_RAIL = [['overview', 'chrome_reader_mode', 'Project overview'], ['shapes', 'format_shapes', 'Drawing tools'], ['layers', 'layers', 'Layer manager'],
+  ['filter', 'filter_alt', 'Zone type'], ['time', 'access_time', 'Time line'], ['note', 'note_add', 'Floor note']];
+const railHtml = () => FLOOR_RAIL.map(([k, i, t]) => `<button data-p="${k}" title="${t}" aria-label="${t}"><span class="ms">${i}</span><i class="bdg"></i></button>`).join('');
+function weekOf(d) {
+  const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7);
+  const iso = q => q.toISOString().slice(0, 10), e = new Date(x); e.setUTCDate(e.getUTCDate() + 6);
+  const t = new Date(x); t.setUTCDate(t.getUTCDate() + 3); const y = t.getUTCFullYear(), w = 1 + Math.floor((t - Date.UTC(y, 0, 1)) / 6048e5);
+  return { start: iso(x), end: iso(e), label: `Week ${w}/${y}` };
+}
+const inWeek = (z, w) => !w || (z.start <= w.end && z.end >= w.start);
+// Time line panel: pick a week, zones not active in it fade. week = current value or null, set(week) redraws the page around the panel.
+function timePanel(host, zs, week, set, pick) {
+  const z0 = weekOf(zs.length ? zs.map(z => z.start).sort()[0] : TODAY).start, z1 = zs.length ? zs.map(z => z.end).sort().pop() : z0;
+  const total = Math.max(1, Math.round((new Date(z1) - new Date(z0)) / 6048e5)), at = d => Math.max(0, Math.min(total, Math.floor((new Date(d) - new Date(z0)) / 6048e5)));
+  const wkAt = v => { const d = new Date(z0 + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + v * 7); return weekOf(d.toISOString().slice(0, 10)); };
+  let v = at(week ? week.start : TODAY);
+  host.innerHTML = `<div class="tlp"><label class="tl-sw"><span class="sw"></span><span><b>Show one week only</b><small>Zones not active that week fade on the plan.</small></span></label>
+    <div class="tl-w"><b></b><span></span></div><input type="range" min="0" max="${total}" value="${v}" aria-label="Week">
+    <div class="tl-e"><small>${wkAt(0).label}</small><button class="tbtn" data-now>This week</button><small>${wkAt(total).label}</small></div></div><div class="tl-h"></div><div class="tl-l"></div>`;
+  const q = s => host.querySelector(s);
+  const paint = () => { const w = wkAt(v), on = zs.filter(z => inWeek(z, w)); q('.sw').classList.toggle('on', !!week); q('.tl-w b').textContent = w.label; q('.tl-w span').textContent = `${fmt(w.start)} – ${fmt(w.end)}`;
+    q('.tl-h').innerHTML = `Active that week <span>${on.length} of ${zs.length}</span>`;
+    q('.tl-l').innerHTML = on.map(z => `<button data-tz="${z.id}"><i style="background:${z.color}">${z.no}</i><span><b>${esc(z.name || 'Untitled zone')}</b><small>${fmt(z.start)} – ${fmt(z.end)}</small></span></button>`).join('') || '<div class="muted" style="padding:8px 16px">No zone is active in this week.</div>'; };
+  const apply = on => { week = on ? wkAt(v) : null; paint(); set(week); };
+  q('input').oninput = e => { v = +e.target.value; apply(true); };
+  q('[data-now]').onclick = () => { v = at(TODAY); q('input').value = v; apply(true); };
+  q('.tl-sw').onclick = e => { e.preventDefault(); apply(!week); };
+  q('.tl-l').onclick = e => { const b = e.target.closest('[data-tz]'); if (b) pick(b.dataset.tz); };
+  paint();
+}

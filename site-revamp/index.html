@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=18">
+<link rel="stylesheet" href="shared.css?v=20">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: 100vh; }
@@ -59,7 +59,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <div class="cards" style="grid-template-columns:repeat(2,1fr);margin-top:0">
         <a class="card" href="a01-option-1.html"><span class="tag">Version 1 · Polished</span><h3>Sites list + map → Photocraft floor workspace</h3>
           <p><b>Sites:</b> today’s layout kept, with jump-to search (type, see each match with its path, Enter opens the floor). Floors sit under each building, list and map are linked.</p>
-          <p><b>Floor:</b> tool strip left · canvas, and a sticky icon rail on the right (Properties, Zones, Activities, Layers, Zone type filter, History, Floor note); each panel opens to the left of the rail. Task switch View · Edit zones · Link activities, one Save.</p>
+          <p><b>Floor:</b> tool strip left · canvas, and a sticky icon rail on the right with the same six icons as live (Project overview, Drawing tools, Layer manager, Zone type, Time line, Floor note); each opens its own panel to the left of the rail. Task switch View · Edit zones · Link activities, one Save.</p>
           <span class="go">Start at Sites<span class="ms s18">arrow_forward</span></span></a>
         <a class="card" href="v2-sites.html"><span class="tag">Version 2 · Explorer</span><h3>Explorer ⇄ Map → floor with three lenses</h3>
           <p><b>Sites:</b> Site › Building › Floor in columns with a live preview; switch to Map to see every site, pick one and land back in the explorer. “/” jumps anywhere; recent floors are one click.</p>
@@ -76,7 +76,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Floor modes</td><td>Tasks: View · Edit zones · Link activities</td><td>Lenses: Plan · Schedule · Matrix (editing happens in Plan, linking in all three)</td></tr>
         <tr><td>Linking</td><td>Select zone → Link activity tab in the right drawer (as live: toolbar, list + timeline, Reset / Save), tick, or drag an activity onto any zone</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · tick in the zone’s Activities tab</td></tr>
         <tr><td>Best for</td><td>Teams who know today’s app; smallest change for dev</td><td>Planners linking many activities to many zones at once; fewer clicks, more new to learn</td></tr>
-        <tr><td>Zone fields</td><td>Properties panel from the right rail, sections</td><td>Inspector (right) with tabs Details · Activities · Files</td></tr>
+        <tr><td>Zone fields</td><td>Details tab in the right drawer, sections</td><td>Inspector (right) with tabs Details · Activities · Files</td></tr>
         <tr><td>Saving</td><td>Save / Discard in the header</td><td>Floating save bar with the number of changes; ⌘S; undo/redo</td></tr>
       </table>
 
@@ -99,7 +99,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
 
       <h2><span class="ms">palette</span>Photoshop patterns used in Version 1</h2>
       <div class="ps">
-        <div><b>Tool strip</b><span>Select, Pan, Rectangle, Circle, Polygon, Arrow, Fill, Timeline, with shortcuts (V H R C P A T)</span></div>
+        <div><b>Tool strip</b><span>Select, Pan, Rectangle, Circle, Polygon, Arrow, with shortcuts (V H R C P A)</span></div>
         <div><b>Options bar</b><span>Changes with the tool: layer, fill, Solid/Hatched, border. With a zone selected: single or multi shape</span></div>
         <div><b>Layers panel</b><span>Live Layer Manager as a tab: image and shape layers, lock, show/hide, opacity, active layer</span></div>
         <div><b>Properties panel</b><span>Follows the selection: zone, activity or floor. Grouped, collapsible sections; folds to an icon strip</span></div>
@@ -116,13 +116,13 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Site tree: BUILDING / GATES / LOGISTIC PLATFORM, Boundary in data</td><td><span class="ms ok">check</span> All four categories with counts and a labelled “+”; floors shown with their zone counts</td><td><span class="ms ok">check</span> Explorer column 2: Buildings, Gates, Logistic platforms with counts and “+”; building preview = floor stack</td></tr>
         <tr><td>Map: OSM / Google, Map / Satellite, search, zoom, fit</td><td><span class="ms ok">check</span> A01 Option 1 map toolbar; status-coloured pins; “Show all sites”; sites without a location are flagged</td><td><span class="ms ok">check</span> Map view: Map / Satellite, zoom, status pins with popup → Open in explorer, legend filters by status, sites without a location listed</td></tr>
         <tr><td>Map layer list (public space, facilities, green space…)</td><td><span class="ms ok">check</span> A01 right rail → Map layers (same groups and items)</td><td><span class="ms ok" style="color:var(--t3)">remove</span> Not in V2 yet (would sit on the project map like V1)</td></tr>
-        <tr><td>Project overview tree (right rail)</td><td><span class="ms ok">check</span> V1 Sites rail. Floor breadcrumb switches building / floor</td><td><span class="ms ok">check</span> The explorer columns are this tree; in the floor the Navigator keeps it on screen</td></tr>
-        <tr><td>Floor: zone list grouped by type, search, legend numbers</td><td><span class="ms ok">check</span> V1 Floor right rail → Zones (+ show/hide, lock, linked count, ⋮ menu)</td><td><span class="ms ok">check</span> Navigator lists the floor’s zones; Plan inspector lists them with linked counts</td></tr>
-        <tr><td>Zone type filter (18 types, Select all)</td><td><span class="ms ok">check</span> V1 Floor right rail → Zone type filter with Select all / Reset / Apply</td><td><span class="ms ok" style="color:var(--t3)">remove</span> Not in V2 yet (Navigator filter covers names)</td></tr>
-        <tr><td>Layer Manager (image / shape layers, opacity, lock, visibility, add)</td><td><span class="ms ok">check</span> V1 Floor right rail → Layers; active layer in the options bar and status bar</td><td><span class="ms ok">check</span> Plan toolbar → Layers pop-up: lock, show/hide, active layer, add shape / image layer</td></tr>
-        <tr><td>Time Line (zones active in week X, Week 40/2026 – Week 52/2028)</td><td><span class="ms ok">check</span> A02 tool strip clock / status bar / key T: week slider, inactive zones fade</td><td><span class="ms ok">check</span> Schedule lens shows every zone over time with a today line</td></tr>
-        <tr><td>Floor note (Notiz, Notieren)</td><td><span class="ms ok">check</span> V1 Floor right rail → Floor note; also in the floor ⋮ menu</td><td><span class="ms ok">check</span> Floor ⋮ → Floor note (dialog); shown in the floor inspector</td></tr>
-        <tr><td>Floor ⋮: Report, Recurring reports, Copy shapes, Export zone info</td><td><span class="ms ok">check</span> A02 header ⋮, same four items</td><td><span class="ms ok">check</span> Floor ⋮, same four items + Layers</td></tr>
+        <tr><td>Project overview tree (right rail)</td><td><span class="ms ok">check</span> V1 Sites rail, and V1 Floor rail → Project overview → All sites</td><td><span class="ms ok">check</span> The explorer columns are this tree; in the floor the Navigator keeps it on screen</td></tr>
+        <tr><td>Floor: zone list grouped by type, search, legend numbers</td><td><span class="ms ok">check</span> V1 Floor rail → Project overview → Zones (+ show/hide, lock, linked count, ⋮ menu)</td><td><span class="ms ok">check</span> Navigator lists the floor’s zones; V2 Floor rail → Project overview lists them with linked counts</td></tr>
+        <tr><td>Zone type filter (18 types, Select all)</td><td><span class="ms ok">check</span> V1 Floor rail → Zone type with Select all / Reset / Apply</td><td><span class="ms ok">check</span> V2 Floor rail → Zone type, same list; also filters Schedule and Matrix</td></tr>
+        <tr><td>Layer Manager (image / shape layers, opacity, lock, visibility, add)</td><td><span class="ms ok">check</span> V1 Floor rail → Layer manager; active layer in the options bar and status bar</td><td><span class="ms ok">check</span> V2 Floor rail → Layer manager: lock, show/hide, active layer, add shape / image layer</td></tr>
+        <tr><td>Time Line (zones active in week X, Week 40/2026 – Week 52/2028)</td><td><span class="ms ok">check</span> V1 Floor rail → Time line (also status bar, key T): week slider, inactive zones fade</td><td><span class="ms ok">check</span> V2 Floor rail → Time line, same slider; Schedule shows every zone over time</td></tr>
+        <tr><td>Floor note (Notiz, Notieren)</td><td><span class="ms ok">check</span> V1 Floor rail → Floor note</td><td><span class="ms ok">check</span> V2 Floor rail → Floor note; shown in the floor overview</td></tr>
+        <tr><td>Floor ⋮: Report, Recurring reports, Copy shapes, Export zone info</td><td><span class="ms ok">check</span> Floor header ⋮, same four items + History</td><td><span class="ms ok">check</span> Floor ⋮, same four items</td></tr>
         <tr><td>Toolbar: arrow, polygon, rectangle, circle, colour, Solid, Border slider</td><td><span class="ms ok">check</span> Tool strip + options bar (adds Hatched/Outline, select/move, pan)</td><td><span class="ms ok">check</span> Floating plan toolbar: select, pan, rectangle, circle, polygon; colour, fill, border in the inspector</td></tr>
         <tr><td>Zone: Name (50), Single / Multi shape, Type*, Status, Organisation</td><td><span class="ms ok">check</span> Properties › Zone (+ Layer)</td><td><span class="ms ok">check</span> Inspector › Details (+ Layer)</td></tr>
         <tr><td>Start* / Duration / End*, weekend warning, “Steuerung Zonendatum”</td><td><span class="ms ok">check</span> Properties › Zone dates: dates, days, warning, Lock zone dates, linked-activity range</td><td><span class="ms ok">check</span> Inspector › Details › Zone dates: start, days, end, weekend + outside-dates warnings, Lock zone dates</td></tr>
@@ -148,8 +148,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=18"></script>
-<script src="shell.js?v=18"></script>
+<script src="data.js?v=20"></script>
+<script src="shell.js?v=20"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=18">
+<link rel="stylesheet" href="shared.css?v=20">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -53,7 +53,22 @@
 .jump kbd { margin-left: auto; }
 .saved { display: flex; align-items: center; gap: 4px; color: var(--t3); white-space: nowrap; }
 .saved .ms { font-size: 16px; color: var(--green); }
-.stg { flex: 1; min-height: 0; position: relative; display: flex; }
+.stw { flex: 1; min-height: 0; display: flex; }
+.stg { flex: 1; min-width: 0; min-height: 0; position: relative; display: flex; }
+/* same six-icon rail as V1 and live; panels open to its left, in the inspector column */
+.rail { width: 48px; flex: none; background: #fff; border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 4px; z-index: 4; }
+.rail button { width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center; color: var(--t2); position: relative; }
+.rail button:hover { background: var(--subtle); color: var(--t1); }
+.rail button.on { background: var(--olive-50); color: var(--olive-600); }
+.rail button.on::before { content: ''; position: absolute; right: -4px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--olive); }
+.rail .bdg { position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--olive); border: 2px solid #fff; display: none; }
+.rail button.flt .bdg { display: block; }
+.stg:has(> .ins) > .pool { display: none; }
+.zfade { opacity: .25; }
+.li-f { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px; cursor: pointer; } .li-f:hover { background: #F7F7F7; } .li-f .sp { flex: 1; } .li-f small { color: var(--t3); }
+.shp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shp button { height: 72px; border: 1px solid var(--bd); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--t2); font-size: 12px; }
+.shp button:hover { background: #F6F6F7; } .shp button.on { border-color: var(--olive); background: var(--olive-50); color: var(--olive-600); }
 /* project level */
 #map { position: absolute; inset: 0; background: #E8EBE4; }
 .mfloat { position: absolute; z-index: 500; display: flex; gap: 8px; }
@@ -276,20 +291,20 @@ select.inp { padding-right: 4px; }
         <div class="nv-rz" id="nvRz" title="Drag to resize · double-click to reset"></div>
         <div class="mc">
           <div class="bar" id="bar"></div>
-          <div class="stg" id="stg"></div>
+          <div class="stw"><div class="stg" id="stg"></div><nav class="rail" id="rail"></nav></div>
         </div>
       </div>
     </div>
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=18"></script>
-<script src="shell.js?v=18"></script>
+<script src="data.js?v=20"></script>
+<script src="shell.js?v=20"></script>
 <script>
 shell('v2-studio.html');
 // ================= state =================
 const S = { level: 'project', site: null, bld: null, floor: null, lens: 'plan', sel: null, tool: 'select', status: 'all', nq: '', insTab: 'details',
-  open: new Set(['avebida', 'avebida|Building A']), mxFilter: 'all', mxQ: '', poolQ: '', mapLayer: 'map', zoom: 1, tx: 0, ty: 0, colOn: null };
+  open: new Set(['avebida', 'avebida|Building A']), mxFilter: 'all', mxQ: '', poolQ: '', mapLayer: 'map', pane: null, lastSel: null, typeFilter: null, fsel: null, week: null, zoom: 1, tx: 0, ty: 0, colOn: null };
 const FS = {};
 const PALETTE = ['#808080', '#4295FF', '#9E4BFF', '#C2185B', '#E08A00', '#2E7D32', '#00897B', '#D82034'];
 const linksOf = st => Object.fromEntries(st.acts.map(a => [a.id, [...a.zones].sort().join(',')]));
@@ -328,6 +343,8 @@ function link(aid, zid, on) {
   if (on === a.zones.includes(zid)) return;
   mut(() => { a.zones = on ? [...a.zones, zid] : a.zones.filter(x => x !== zid); }, [`${a.name} ${on ? 'linked to' : 'unlinked from'} ${z.name}`, on ? 'link' : 'link_off']);
 }
+const shownT = z => !S.typeFilter || S.typeFilter.has(z.type); // Zone type filter
+const fade = z => inWeek(z, S.week) ? '' : ' zfade';           // Time line
 const outDates = (a, z) => a.start < z.start || a.end > z.end;
 const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
 const isWeekend = d => [0, 6].includes(new Date(d).getDay());
@@ -340,7 +357,7 @@ function go(level, site, bld, floor, lens) {
 function route() {
   const [sid, b, f, l] = location.hash.replace(/^#\/?/, '').split('/');
   const site = SITES.find(s => s.id === sid);
-  const prevFloor = S.floor;
+  const prevFloor = S.floor, prevLens = S.lens;
   if (!site) { S.level = 'project'; S.site = S.bld = S.floor = null; }
   else if (!b) { S.level = 'site'; S.site = site; S.bld = S.floor = null; S.open.add(site.id); }
   else { const bl = buildings(site).find(x => x.name === decodeURIComponent(b)); const fl = bl && bl.floors.find(x => x.name === decodeURIComponent(f));
@@ -348,7 +365,8 @@ function route() {
       S.open.add(site.id); S.open.add(site.id + '|' + bl.name); S.open.add(site.id + '|' + bl.name + '|' + fl.name); } }
   // V2 keeps one floor workspace here; sites, buildings and floors are picked in V2 · Sites (explorer + map)
   if (S.level !== 'floor') { location.replace('v2-sites.html' + (S.site ? '?site=' + S.site.id : '')); return; }
-  if (S.floor !== prevFloor) { S.sel = null; S.tool = 'select'; S.fitNext = true; }
+  if (S.lens !== prevLens && !(S.pane === 'shapes' && S.lens === 'plan')) S.pane = null; // each lens opens with its own side list
+  if (S.floor !== prevFloor) { S.sel = null; S.typeFilter = null; S.week = null; if (S.pane === 'filter') S.pane = null; S.tool = 'select'; S.fitNext = true; }
   if (S.pendingSel && S.level === 'floor') { S.sel = S.pendingSel; S.pendingSel = null; S.insTab = 'details'; }
   renderAll(); if (S.sel) setTimeout(focusSel, 0);
 }
@@ -442,9 +460,7 @@ function renderBar() {
       { label: 'Floor report', icon: 'description', do: () => toast('Floor report generated (PDF)', 'description') },
       { label: 'Recurring reports', icon: 'event_repeat', do: () => toast('Recurring reports: same dialog as live', 'event_repeat') },
       { label: 'Copy shapes from another floor', icon: 'content_copy', do: () => toast('Pick a floor to copy shapes from', 'content_copy') },
-      { label: 'Export zone info', icon: 'file_download', do: () => toast('Zone info exported (XLSX)', 'file_download') },
-      { label: 'Floor note', icon: 'sticky_note_2', do: noteDialog }, '-',
-      { label: 'Layers', icon: 'layers', do: () => layersPop($('#bFloorMenu')) }], 'right');
+      { label: 'Export zone info', icon: 'file_download', do: () => toast('Zone info exported (XLSX)', 'file_download') }], 'right');
   }
 }
 function siteMenu(s) {
@@ -472,7 +488,7 @@ function renderStage() {
     el.innerHTML = `<div class="fv"><div class="plan" id="plan"><div class="pw" id="pw"></div></div>
       <div class="ftb" id="ftb"></div><div id="hintBox"></div><div id="noteBox"></div></div><aside class="ins" id="ins"></aside>`;
     drawPlan(); toolbar(); inspector(); layoutStage();
-  } else if (S.lens === 'schedule') schedule(el); else matrix(el);
+  } else { S.lens === 'schedule' ? schedule(el) : matrix(el); if (S.pane) { el.insertAdjacentHTML('beforeend', '<aside class="ins" id="ins"></aside>'); inspector(); } }
 }
 function projectMap() {
   map = L.map('map', { zoomControl: false, worldCopyJump: true });
@@ -534,7 +550,7 @@ function siteView(el) {
 // ---------- plan lens ----------
 function shapeSvg(z, sh, i) {
   const st = `fill="${z.color}" fill-opacity="${z.style === 'Outline' ? 0 : .38}" stroke="${z.color}" stroke-width="${z.border || 3}"`;
-  const cls = `zs${S.sel === z.id ? ' sel' : ''}`;
+  const cls = `zs${S.sel === z.id ? ' sel' : ''}${fade(z)}`;
   if (sh.k === 'circle') return `<circle class="${cls}" data-zid="${z.id}" cx="${sh.cx}" cy="${sh.cy}" r="${sh.r}" ${st}/>`;
   if (sh.k === 'rect') return `<rect class="${cls}" data-zid="${z.id}" x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" ${st}/>`;
   if (sh.k === 'poly') return `<polygon class="${cls}" data-zid="${z.id}" points="${sh.pts.map(p => p.join(',')).join(' ')}" ${st}/>`;
@@ -546,8 +562,8 @@ function drawPlan() {
   const imgOn = st.layers.filter(l => l.kind === 'image').some(l => l.visible);
   $('#pw').innerHTML = `<svg id="psvg" width="702" height="696" viewBox="0 0 702 696">
     ${imgOn ? '<image href="assets/floorplan.png" width="702" height="696" style="filter:grayscale(1) contrast(1.05)" opacity=".85"/>' : '<rect width="702" height="696" fill="#fff"/>'}
-    <g>${st.zones.filter(z => vis(z.layer)).map(z => z.shapes.map((sh, i) => shapeSvg(z, sh, i)).join('')).join('')}</g>
-    <g class="zl" pointer-events="none">${st.zones.filter(z => vis(z.layer)).map(z => { const [x, y] = centre(z.shapes[0]); return `<circle cx="${x}" cy="${y}" r="11" fill="#fff"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="500" font-family="Roboto" fill="#1C1C27">${z.no}</text>`; }).join('')}</g>
+    <g>${st.zones.filter(z => vis(z.layer) && shownT(z)).map(z => z.shapes.map((sh, i) => shapeSvg(z, sh, i)).join('')).join('')}</g>
+    <g class="zl" pointer-events="none">${st.zones.filter(z => vis(z.layer) && shownT(z)).map(z => { const [x, y] = centre(z.shapes[0]); return `<g class="${fade(z)}"><circle cx="${x}" cy="${y}" r="11" fill="#fff"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="500" font-family="Roboto" fill="#1C1C27">${z.no}</text></g>`; }).join('')}</g>
     <g id="draft"></g></svg>`;
   const nb = $('#noteBox'); if (!nb) return;
   nb.innerHTML = !st.real && S.floor.zones ? `<div class="note"><span class="ms">info</span><div>This floor has ${pl(S.floor.zones, 'zone')} on stage. The demo has the drawing and zones for <b>Avebida › Building A › Tet Floor</b>.</div></div>`
@@ -557,10 +573,9 @@ function toolbar() {
   const t = (k, ic, tip) => `<button class="ibtn${S.tool === k ? ' on' : ''}" data-tool="${k}" title="${tip}"><span class="ms">${ic}</span></button>`;
   $('#ftb').innerHTML = t('select', 'near_me', 'Select (V)') + t('pan', 'pan_tool', 'Pan (H) · or hold Space') + '<span class="vsep"></span>'
     + t('rect', 'crop_square', 'Rectangle zone (R)') + t('circle', 'radio_button_unchecked', 'Circle zone (C)') + t('poly', 'pentagon', 'Polygon zone (P) · double-click to finish')
-    + '<span class="vsep"></span><button class="ibtn" id="tLayers" title="Layers"><span class="ms">layers</span></button><span class="vsep"></span>'
+    + '<span class="vsep"></span>'
     + `<button class="ibtn" id="zOut" title="Zoom out"><span class="ms">remove</span></button><span class="zp" id="zp"></span><button class="ibtn" id="zIn" title="Zoom in"><span class="ms">add</span></button><button class="ibtn" id="zFit" title="Fit (0)"><span class="ms">fit_screen</span></button>`;
   $$('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
-  $('#tLayers').onclick = e => layersPop(e.currentTarget);
   $('#zIn').onclick = () => zoomBy(1.2); $('#zOut').onclick = () => zoomBy(1 / 1.2); $('#zFit').onclick = fit;
   hint();
 }
@@ -583,7 +598,7 @@ const svgPt = e => { const p = $('#psvg').createSVGPoint(); p.x = e.clientX; p.y
 document.addEventListener('mousedown', e => {
   const plan = e.target.closest('#plan'); if (!plan) return;
   if (S.tool === 'pan' || spaceDown || e.button === 1) { panning = { x: e.clientX - S.tx, y: e.clientY - S.ty }; e.preventDefault(); return; }
-  if (S.tool === 'select') { const zs = e.target.closest('[data-zid]'); S.sel = zs ? zs.dataset.zid : null; if (zs) S.insTab = S.insTab === 'activities' ? 'activities' : 'details'; renderNav(); drawPlan(); inspector(); return; }
+  if (S.tool === 'select') { const zs = e.target.closest('[data-zid]'); S.sel = zs ? zs.dataset.zid : null; if (zs) S.pane = null; if (zs) S.insTab = S.insTab === 'activities' ? 'activities' : 'details'; renderNav(); drawPlan(); inspector(); return; }
   const p = svgPt(e);
   if (S.tool === 'poly') { if (!draft) draft = { k: 'poly', pts: [p] }; else draft.pts.push(p); drawDraft(); return; }
   draft = { k: S.tool, a: p, b: p };
@@ -638,16 +653,20 @@ function actItem(a, z, opts = {}) {
     <div class="tx"><b>${esc(a.name)}</b><span class="${bad ? 'bad' : ''}">${fmt(a.start)} – ${fmt(a.end)}${bad ? ' · outside zone dates' : ''}${others ? ` · ${pl(others, 'other zone')}` : ''}</span></div></div>`;
 }
 function inspector() {
-  const el = $('#ins'); if (!el) return; const st = FL();
-  if (!S.sel) {
+  const el = $('#ins'); if (!el) return railState(); const st = FL();
+  if (S.lens === 'plan' && S.sel && S.sel !== S.lastSel) S.pane = null; // a newly picked zone always shows its details
+  S.lastSel = S.sel; railState();
+  if (S.pane && S.pane !== 'overview') return panel(el);
+  if (!S.sel || S.pane === 'overview') {
     const nl = st.acts.filter(a => !a.zones.length), q = S.poolQ.toLowerCase();
-    el.innerHTML = `<div class="ins-h"><span class="ms" style="color:var(--t3);margin-top:2px">layers</span><div style="flex:1"><h3>${esc(S.floor.name)}</h3><div class="sub">${esc(S.site.name)} · ${esc(S.bld.name)}</div></div></div>
+    el.innerHTML = `<div class="ins-h"><span class="ms" style="color:var(--t3);margin-top:2px">layers</span><div style="flex:1"><h3>${esc(S.floor.name)}</h3><div class="sub">${esc(S.site.name)} · ${esc(S.bld.name)}</div></div>${S.lens === 'plan' ? '' : '<button class="ibtn" data-pclose title="Close panel"><span class="ms">close</span></button>'}</div>
       <div class="ins-b"><div class="blk"><div class="stats"><div class="stat"><b>${st.zones.length}</b><span>zones</span></div><div class="stat"><b>${st.acts.filter(a => a.zones.some(id => st.zones.find(z => z.id === id))).length}</b><span>linked</span></div><div class="stat"><b>${nl.length}</b><span>not linked</span></div></div></div>
-      ${st.zones.length ? `<div class="blk"><h4>Zones</h4><div class="zlist">${st.zones.map(z => `<div class="zr" data-zsel="${z.id}"><span class="zn" style="background:${z.color}">${z.no}</span><div class="tx"><b>${esc(z.name)}</b><span>${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</span></div><span class="lk">${linked(z).length ? `<span class="ms">link</span>${linked(z).length}` : ''}</span></div>`).join('')}</div></div>` : ''}
+      ${st.zones.length ? `<div class="blk"><h4>Zones</h4><div class="zlist">${st.zones.filter(shownT).map(z => `<div class="zr${fade(z)}" data-zsel="${z.id}"><span class="zn" style="background:${z.color}">${z.no}</span><div class="tx"><b>${esc(z.name)}</b><span>${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</span></div><span class="lk">${linked(z).length ? `<span class="ms">link</span>${linked(z).length}` : ''}</span></div>`).join('')}</div></div>` : ''}
       ${st.zones.length ? `<div class="blk"><h4>Not linked activities<span class="sp"></span><span>${nl.length}</span></h4><div class="muted" style="margin:-4px 0 8px">Drag one onto a zone on the plan.</div>
         <label class="search" style="margin-bottom:8px"><span class="ms s18">search</span><input id="poolQ" placeholder="Search activities" value="${esc(S.poolQ)}"></label>
         <div>${nl.filter(a => !q || a.name.toLowerCase().includes(q)).map(a => actItem(a)).join('') || '<div class="muted">None.</div>'}</div></div>` : ''}
       ${st.note ? `<div class="blk"><h4>Floor note</h4>${esc(st.note)}</div>` : ''}</div>`;
+    $('[data-pclose]') && ($('[data-pclose]').onclick = () => openPane(null));
     $$('[data-zsel]', el).forEach(r => r.onclick = () => { S.sel = r.dataset.zsel; renderAll(); focusSel(); });
     $('#poolQ') && ($('#poolQ').oninput = e => { S.poolQ = e.target.value; const p = e.target.selectionStart; inspector(); const i = $('#poolQ'); i.focus(); i.setSelectionRange(p, p); });
     return;
@@ -715,6 +734,60 @@ function dupZone(z) { const st = FL(); const no = Math.max(...st.zones.map(x => 
   mut(s => s.zones.push(c), ['Zone duplicated', 'content_copy']); S.sel = id; renderAll(); }
 function delZone(z) { mut(s => { s.zones = s.zones.filter(x => x.id !== z.id); s.acts.forEach(a => a.zones = a.zones.filter(id => id !== z.id)); }, [`${z.name} deleted`, 'delete']); S.sel = null; renderAll(); }
 
+// ---------- right rail (same six icons as live and V1) ----------
+$('#rail').innerHTML = railHtml();
+$('#rail').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const k = b.dataset.p;
+  if (k === 'overview' && S.lens === 'plan') { S.sel = null; return openPane(null); } // in Plan the floor overview is the inspector's resting state
+  openPane(S.pane === k ? null : k); };
+function openPane(k) {
+  S.pane = k; if (k === 'filter') S.fsel = new Set(S.typeFilter || ZTYPES);
+  if (k === 'shapes' && S.lens !== 'plan') return go('floor', S.site, S.bld, S.floor, 'plan'); // drawing happens on the plan
+  renderAll(); if (k === 'note') setTimeout(() => $('#noteIn')?.focus(), 0);
+}
+function railState() {
+  const st = FL(); $$('#rail [data-p]').forEach(b => { const k = b.dataset.p;
+    b.classList.toggle('on', S.pane === k || (k === 'overview' && !S.pane && !S.sel && S.lens === 'plan'));
+    b.classList.toggle('flt', !!(k === 'filter' ? S.typeFilter : k === 'time' ? S.week : k === 'note' ? st.note : 0)); });
+}
+function panel(el) {
+  const st = FL(), [, , title] = FLOOR_RAIL.find(x => x[0] === S.pane);
+  el.innerHTML = `<div class="pop-h">${title}<span class="sp"></span><button class="ibtn" data-pclose title="Close panel"><span class="ms">close</span></button></div><div class="ins-b" id="pnB"></div>`;
+  $('[data-pclose]', el).onclick = () => openPane(null);
+  const b = $('#pnB');
+  if (S.pane === 'shapes') {
+    b.innerHTML = `<div class="blk"><h4>Draw a zone</h4><div class="shp">${[['rect', 'crop_square', 'Rectangle'], ['circle', 'radio_button_unchecked', 'Circle'], ['poly', 'pentagon', 'Polygon']].map(([k, i, t]) => `<button data-tool="${k}" class="${S.tool === k ? 'on' : ''}"><span class="ms">${i}</span>${t}</button>`).join('')}</div></div>
+      <div class="blk"><div class="fld" style="margin:0"><label>New zones go on layer</label><select class="inp" id="shL">${st.layers.filter(l => l.kind === 'shape').map(l => `<option value="${l.id}"${l.id === st.activeLayer ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div></div>
+      <div class="blk muted">Pick a shape, then draw on the plan. The zone form opens when you finish.</div>`;
+    $$('[data-tool]', b).forEach(x => x.onclick = () => setTool(S.tool === x.dataset.tool ? 'select' : x.dataset.tool)); $('#shL').onchange = e => { st.activeLayer = e.target.value; };
+  } else if (S.pane === 'layers') layerList(b);
+  else if (S.pane === 'filter') {
+    const draw = () => { const f = S.fsel; b.innerHTML = `<div class="li-f" data-all><span class="cb${f.size === ZTYPES.length ? ' on' : f.size ? ' mix' : ''}"></span><b style="font-weight:500">Select all</b></div>${ZTYPES.map(t => `<div class="li-f" data-t="${esc(t)}"><span class="cb${f.has(t) ? ' on' : ''}"></span><span class="sp">${esc(t)}</span><small>${st.zones.filter(z => z.type === t).length || ''}</small></div>`).join('')}`; };
+    draw(); b.onclick = e => { const f = S.fsel, r = e.target.closest('[data-t]'); if (e.target.closest('[data-all]')) f.size === ZTYPES.length ? f.clear() : ZTYPES.forEach(t => f.add(t)); else if (r) f.has(r.dataset.t) ? f.delete(r.dataset.t) : f.add(r.dataset.t); else return; draw(); };
+    el.insertAdjacentHTML('beforeend', '<div class="pop-f" style="border-top:1px solid var(--line)"><button class="tbtn" id="fR">Reset</button><span class="sp"></span><button class="pbtn" id="fA">Apply</button></div>');
+    $('#fR').onclick = () => { S.typeFilter = null; S.fsel = new Set(ZTYPES); renderAll(); toast('Showing all zone types', 'filter_alt_off'); };
+    $('#fA').onclick = () => { S.typeFilter = S.fsel.size === ZTYPES.length ? null : new Set(S.fsel); if (S.sel && !shownT(zById(S.sel))) S.sel = null; renderAll(); toast(`${st.zones.filter(shownT).length} of ${pl(st.zones.length, 'zone')} shown`, 'filter_alt'); };
+  } else if (S.pane === 'time') timePanel(b, st.zones, S.week, w => { S.week = w; railState(); S.lens === 'plan' ? drawPlan() : $$('[data-lane],[data-zcol]').forEach(x => x.classList.toggle('zfade', !inWeek(zById(x.dataset.lane || x.dataset.zcol), w))); }, id => { S.sel = id; renderAll(); focusSel(); });
+  else if (S.pane === 'note') {
+    b.innerHTML = `<div class="notep"><div class="muted">${esc(S.bld.name)} · ${esc(S.floor.name)}</div><textarea class="inp" id="noteIn" placeholder="Write a note for this floor">${esc(st.note)}</textarea><div><button class="pbtn" id="noteOk">Add note</button></div></div>`;
+    $('#noteOk').onclick = () => { const v = $('#noteIn').value; if (v !== st.note) mut(s => s.note = v, ['Floor note added. Save to keep it', 'note_add']); };
+  }
+}
+function layerList(p) {
+  const st = FL();
+  const draw = () => { p.innerHTML = `${st.layers.map(l => `<div class="lyr${st.activeLayer === l.id ? ' act' : ''}" data-l="${l.id}"><span class="ms" style="color:var(--t3)">${l.kind === 'image' ? 'image' : 'category'}</span>
+      <div class="tx"><b title="${esc(l.name)}">${esc(l.name)}${l.base ? ' <span class="muted" style="font-weight:400">· base</span>' : ''}</b><span>${l.kind === 'shape' ? pl(st.zones.filter(z => z.layer === l.id).length, 'zone') + (st.activeLayer === l.id ? ' · new zones go here' : '') : 'Image · ' + l.opacity + '%'}</span></div>
+      <button class="ibtn" data-lk title="${l.locked ? 'Unlock' : 'Lock'}" ${l.base ? 'disabled style="opacity:.4"' : ''}><span class="ms">${l.locked ? 'lock' : 'lock_open'}</span></button>
+      <button class="ibtn" data-vis title="${l.visible ? 'Hide' : 'Show'}"><span class="ms">${l.visible ? 'visibility' : 'visibility_off'}</span></button></div>`).join('')}
+    <div class="pop-f"><button class="obtn" data-add="shape"><span class="ms s18">category</span>Shape layer</button><button class="obtn" data-add="image"><span class="ms s18">image</span>Image layer</button></div>`;
+    $$('.lyr', p).forEach(r => { const l = st.layers.find(x => x.id === r.dataset.l);
+      r.querySelector('[data-vis]').onclick = e => { e.stopPropagation(); l.visible = !l.visible; draw(); if (S.lens === 'plan') drawPlan(); };
+      r.querySelector('[data-lk]').onclick = e => { e.stopPropagation(); if (!l.base) { l.locked = !l.locked; draw(); } };
+      r.onclick = () => { if (l.kind === 'shape') { st.activeLayer = l.id; draw(); } }; });
+    $$('[data-add]', p).forEach(b => b.onclick = () => { const k = b.dataset.add; st.layers.unshift({ id: 'L' + Date.now(), name: k === 'shape' ? 'Shape Layer ' + (st.layers.filter(l => l.kind === 'shape').length) : 'New image layer', kind: k, locked: false, visible: true, opacity: 100 }); draw(); });
+  };
+  draw();
+}
+
 // ---------- schedule lens ----------
 const T0 = new Date('2026-01-01'), MW = 80, PXD = MW / 30.44;
 const X = d => Math.round((new Date(d) - T0) / 864e5 * PXD);
@@ -722,9 +795,9 @@ function schedule(el) {
   const st = FL(), months = 36, W = months * MW, q = S.poolQ.toLowerCase();
   const pool = st.acts.filter(a => !q || a.name.toLowerCase().includes(q));
   const mh = Array.from({ length: months }, (_, i) => { const d = new Date(2026, i, 1); return `<div class="m" style="width:${MW}px">${d.getMonth() === 0 || i === 0 ? `<b>${d.getFullYear()}</b>` : '<b>&nbsp;</b>'}${d.toLocaleString('en', { month: 'short' })}</div>`; }).join('');
-  const lanes = st.zones.map(z => {
+  const lanes = st.zones.filter(shownT).map(z => {
     const L = linked(z), h = Math.max(1, L.length) * 32 + 40;
-    return `<div class="lane${S.sel === z.id ? ' sel' : ''}" data-lane="${z.id}"><div class="lh" data-zsel="${z.id}"><span class="zn" style="background:${z.color}">${z.no}</span><div><b>${esc(z.name)}</b><span>${esc(z.type)}</span><br><span>${L.length} linked${z.locked ? ' · <span class="ms s14" style="vertical-align:-2px">lock</span>' : ''}</span></div></div>
+    return `<div class="lane${S.sel === z.id ? ' sel' : ''}${fade(z)}" data-lane="${z.id}"><div class="lh" data-zsel="${z.id}"><span class="zn" style="background:${z.color}">${z.no}</span><div><b>${esc(z.name)}</b><span>${esc(z.type)}</span><br><span>${L.length} linked${z.locked ? ' · <span class="ms s14" style="vertical-align:-2px">lock</span>' : ''}</span></div></div>
       <div class="lt" style="width:${W}px;height:${h}px"><div class="band" style="left:${X(z.start)}px;width:${X(z.end) - X(z.start)}px;background:${z.color}1F;border:1px solid ${z.color}66"><span style="color:${z.color === '#808080' ? '#54545D' : z.color}">Zone ${z.no} · ${fmt(z.start)} – ${fmt(z.end)}</span></div>
       ${L.map((a, i) => `<div class="abar${outDates(a, z) ? ' out' : ''}" style="left:${X(a.start)}px;width:${Math.max(24, X(a.end) - X(a.start))}px;top:${28 + i * 32}px;background:${a.progress >= 100 ? '#4CAF50' : '#5B8DEF'}" title="${esc(a.name)} · ${fmt(a.start)} – ${fmt(a.end)}${outDates(a, z) ? ' · outside zone dates' : ''}">${esc(a.name)} · ${a.progress}%<button data-un="${a.id}|${z.id}" title="Unlink"><span class="ms">close</span></button></div>`).join('')}</div></div>`;
   }).join('');
@@ -745,7 +818,7 @@ function schedule(el) {
 
 // ---------- matrix lens ----------
 function matrix(el) {
-  const st = FL(), Z = st.zones, q = S.mxQ.toLowerCase();
+  const st = FL(), Z = st.zones.filter(shownT), q = S.mxQ.toLowerCase();
   const depth = a => { let d = 0, p = a.parent; while (p) { d++; p = st.acts.find(x => x.id === p).parent; } return d; };
   const kids = id => st.acts.filter(a => a.parent === id);
   const order = []; const walk = p => st.acts.filter(a => a.parent === p).forEach(a => { order.push(a); walk(a.id); }); walk(null);
@@ -754,10 +827,10 @@ function matrix(el) {
       <div class="pills">${[['all', 'All'], ['linked', 'Linked'], ['open', 'Not linked']].map(([k, t]) => `<button class="pill${S.mxFilter === k ? ' on' : ''}" data-mf="${k}">${t}</button>`).join('')}</div>
       <span class="sp"></span><span class="muted">Tick a cell to link an activity to a zone · click a zone to highlight its column</span></div>
     <div class="mx-b">${Z.length ? `<table><thead><tr><th class="an">Activity <span class="muted" style="font-weight:400">· ${rows.length}</span></th><th class="dt" style="text-align:left">Dates</th>
-      ${Z.map(z => `<th class="zc${S.colOn === z.id ? ' on' : ''}" data-col="${z.id}" title="${esc(z.name)} · ${fmt(z.start)} – ${fmt(z.end)}"><span class="zn" style="background:${z.color}">${z.no}</span><span>${esc(z.name)}</span></th>`).join('')}</tr></thead>
+      ${Z.map(z => `<th class="zc${S.colOn === z.id ? ' on' : ''}" data-col="${z.id}" title="${esc(z.name)} · ${fmt(z.start)} – ${fmt(z.end)}"><div class="${fade(z)}" data-zcol="${z.id}"><span class="zn" style="background:${z.color}">${z.no}</span><span>${esc(z.name)}</span></div></th>`).join('')}</tr></thead>
       <tbody>${rows.map(a => `<tr><td class="an"><div class="in${kids(a.id).length ? ' par' : ''}" style="padding-left:${depth(a) * 16}px">${kids(a.id).length ? '<span class="ms s18" style="color:var(--t3)">subdirectory_arrow_right</span>' : ''}<b title="${esc(a.name)}">${esc(a.name)}</b></div></td>
         <td class="dt">${fmt(a.start)} – ${fmt(a.end)}</td>
-        ${Z.map(z => { const on = a.zones.includes(z.id); return `<td class="zc${S.colOn === z.id ? ' on' : ''}"><span class="cb${on ? ' on' : ''}${on && outDates(a, z) ? ' out' : ''}" data-cell="${a.id}|${z.id}" title="${on ? 'Unlink from' : 'Link to'} ${esc(z.name)}${on && outDates(a, z) ? ' · outside zone dates' : ''}"></span></td>`; }).join('')}</tr>`).join('')}</tbody>
+        ${Z.map(z => { const on = a.zones.includes(z.id); return `<td class="zc${S.colOn === z.id ? ' on' : ''}"><span class="cb${on ? ' on' : ''}${on && outDates(a, z) ? ' out' : ''}${fade(z)}" data-zcol="${z.id}" data-cell="${a.id}|${z.id}" title="${on ? 'Unlink from' : 'Link to'} ${esc(z.name)}${on && outDates(a, z) ? ' · outside zone dates' : ''}"></span></td>`; }).join('')}</tr>`).join('')}</tbody>
       <tfoot><tr><td class="an">Linked</td><td class="dt"></td>${Z.map(z => `<td class="zc">${linked(z).length}</td>`).join('')}</tr></tfoot></table>`
       : '<div class="nv-empty">No zones on this floor yet. Draw zones in Plan first.</div>'}</div></div>`;
   $$('[data-cell]').forEach(c => c.onclick = () => { const [a, z] = c.dataset.cell.split('|'); const sc = $('.mx-b').scrollTop; link(+a, z); $('.mx-b').scrollTop = sc; });
@@ -823,29 +896,6 @@ function siteDialog(s) {
     s ? 'Save' : 'Create', () => toast(s ? 'Site saved (demo)' : 'Site created (demo)'));
 }
 function floorDialog(b) { dialog(`New floor in ${esc(b.name)}`, `<div class="fld"><label>Floor name <i>*</i></label><input class="inp" placeholder="e.g. OG02"></div><div class="fld"><label>Floor plan</label><button class="obtn" style="width:100%"><span class="ms s18">upload</span>Upload drawing (PNG, JPG, SVG, PDF)</button></div>`, 'Create', () => toast('Floor created (demo)', 'layers')); }
-function noteDialog() { const st = FL(); dialog(`Floor note · ${esc(S.floor.name)}`, `<textarea class="inp" style="height:120px" id="noteIn" placeholder="Write a note for this floor">${esc(st.note)}</textarea>`, 'Save note', ov => { const v = ov.querySelector('#noteIn').value; if (v !== st.note) mut(s => s.note = v, ['Floor note updated', 'sticky_note_2']); }); }
-let popEl = null;
-function layersPop(anchor) {
-  popEl?.remove(); closeMenu(); const st = FL();
-  const p = document.createElement('div'); p.className = 'pop';
-  const draw = () => { p.innerHTML = `<div class="pop-h">Layers<span class="sp"></span><button class="ibtn" data-close><span class="ms">close</span></button></div>
-    ${st.layers.map(l => `<div class="lyr${st.activeLayer === l.id ? ' act' : ''}" data-l="${l.id}"><span class="ms" style="color:var(--t3)">${l.kind === 'image' ? 'image' : 'category'}</span>
-      <div class="tx"><b title="${esc(l.name)}">${esc(l.name)}${l.base ? ' <span class="muted" style="font-weight:400">· base</span>' : ''}</b><span>${l.kind === 'shape' ? pl(st.zones.filter(z => z.layer === l.id).length, 'zone') + (st.activeLayer === l.id ? ' · new zones go here' : '') : 'Image · ' + l.opacity + '%'}</span></div>
-      <button class="ibtn" data-lk title="${l.locked ? 'Unlock' : 'Lock'}" ${l.base ? 'disabled style="opacity:.4"' : ''}><span class="ms">${l.locked ? 'lock' : 'lock_open'}</span></button>
-      <button class="ibtn" data-vis title="${l.visible ? 'Hide' : 'Show'}"><span class="ms">${l.visible ? 'visibility' : 'visibility_off'}</span></button></div>`).join('')}
-    <div class="pop-f"><button class="obtn" data-add="shape"><span class="ms s18">category</span>Shape layer</button><button class="obtn" data-add="image"><span class="ms s18">image</span>Image layer</button></div>`;
-    p.querySelector('[data-close]').onclick = () => { p.remove(); popEl = null; };
-    $$('.lyr', p).forEach(r => { const l = st.layers.find(x => x.id === r.dataset.l);
-      r.querySelector('[data-vis]').onclick = e => { e.stopPropagation(); l.visible = !l.visible; draw(); drawPlan(); };
-      r.querySelector('[data-lk]').onclick = e => { e.stopPropagation(); if (!l.base) { l.locked = !l.locked; draw(); } };
-      r.onclick = () => { if (l.kind === 'shape') { st.activeLayer = l.id; draw(); } }; });
-    $$('[data-add]', p).forEach(b => b.onclick = () => { const k = b.dataset.add; st.layers.unshift({ id: 'L' + Date.now(), name: k === 'shape' ? 'Shape Layer ' + (st.layers.filter(l => l.kind === 'shape').length) : 'New image layer', kind: k, locked: false, visible: true, opacity: 100 }); draw(); });
-  };
-  draw(); document.body.appendChild(p); popEl = p;
-  const r = anchor.getBoundingClientRect(); p.style.left = Math.min(innerWidth - 376, Math.max(8, r.left + r.width / 2 - 180)) + 'px';
-  p.style.top = (r.top > innerHeight / 2 ? r.top - p.offsetHeight - 8 : r.bottom + 8) + 'px';
-}
-
 // ================= keys + render =================
 addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -853,7 +903,7 @@ addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && S.level === 'floor' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && S.level === 'floor') { e.preventDefault(); if (changes()) save(); return; }
   if (typing || $('.ov')) return;
-  if (e.key === 'Escape') { if (draft) { draft = null; $('#draft').innerHTML = ''; } else if (S.tool !== 'select') setTool('select'); else if (S.sel) { S.sel = null; renderAll(); } popEl?.remove(); return; }
+  if (e.key === 'Escape') { if (draft) { draft = null; $('#draft').innerHTML = ''; } else if (S.tool !== 'select') setTool('select'); else if (S.pane) openPane(null); else if (S.sel) { S.sel = null; renderAll(); } return; }
   if (S.level === 'floor' && S.lens === 'plan') {
     const k = { v: 'select', h: 'pan', r: 'rect', c: 'circle', p: 'poly' }[e.key.toLowerCase()]; if (k) setTool(k);
     if (e.key === '0') fit(); if (e.key === ' ') { spaceDown = true; $('#plan')?.classList.add('pan'); e.preventDefault(); }
@@ -863,7 +913,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; if (S.tool !== 'pan') $('#plan')?.classList.remove('pan'); } });
 addEventListener('resize', () => { if (S.level === 'floor' && S.lens === 'plan') fit(); });
-function renderAll() { renderNav(); renderBar(); renderStage(); renderSave(); popEl?.remove(); popEl = null; }
+function renderAll() { renderNav(); renderBar(); renderStage(); if (FL()) railState(); renderSave(); }
 route();
 // drag the navigator's right edge to resize it (220–560px), remembered per browser
 (() => {
