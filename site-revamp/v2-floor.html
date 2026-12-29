@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=48">
-<link rel="stylesheet" href="link.css?v=48">
+<link rel="stylesheet" href="shared.css?v=49">
+<link rel="stylesheet" href="link.css?v=49">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -326,10 +326,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=48"></script>
-<script src="shell.js?v=48"></script>
-<script src="sites.js?v=48"></script>
-<script src="link.js?v=48"></script>
+<script src="data.js?v=49"></script>
+<script src="shell.js?v=49"></script>
+<script src="sites.js?v=49"></script>
+<script src="link.js?v=49"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -345,7 +345,7 @@ let floorNotes = [];
 // ---------- state ----------
 const S = { mode: REAL ? 'view' : 'edit', last: null, fitted: true, tool: 'select', sel: null, actSel: null, dockOpen: false, layer: FD.hero ? 'L5' : 'LB', fill: '#4295FF', style: 'Solid', border: 4,
   zoom: 1, tx: 0, ty: 0, hidden: new Set(), lockedZ: new Set(), typeFilter: null, q: '', aq: '', aflt: { within: false, notlinked: false }, group: 'none', scale: 'month',
-  closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, pane: REAL ? null : 'props', ptOpen: new Set(BLD ? [SITE.id, SITE.id + '|' + BLD.name, SITE.id + '|' + BLD.name + '|' + FLOOR.name] : [SITE.id]), draw: !REAL, lp: { view: innerWidth > 900, edit: false, link: false }, lpW: 264, tl: newTl(), hl: null, multi: false, dpW: {}, scale: 'month', sortBy: 'tree', cols: new Set(), view: 'both', srch: false };
+  closed: new Set(), secClosed: new Set(['zPerson', 'zFiles', 'zDesc', 'zNotes', 'aLoc']), dockH: 300, rpMin: false, pane: REAL ? null : 'props', ptOpen: new Set(BLD ? [SITE.id, SITE.id + '|' + BLD.name, SITE.id + '|' + BLD.name + '|' + FLOOR.name] : [SITE.id]), draw: !REAL, lp: { view: innerWidth > 900, edit: false, link: false }, lpW: 264, tl: newTl(), hl: null, multi: false, scale: 'month', sortBy: 'tree', cols: new Set(), view: 'both', srch: false };
 let saved = snapshot(), hist = [saved], hi = 0, histL = ['Opened floor'];
 function snapshot() { return JSON.stringify({ zones, layers, links: acts.map(a => a.zones), floorNotes }); }
 function restore(js) { const o = JSON.parse(js); zones = o.zones; layers = o.layers; acts.forEach((a, i) => a.zones = o.links[i]); floorNotes = o.floorNotes; if (S.sel && !zones.find(z => z.id === S.sel)) S.sel = null; }
@@ -430,9 +430,8 @@ function setPane(p) {
   else S.pane = S.pane === p ? null : p;
   renderAll(); requestAnimationFrame(() => placeCtx());
 }
-const wide = () => S.pane === 'acts' || (S.mode === 'link' && S.pane === 'props'); // link list and the activity opened from it share one width
 function rail() {
-  $('#dp').hidden = !S.pane; $('#dp').style.width = (S.dpW[wide() ? 'acts' : 'x'] || (wide() ? Math.max(296, Math.min(640, Math.round(innerWidth * .45))) : 296)) + 'px';
+  $('#dp').hidden = !S.pane;
   $$('#dp .pg').forEach(g => g.classList.toggle('on', g.dataset.pg === S.pane));
   railMark({ [S.pane]: true, shapes: S.draw, time: S.tl.on }, S.act, { filter: S.typeFilter, note: floorNotes.length });
   if (S.pane === 'overview') overview();
@@ -768,11 +767,7 @@ function bindZoneForm(z) {
 const { dock, gantt } = linkDrawer({ S, zone, acts: () => acts, place: () => ({ site: SITE, floor: FLOOR }), dirty: () => snapshot() !== saved, save, discard, undo, can: CANLINK,
   change: fn => { fn(); commit(); }, tab: k => setTask(k === 'acts' ? 'link' : 'edit'), pick: id => { S.actSel = id; S.pane = 'props'; renderAll(); }, shape: '.zone', drop: '.zone,[data-z]', key: 'z' });
 // drawer resize (live: the zone panel is resizable)
-$('#dpRz').onpointerdown = e => { e.preventDefault(); const h = $('#dpRz'), dp = $('#dp'), x0 = e.clientX, w0 = dp.offsetWidth, k = wide() ? 'acts' : 'x';
-  h.setPointerCapture(e.pointerId); h.classList.add('on'); dp.classList.add('rzing');
-  h.onpointermove = ev => { S.dpW[k] = Math.max(296, Math.min(innerWidth - 420, w0 + x0 - ev.clientX)); dp.style.width = S.dpW[k] + 'px'; };
-  h.onpointerup = () => { h.onpointermove = h.onpointerup = null; h.classList.remove('on'); dp.classList.remove('rzing'); if (S.scale === 'project') gantt(); placeCtx(); }; };
-$('#dpRz').ondblclick = () => { delete S.dpW[wide() ? 'acts' : 'x']; rail(); };
+panelW.handle($('#dpRz'), () => { if (S.scale === 'project') gantt(); placeCtx(); });
 
 // ---------- status bar ----------
 function sbar() {

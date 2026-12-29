@@ -2,6 +2,14 @@
    One drawer for both floor workspaces, so V1 and V2 link activities in exactly the same way. */
 const lkDays = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 // tabs shared by the Details panel and the Link activity panel (live: Baustelle | Verknüpfung Aktivität n)
+// one width for the right panel, whatever tab or tool is open; only dragging its edge changes it (double-click: back to 360)
+const panelW = { key: 'lim-panel-w', now: 0, apply() { this.now = Math.max(296, Math.min(innerWidth - 420, +localStorage.getItem(this.key) || 360)); document.documentElement.style.setProperty('--pw', this.now + 'px'); },
+  set(w) { w ? localStorage.setItem(this.key, Math.round(w)) : localStorage.removeItem(this.key); this.apply(); },
+  handle(h, done) { h.onpointerdown = e => { e.preventDefault(); const p = h.classList.contains('ins-rz') ? h.nextElementSibling : h.parentElement, x0 = e.clientX, w0 = p.offsetWidth; h.setPointerCapture(e.pointerId); h.classList.add('on'); document.body.classList.add('rzing');
+      h.onpointermove = ev => { this.set(Math.max(296, Math.min(innerWidth - 420, w0 + x0 - ev.clientX))); };
+      h.onpointerup = h.onpointercancel = () => { h.onpointermove = h.onpointerup = h.onpointercancel = null; h.classList.remove('on'); document.body.classList.remove('rzing'); done(); }; };
+    h.ondblclick = () => { this.set(0); done(); }; } };
+panelW.apply(); addEventListener('resize', () => panelW.apply());
 const zdTabs = (z, on, n) => `<button class="${on === 'details' ? 'on' : ''}" data-zt="props">Details</button><button class="${on === 'link' ? 'on' : ''}" data-zt="acts">Link activity${z ? `<span class="bdg">${n}</span>` : ''}</button>`;
 // one activity: [header, body]
 function actHtml(a, z, c) {
@@ -29,35 +37,50 @@ const pxd = () => S.scale === 'project' ? Math.max(.2, (($('#dkb')?.clientWidth 
 const xOf = d => days(ORIGIN, d) * pxd();
 const lw = () => 280 + S.cols.size * 96;
 const toggleLink = (aid, zid) => { const a = acts.find(x => x.id === aid); c.change(() => { a.zones = a.zones.includes(zid) ? a.zones.filter(x => x !== zid) : [...a.zones, zid]; }); };
+const DEF = 'lim-link-default', LEG = [['In progress', '#6E9FE8'], ['Completed', '#81C784'], ['Not started', '#BEBEC2'], ['Today', '#D82034']];
+try { const d = JSON.parse(localStorage.getItem(DEF)); if (d) Object.assign(S, d, { cols: new Set(d.cols) }); } catch (_) {}
+/* Ribbon, as agreed for the LIM Site activity panel. It only folds as much as the width needs, and opens again in the reverse order:
+   Search label → Time label → File, Fit timeline, Column, Group, Sort, Time into Others → Others label → View label */
+const FOLD = [['label', 'find'], ['label', 'time'], ['hide', 'file'], ['hide', 'fit'], ['hide', 'column'], ['hide', 'group'], ['hide', 'sort'], ['hide', 'time'], ['label', 'others'], ['label', 'view']];
+const G = k => $(`#dktb [data-g="${k}"]`), under = id => $('#' + id).closest('.g').hidden ? $('#tbMore') : $('#' + id);
+function fitRib() {
+  const r = $('#dktb'); if (!r.offsetWidth || !r.children.length) return;
+  $$('#dktb .g').forEach(g => { g.hidden = false; g.classList.remove('icon'); });
+  for (const [how, k] of FOLD) { if (r.scrollWidth <= r.clientWidth) break; how === 'hide' ? G(k).hidden = true : G(k).classList.add('icon'); }
+}
+new ResizeObserver(fitRib).observe($('#dktb'));
 function dock() {
   load(); const z = zone(S.sel), dirty = c.dirty();
   $('#dkh').innerHTML = z ? `<span class="no" style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;background:${z.color}">${z.no}</span><h2 class="ell" style="margin-left:6px">${esc(z.name || 'Untitled zone')}</h2>
-      <button class="ibtn" id="dkEdit" title="Edit zone"><span class="ms s18">edit</span></button><button class="ibtn" data-close title="Close"><span class="ms s18">close</span></button>`
+      <button class="ibtn" data-close title="Close"><span class="ms s18">close</span></button>`
     : `<h2>Link activity</h2><button class="ibtn" data-close title="Close"><span class="ms s18">close</span></button>`;
   $('#dktabs').hidden = !z; $('#dktabs').innerHTML = z ? zdTabs(z, 'link', acts.filter(a => a.zones.includes(z.id)).length) : '';
   const nf = (S.aflt.within ? 1 : 0) + (S.aflt.notlinked ? 1 : 0) + (S.aq ? 1 : 0);
-  const B = (id, ic, lb, o = {}) => `<button id="${id}"${o.on ? ' class="on"' : ''}${o.dis ? ' disabled' : ''} title="${o.tip || lb}"><span class="ms">${ic}</span><span class="lb">${lb}${o.dd ? '<span class="ms">arrow_drop_down</span>' : ''}</span>${o.cnt ? `<i class="cnt">${o.cnt}</i>` : ''}</button>`;
-  $('#dktb').innerHTML = `<div class="g">${B('tbS', 'search', 'Search', { on: S.srch || nf, cnt: nf || '' })}</div>
-    <div class="g">${B('tbScale', 'calendar_month', SCALES.find(x => x[0] === S.scale)[1], { dd: 1, tip: 'Time scale' })}</div>
-    <div class="g">${B('tbSort', 'sort', 'Sort by', { dd: 1 })}</div><div class="g">${B('tbGroup', 'workspaces', 'Group', { dd: 1, on: S.group !== 'none' })}</div>
-    <div class="g">${B('tbCol', 'view_column', 'Column', { dd: 1, on: S.cols.size })}</div><div class="g">${B('tbView', 'visibility', 'View', { dd: 1 })}</div>
-    <div class="g">${B('tbFit', 'aspect_ratio', 'Fit timeline', { dis: !z, tip: z ? 'Show the zone dates' : 'Select a zone first' })}</div>
-    <div class="g">${B('tbFile', 'swap_vert', 'File', { dd: 1 })}</div><div class="g">${B('tbMore', 'more_horiz', 'More', { dd: 1 })}</div>`;
+  const B = (g, id, ic, lb, o = {}) => `<div class="g" data-g="${g}"><i class="dv"></i><button id="${id}"${o.on ? ' class="on"' : ''}${o.dis ? ' disabled' : ''} title="${o.tip || lb}" aria-label="${o.tip || lb}"><span class="ms">${ic}</span>${o.dd ? '<span class="ms ddc">arrow_drop_down</span>' : ''}<span class="lb">${lb}${o.dd ? '<span class="ms">arrow_drop_down</span>' : ''}</span>${o.cnt ? `<i class="cnt">${o.cnt}</i>` : ''}</button></div>`;
+  $('#dktb').innerHTML = B('find', 'tbS', 'search', 'Search', { on: S.srch || nf, cnt: nf || '' }) + B('time', 'tbScale', 'date_range', SCALES.find(x => x[0] === S.scale)[1], { dd: 1, tip: 'Time period' })
+    + B('sort', 'tbSort', 'sort', 'Sort by', { dd: 1, on: S.sortBy !== 'tree' }) + B('group', 'tbGroup', 'group_work', 'Group', { dd: 1, on: S.group !== 'none' }) + B('column', 'tbCol', 'view_week', 'Column', { dd: 1, on: S.cols.size }) + B('view', 'tbView', 'visibility', 'View', { dd: 1 })
+    + B('fit', 'tbFit', 'aspect_ratio', 'Fit timeline', { dis: !z, tip: z ? 'Fit timeline: show the zone dates' : 'Select a zone first' }) + B('file', 'tbFile', 'import_export', 'File', { dd: 1 }) + B('others', 'tbMore', 'more_horiz', 'Others', { dd: 1 });
+  fitRib();
   $('#dkf').innerHTML = `<button class="rs" id="dkReset"${dirty ? '' : ' disabled'}>Reset</button><button class="sv" id="dkSave"${dirty ? '' : ' disabled'}>Save</button>`;
   $('#dkReset').onclick = () => c.discard(); $('#dkSave').onclick = () => c.save();
-  $('#dkEdit') && ($('#dkEdit').onclick = () => c.edit ? c.edit() : c.tab('props'));
   $('#tbS').onclick = () => { S.srch = !S.srch; dock(); if (S.srch) setTimeout(() => $('#aq')?.focus(), 0); };
   const radio = (cur, list, set) => list.map(([k, t]) => ({ label: t, icon: cur === k ? 'check' : '', do: () => { set(k); dock(); scrollToday(); } }));
-  $('#tbScale').onclick = e => openMenu(e.currentTarget, radio(S.scale, SCALES, k => S.scale = k));
-  $('#tbSort').onclick = e => openMenu(e.currentTarget, radio(S.sortBy, [['tree', 'Planning order'], ['name', 'Name A–Z'], ['start', 'Start date'], ['end', 'End date']], k => S.sortBy = k));
-  $('#tbGroup').onclick = e => openMenu(e.currentTarget, radio(S.group, [['none', 'No group (activity tree)'], ['discipline', 'Discipline'], ['org', 'Company'], ['status', 'Status']], k => S.group = k));
-  $('#tbCol').onclick = e => openMenu(e.currentTarget, LCOLS.map(([k, t]) => ({ label: t, icon: S.cols.has(k) ? 'check_box' : 'check_box_outline_blank', do: () => { S.cols.has(k) ? S.cols.delete(k) : S.cols.add(k); dock(); } })));
-  $('#tbView').onclick = e => openMenu(e.currentTarget, radio(S.view, [['both', 'List and timeline'], ['list', 'List only']], k => S.view = k));
+  $('#tbScale').onclick = () => openMenu(under('tbScale'), radio(S.scale, SCALES, k => S.scale = k));
+  $('#tbSort').onclick = () => openMenu(under('tbSort'), radio(S.sortBy, [['tree', 'Planning order'], ['name', 'Name A–Z'], ['start', 'Start date'], ['end', 'End date']], k => S.sortBy = k));
+  $('#tbGroup').onclick = () => openMenu(under('tbGroup'), radio(S.group, [['none', 'No group (activity tree)'], ['discipline', 'Discipline'], ['org', 'Company'], ['status', 'Status']], k => S.group = k));
+  $('#tbCol').onclick = () => openMenu(under('tbCol'), LCOLS.map(([k, t]) => ({ label: t, icon: S.cols.has(k) ? 'check_box' : 'check_box_outline_blank', do: () => { S.cols.has(k) ? S.cols.delete(k) : S.cols.add(k); dock(); } })));
+  $('#tbView').onclick = () => openMenu(under('tbView'), radio(S.view, [['both', 'List and timeline'], ['list', 'List only']], k => S.view = k));
   $('#tbFit').onclick = () => { if (!z) return; const W = $('#dkb').clientWidth - lw() - 24, d = days(z.start, z.end) + 1, best = SCALES.map(x => x[0]).filter(k => PX[k]).sort((a, b) => PX[b] - PX[a]).find(k => d * PX[k] <= W) || 'year'; S.scale = best; dock(); scrollToday(); };
-  $('#tbFile').onclick = e => openMenu(e.currentTarget, [{ label: 'Export Excel', icon: 'table_view', do: () => toast('Excel export downloads (as live)', 'file_download') }, { label: 'Export PDF', icon: 'picture_as_pdf', do: () => toast('PDF export downloads (as live)', 'file_download') }]);
-  $('#tbMore').onclick = e => openMenu(e.currentTarget, [{ label: 'Refresh data', icon: 'sync', do: () => toast('Activities refreshed from Planning', 'sync') }, { label: 'Last updated ' + fmt(TODAY), icon: 'info' }, '-',
+  $('#tbFile').onclick = () => openMenu(under('tbFile'), [{ label: 'Export Excel', icon: 'table_view', do: () => toast('Excel export downloads (as live)', 'file_download') }, { label: 'Export PDF', icon: 'picture_as_pdf', do: () => toast('PDF export downloads (as live)', 'file_download') }]);
+  // Others: first the tools that moved off the ribbon, in ribbon order
+  $('#tbMore').onclick = e => { const T = { time: ['date_range', 'Time period: ' + SCALES.find(x => x[0] === S.scale)[1], 'tbScale'], sort: ['sort', 'Sort by', 'tbSort'], group: ['group_work', 'Group', 'tbGroup'], column: ['view_week', 'Column', 'tbCol'], fit: ['aspect_ratio', 'Fit timeline', 'tbFit'], file: ['import_export', 'File', 'tbFile'] };
+    const moved = Object.keys(T).filter(k => G(k).hidden).map(k => ({ label: T[k][1], icon: T[k][0], do: () => k === 'fit' && !z ? toast('Select a zone first', 'info') : $('#' + T[k][2]).click() }));
+    openMenu(e.currentTarget, [...moved, ...(moved.length ? ['-'] : []),
     { label: 'Only within zone dates', icon: S.aflt.within ? 'check_box' : 'check_box_outline_blank', do: () => { if (!z) return toast('Select a zone first', 'info'); S.aflt.within = !S.aflt.within; dock(); } },
-    { label: 'Only not linked to any zone', icon: S.aflt.notlinked ? 'check_box' : 'check_box_outline_blank', do: () => { S.aflt.notlinked = !S.aflt.notlinked; dock(); } }]);
+    { label: 'Only not linked to any zone', icon: S.aflt.notlinked ? 'check_box' : 'check_box_outline_blank', do: () => { S.aflt.notlinked = !S.aflt.notlinked; dock(); } }, '-',
+    { label: 'Set as default', icon: 'lock_outline', do: () => { localStorage.setItem(DEF, JSON.stringify({ scale: S.scale, sortBy: S.sortBy, group: S.group, view: S.view, cols: [...S.cols] })); toast('This view opens by default now', 'lock_outline'); } },
+    { label: 'Refresh', icon: 'sync', do: () => toast('Activities refreshed from Planning', 'sync') }, { label: 'Last updated on: ' + fmt(TODAY), icon: 'info' }, '-',
+    { label: 'Legends', icon: 'legend_toggle', do: () => { openMenu($('#tbMore'), LEG.map(([l]) => ({ label: l, icon: 'square' })), 'right'); $$('.menu .mi .ms').forEach((m, i) => m.style.color = LEG[i][1]); } }], 'right'); };
   gantt();
 }
 function gantt() {

@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=48">
-<link rel="stylesheet" href="link.css?v=48">
+<link rel="stylesheet" href="shared.css?v=49">
+<link rel="stylesheet" href="link.css?v=49">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -146,7 +146,7 @@
 .note { position: absolute; left: 16px; top: 16px; z-index: 5; background: #fff; border-radius: 8px; box-shadow: var(--pop); padding: 12px 16px; max-width: 320px; color: var(--t2); display: flex; gap: 8px; }
 .note .ms { color: var(--olive); }
 /* inspector */
-.ins { width: 336px; flex: none; background: #fff; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.ins { width: var(--pw, 360px); flex: none; background: #fff; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
 .ins-h { padding: 16px 8px 12px 16px; display: flex; align-items: flex-start; gap: 10px; }
 .ins-h .zn { width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 500; display: grid; place-items: center; flex: none; margin-top: 2px; }
 .ins-h h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 22px; word-break: break-word; }
@@ -284,7 +284,7 @@ textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
   .ldr { position: absolute; right: 48px; top: 0; bottom: 0; z-index: 8; max-width: calc(100% - 48px); box-shadow: -4px 0 12px rgba(0,0,0,.14); } .bar .lens { justify-content: flex-start !important; overflow-x: auto; scrollbar-width: none; }
   .bar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 6px 8px 6px 16px; row-gap: 6px; gap: 4px; } .bar .lens { position: static; transform: none; order: 9; width: 100%; justify-content: center; } .bar .bc { display: none; } .bar .saved { font-size: 0; }
   .bar .jump { padding: 0 6px; } .bar .jump kbd { display: none; }
-  .ins { position: absolute; right: 0; top: 0; bottom: 0; z-index: 7; width: 320px; max-width: 100%; box-shadow: -4px 0 12px rgba(0,0,0,.14); } .ins.rest { display: none; }
+  .ins { position: absolute; right: 0; top: 0; bottom: 0; z-index: 7; max-width: 100%; box-shadow: -4px 0 12px rgba(0,0,0,.14); } .ins.rest, .ins-rz { display: none; }
   .stg:has(> .pool) { flex-direction: column; } .pool { width: 100% !important; height: 46%; border-left: 0; border-top: 1px solid var(--line); }
   .mh .corner, .lane .lh { width: 150px !important; padding-left: 8px; padding-right: 8px; } .sch-h { overflow-x: auto; scrollbar-width: none; } .sch-h .muted { display: none; }
   .tbar { gap: 8px; } .tb-e { display: none; }
@@ -317,10 +317,10 @@ textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=48"></script>
-<script src="shell.js?v=48"></script>
-<script src="sites.js?v=48"></script>
-<script src="link.js?v=48"></script>
+<script src="data.js?v=49"></script>
+<script src="shell.js?v=49"></script>
+<script src="sites.js?v=49"></script>
+<script src="link.js?v=49"></script>
 <script>
 shell('v1-floor.html');
 // ================= state =================
@@ -516,9 +516,9 @@ function renderStage() {
   if (S.lens === 'site') { el.innerHTML = ''; return siteDetails(S.site, { host: el, changed: () => { renderNav(); renderBar(); } }); }
   if (onPlan()) {
     el.innerHTML = `<div class="fv${bar() ? ' dr' : ''}"><div class="plan" id="plan"><div class="pw" id="pw"></div></div>
-      <div class="ftb" id="ftb"></div><div class="dbar" id="dbar" hidden></div><div id="hintBox"></div><div id="noteBox"></div></div><aside class="ins" id="ins"></aside>`;
+      <div class="ftb" id="ftb"></div><div class="dbar" id="dbar" hidden></div><div id="hintBox"></div><div id="noteBox"></div></div><div class="dp-rz ins-rz" id="insRz" title="Drag to resize"></div><aside class="ins" id="ins"></aside>`;
     drawPlan(); toolbar(); inspector(); layoutStage();
-  } else { S.lens === 'schedule' ? schedule(el) : matrix(el); if (S.pane) { el.insertAdjacentHTML('beforeend', '<aside class="ins" id="ins"></aside>'); inspector(); } }
+  } else { S.lens === 'schedule' ? schedule(el) : matrix(el); if (S.pane) { el.insertAdjacentHTML('beforeend', '<div class="dp-rz ins-rz" id="insRz" title="Drag to resize"></div><aside class="ins" id="ins"></aside>'); inspector(); } }
 }
 function projectMap() {
   map = L.map('map', { zoomControl: false, worldCopyJump: true });
@@ -699,11 +699,10 @@ function actItem(a, z, opts = {}) {
 const LS = Object.defineProperties(linkState(), { sel: { get: () => S.sel }, pane: { get: () => 'acts' } });
 const toTab = k => { S.edit = null; S.insTab = 'details'; S.ldr = true; go('floor', S.site, S.bld, S.floor, k === 'acts' ? 'link' : 'plan'); };
 const LD = linkDrawer({ S: LS, zone: id => zById(id), acts: () => FL().acts, place: () => ({ site: S.site, floor: S.floor }), dirty: () => changes() > 0, save: () => save(), discard: () => discard(), undo: () => undo(), can: () => true,
-  change: fn => mut(fn), tab: toTab, edit: () => { const id = S.sel; S.editNext = id; toTab('props'); }, pick: id => { LS.actSel = id; drawer(); }, shape: '.zs', drop: '[data-zid]', key: 'zid' });
+  change: fn => mut(fn), tab: toTab, pick: id => { LS.actSel = id; drawer(); }, shape: '.zs', drop: '[data-zid]', key: 'zid' });
 const ldOn = () => S.lens === 'link' && S.ldr && !S.pane;
 function drawer() {
   const d = $('#ldr'), a = FL().acts.find(x => x.id === LS.actSel); d.hidden = !ldOn(); if (d.hidden) return;
-  d.style.width = (S.ldrW || Math.max(296, Math.min(640, Math.round(innerWidth * .45)))) + 'px';
   $('#ldL').classList.toggle('on', !a); $('#ldA').classList.toggle('on', !!a);
   if (!a) return LD.dock();
   const z = zById(S.sel), sec = (id, t, body, n = '') => `<div class="sec${LS.secClosed.has(id) ? ' closed' : ''}" data-ls="${id}"><button class="sec-h"><span class="ms chev">expand_more</span>${t}<span class="n">${n}</span></button><div class="sec-b">${body}</div></div>`;
@@ -715,14 +714,12 @@ function drawer() {
   $$('#ldb .sec-h').forEach(b => b.onclick = () => { const k = b.parentElement.dataset.ls; LS.secClosed.has(k) ? LS.secClosed.delete(k) : LS.secClosed.add(k); drawer(); });
 }
 $('#ldr').addEventListener('click', e => { if (e.target.closest('[data-close]')) { S.ldr = false; S.fitNext = true; renderAll(); } });
-$('#ldRz').onpointerdown = e => { e.preventDefault(); const h = $('#ldRz'), d = $('#ldr'), x0 = e.clientX, w0 = d.offsetWidth; h.setPointerCapture(e.pointerId); h.classList.add('on'); d.classList.add('rzing');
-  h.onpointermove = ev => { S.ldrW = Math.max(296, Math.min(innerWidth - 420, w0 + x0 - ev.clientX)); d.style.width = S.ldrW + 'px'; };
-  h.onpointerup = () => { h.onpointermove = h.onpointerup = null; h.classList.remove('on'); d.classList.remove('rzing'); if (LS.scale === 'project') LD.gantt(); S.fitNext = true; layoutStage(); }; };
-$('#ldRz').ondblclick = () => { S.ldrW = null; drawer(); S.fitNext = true; layoutStage(); };
+const resized = () => { if (S.lens === 'link' && LS.scale === 'project') LD.gantt(); S.fitNext = true; layoutStage(); };
+panelW.handle($('#ldRz'), resized);
 const keepTop = () => { const b = $('#insB'); if (b) S.insTop = b.scrollTop; };
 const sec = (id, t, body, n = '') => `<div class="sec${S.secClosed.has(id) ? ' closed' : ''}" data-sec="${id}"><button class="sec-h"><span class="ms chev">expand_more</span>${t}<span class="n">${n}</span></button><div class="sec-b">${body}</div></div>`;
 function inspector() {
-  const el = $('#ins'); if (!el) return railState(); const st = FL();
+  const el = $('#ins'); if (!el) return railState(); panelW.handle($('#insRz'), resized); const st = FL();
   if (S.lens === 'link') { // zone → link drawer; a rail panel takes its place while it is open
     if (S.sel !== S.lastSel) { LS.actSel = null; if (S.sel) { S.pane = null; S.ldr = true; } S.lastSel = S.sel; }
     railState(); el.hidden = !S.pane; drawer(); renderSave(); return S.pane ? panel(el) : undefined;
@@ -744,7 +741,6 @@ function inspector() {
     $('#poolQ') && ($('#poolQ').oninput = e => { S.poolQ = e.target.value; const p = e.target.selectionStart; inspector(); const i = $('#poolQ'); i.focus(); i.setSelectionRange(p, p); });
     return;
   }
-  if (S.editNext === S.sel && S.lens === 'plan') { S.edit = S.sel; S.editNext = null; }
   if (S.edit !== S.sel) S.edit = null; // read-only first; only the zone you chose to edit is a form
   keepTop(); const z = zById(S.sel), L = linked(z), E = !!S.edit, top = S.insZ === z.id + E ? S.insTop || 0 : 0; S.insZ = z.id + E; // the panel stays where it was after a change
   el.innerHTML = `<div class="ins-h"><span class="zn" style="background:${z.color}">${z.no}</span><div style="flex:1;min-width:0"><h3>${esc(z.name)}</h3><div class="sub">${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</div></div>

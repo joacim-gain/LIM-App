@@ -1,5 +1,5 @@
 /* Link activity drawer, shared by both floor workspaces */
-.dp { width: 296px; flex: none; display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line); min-height: 0; }
+.dp { width: var(--pw, 360px); flex: none; display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line); min-height: 0; }
 .dp[hidden] { display: none; }
 .dp .pg { display: none; flex: 1; min-height: 0; flex-direction: column; }
 .dp .pg.on { display: flex; }
@@ -7,7 +7,8 @@
 .dp { position: relative; }
 .dp-rz { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 6; }
 .dp-rz:hover, .dp-rz.on { background: linear-gradient(90deg, transparent 3px, var(--olive) 3px, var(--olive) 5px, transparent 5px); }
-.dp.rzing, .dp.rzing * { user-select: none; cursor: col-resize !important; }
+.ins-rz { position: relative; left: 4px; margin-left: -8px; flex: none; } .ins-rz:has(+ .ins[hidden]) { display: none; }
+body.rzing, body.rzing * { user-select: none; cursor: col-resize !important; }
 .zd-tabs[hidden] { display: none !important; }
 .zd-tabs { display: flex; height: 40px; flex: none; background: #fff; border-bottom: 1px solid #DCDCDD; }
 .zd-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 500; letter-spacing: .4px; color: #7C7B8B; border-bottom: 2px solid transparent; white-space: nowrap; min-width: 0; }
@@ -16,16 +17,16 @@
 .pg[data-pg="acts"] { background: #F9F9F9; }
 .zd-h { height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; background: #fff; border-bottom: 1px solid #DCDCDD; }
 .zd-h h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; color: #262633; }
-.zd-tb { flex: none; display: flex; align-items: stretch; height: 56px; padding: 4px 4px; background: #fff; border-bottom: 1px solid #E7E7EE; overflow-x: auto; scrollbar-width: none; }
-.zd-tb .g { display: flex; align-items: center; padding: 0 2px; border-right: 1px solid #E7E7EE; flex: none; }
-.zd-tb .g:last-child { border-right: 0; }
-.zd-tb button { height: 48px; min-width: 44px; padding: 4px 6px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #54545D; font-size: 12px; letter-spacing: .2px; white-space: nowrap; position: relative; }
-.zd-tb button .ms { font-size: 20px; }
-.zd-tb button .lb { display: flex; align-items: center; } .zd-tb button .lb .ms { font-size: 14px; }
-.zd-tb button:hover:not(:disabled) { background: var(--subtle); }
-.zd-tb button.on { background: #EFEFD8; color: var(--olive); }
-.zd-tb button:disabled { color: #B9B9BF; font-size: 10px; cursor: default; }
-.zd-tb .cnt { position: absolute; top: 4px; right: 6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--olive); color: #fff; font-size: 9px; display: grid; place-items: center; padding: 0 3px; }
+.zd-tb { height: 64px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #F2F2F2; border-bottom: 1px solid var(--line); overflow: hidden; } /* agreed ribbon: tiles and dividers spread evenly at any width */
+.zd-tb .g { display: contents; } .zd-tb .g[hidden] { display: none; }
+.zd-tb .dv { width: 1px; height: 40px; flex: none; background: var(--line); } .zd-tb .g:first-child .dv { display: none; }
+.zd-tb button { position: relative; height: 48px; min-width: 44px; padding: 4px 6px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 4px; color: var(--t2); white-space: nowrap; }
+.zd-tb button > .ms:first-child { font-size: 24px; } .zd-tb .ddc { display: none; font-size: 16px; }
+.zd-tb .lb { display: flex; align-items: center; font-size: 12px; line-height: 14px; letter-spacing: .2px; } .zd-tb .lb .ms { font-size: 16px; margin-right: -4px; }
+.zd-tb .g.icon button { flex-direction: row; gap: 0; padding: 4px; } .zd-tb .g.icon .lb { display: none; } .zd-tb .g.icon .ddc { display: inline-block; }
+.zd-tb button:hover:not(:disabled) { background: rgba(38,38,51,.06); } .zd-tb button:disabled { opacity: .38; cursor: default; }
+.zd-tb button.on { background: var(--olive-50); color: var(--olive); }
+.zd-tb .cnt { position: absolute; top: 2px; right: 4px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; background: var(--olive); color: #fff; font-size: 9px; line-height: 14px; font-style: normal; text-align: center; }
 .zd-srch { position: absolute; z-index: 20; left: 8px; top: 4px; right: 8px; max-width: 440px; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 10px; background: #fff; border: 1px solid var(--olive); border-radius: 4px; box-shadow: var(--pop); }
 .zd-srch input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 13px; }
 .zd-srch .chip { height: 22px; padding: 0 4px 0 8px; border-radius: 11px; background: var(--subtle); font-size: 11px; display: inline-flex; align-items: center; gap: 2px; }
@@ -33,7 +34,7 @@
 .dk-b { flex: 1; min-height: 0; overflow: auto; background: #fff; position: relative; }
 .dk-b .gt { position: relative; min-width: 100%; font-size: 12px; }
 .g-head { position: sticky; top: 0; z-index: 4; display: flex; height: 36px; background: #fff; border-bottom: 1px solid #E7E7EE; }
-.lcol { position: sticky; left: 0; z-index: 3; flex: none; display: flex; align-items: center; background: inherit; border-right: 1px solid #E7E7EE; }
+.lcol { position: sticky; left: -1px; z-index: 3; flex: none; display: flex; align-items: center; background: inherit; border-right: 1px solid #E7E7EE; }
 .g-head .lcol { background: #fff; color: #54545D; }
 .g-head .xc, .gr .xc { width: 96px; flex: none; padding: 0 8px; border-left: 1px solid #F0F0F1; height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t2); }
 .g-head .lcol, .dk-b .gr .lcol { padding-left: 14px; } /* room for the drag icon */
