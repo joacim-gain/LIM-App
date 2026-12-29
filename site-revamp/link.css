@@ -21,9 +21,8 @@ body.rzing, body.rzing * { user-select: none; cursor: col-resize !important; }
 .zd-tb .g { display: contents; } .zd-tb .g[hidden] { display: none; }
 .zd-tb .dv { width: 1px; height: 40px; flex: none; background: var(--line); } .zd-tb .g:first-child .dv { display: none; }
 .zd-tb button { position: relative; height: 48px; min-width: 44px; padding: 4px 6px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 4px; color: var(--t2); white-space: nowrap; }
-.zd-tb button > .ms:first-child { font-size: 24px; } .zd-tb .ddc { display: none; font-size: 16px; }
+.zd-tb button > .ms:first-child { font-size: 24px; }
 .zd-tb .lb { display: flex; align-items: center; font-size: 12px; line-height: 14px; letter-spacing: .2px; } .zd-tb .lb .ms { font-size: 16px; margin-right: -4px; }
-.zd-tb .g.icon button { flex-direction: row; gap: 0; padding: 4px; } .zd-tb .g.icon .lb { display: none; } .zd-tb .g.icon .ddc { display: inline-block; }
 .zd-tb button:hover:not(:disabled) { background: rgba(38,38,51,.06); } .zd-tb button:disabled { opacity: .38; cursor: default; }
 .zd-tb button.on { background: var(--olive-50); color: var(--olive); }
 .zd-tb .cnt { position: absolute; top: 2px; right: 4px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; background: var(--olive); color: #fff; font-size: 9px; line-height: 14px; font-style: normal; text-align: center; }
@@ -63,6 +62,7 @@ body.rzing, body.rzing * { user-select: none; cursor: col-resize !important; }
 .dk-b .zband { position: absolute; top: 36px; bottom: 0; background: rgba(150,147,0,.07); border-left: 1px dashed rgba(150,147,0,.6); border-right: 1px dashed rgba(150,147,0,.6); pointer-events: none; z-index: 1; }
 .dk-b .today { position: absolute; top: 36px; bottom: 0; width: 0; border-left: 2px solid var(--red); z-index: 1; pointer-events: none; }
 .dk-empty { padding: 24px 16px; color: var(--t3); position: sticky; left: 0; }
+.zd-f[hidden] { display: none; }
 .zd-f { height: 56px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px; background: #fff; border-top: 1px solid #E7E7EE; }
 .zd-f .rs { height: 36px; padding: 0 8px; color: var(--olive); font-size: 14px; font-weight: 600; letter-spacing: 1.25px; border-radius: 4px; } .zd-f .rs:disabled { color: #B9B9BF; }
 .zd-f .sv { height: 36px; padding: 0 16px; border-radius: 4px; background: var(--olive); color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 1.25px; text-transform: uppercase; }

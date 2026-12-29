@@ -10,6 +10,9 @@ const panelW = { key: 'lim-panel-w', now: 0, apply() { this.now = Math.max(296, 
       h.onpointerup = h.onpointercancel = () => { h.onpointermove = h.onpointerup = h.onpointercancel = null; h.classList.remove('on'); document.body.classList.remove('rzing'); done(); }; };
     h.ondblclick = () => { this.set(0); done(); }; } };
 panelW.apply(); addEventListener('resize', () => panelW.apply());
+// Discard / Save: sticky at the bottom of the panel, same look as Reset / Save in Link activity. The top bar only says Saved or Unsaved.
+const saveFoot = '<button class="rs" id="discard">Discard</button><button class="sv" id="save">Save</button>';
+const saveNote = dirty => dirty ? '<button class="unsaved" id="unsaved" title="Show Discard and Save"><i></i><span>Unsaved</span></button>' : '<span class="saved"><span class="ms">check_circle</span>Saved</span>';
 const zdTabs = (z, on, n) => `<button class="${on === 'details' ? 'on' : ''}" data-zt="props">Details</button><button class="${on === 'link' ? 'on' : ''}" data-zt="acts">Link activity${z ? `<span class="bdg">${n}</span>` : ''}</button>`;
 // one activity: [header, body]
 function actHtml(a, z, c) {
@@ -40,13 +43,13 @@ const toggleLink = (aid, zid) => { const a = acts.find(x => x.id === aid); c.cha
 const DEF = 'lim-link-default', LEG = [['In progress', '#6E9FE8'], ['Completed', '#81C784'], ['Not started', '#BEBEC2'], ['Today', '#D82034']];
 try { const d = JSON.parse(localStorage.getItem(DEF)); if (d) Object.assign(S, d, { cols: new Set(d.cols) }); } catch (_) {}
 /* Ribbon, as agreed for the LIM Site activity panel. It only folds as much as the width needs, and opens again in the reverse order:
-   Search label → Time label → File, Fit timeline, Column, Group, Sort, Time into Others → Others label → View label */
-const FOLD = [['label', 'find'], ['label', 'time'], ['hide', 'file'], ['hide', 'fit'], ['hide', 'column'], ['hide', 'group'], ['hide', 'sort'], ['hide', 'time'], ['label', 'others'], ['label', 'view']];
+   File → Fit timeline → Column → Group → Sort → Time, one by one, into Others. Labels always stay (regular ribbon, not the compact one) */
+const FOLD = ['file', 'fit', 'column', 'group', 'sort', 'time'];
 const G = k => $(`#dktb [data-g="${k}"]`), under = id => $('#' + id).closest('.g').hidden ? $('#tbMore') : $('#' + id);
 function fitRib() {
   const r = $('#dktb'); if (!r.offsetWidth || !r.children.length) return;
-  $$('#dktb .g').forEach(g => { g.hidden = false; g.classList.remove('icon'); });
-  for (const [how, k] of FOLD) { if (r.scrollWidth <= r.clientWidth) break; how === 'hide' ? G(k).hidden = true : G(k).classList.add('icon'); }
+  $$('#dktb .g').forEach(g => { g.hidden = false; });
+  for (const k of FOLD) { if (r.scrollWidth <= r.clientWidth) break; G(k).hidden = true; }
 }
 new ResizeObserver(fitRib).observe($('#dktb'));
 function dock() {
@@ -56,7 +59,7 @@ function dock() {
     : `<h2>Link activity</h2><button class="ibtn" data-close title="Close"><span class="ms s18">close</span></button>`;
   $('#dktabs').hidden = !z; $('#dktabs').innerHTML = z ? zdTabs(z, 'link', acts.filter(a => a.zones.includes(z.id)).length) : '';
   const nf = (S.aflt.within ? 1 : 0) + (S.aflt.notlinked ? 1 : 0) + (S.aq ? 1 : 0);
-  const B = (g, id, ic, lb, o = {}) => `<div class="g" data-g="${g}"><i class="dv"></i><button id="${id}"${o.on ? ' class="on"' : ''}${o.dis ? ' disabled' : ''} title="${o.tip || lb}" aria-label="${o.tip || lb}"><span class="ms">${ic}</span>${o.dd ? '<span class="ms ddc">arrow_drop_down</span>' : ''}<span class="lb">${lb}${o.dd ? '<span class="ms">arrow_drop_down</span>' : ''}</span>${o.cnt ? `<i class="cnt">${o.cnt}</i>` : ''}</button></div>`;
+  const B = (g, id, ic, lb, o = {}) => `<div class="g" data-g="${g}"><i class="dv"></i><button id="${id}"${o.on ? ' class="on"' : ''}${o.dis ? ' disabled' : ''} title="${o.tip || lb}" aria-label="${o.tip || lb}"><span class="ms">${ic}</span><span class="lb">${lb}${o.dd ? '<span class="ms">arrow_drop_down</span>' : ''}</span>${o.cnt ? `<i class="cnt">${o.cnt}</i>` : ''}</button></div>`;
   $('#dktb').innerHTML = B('find', 'tbS', 'search', 'Search', { on: S.srch || nf, cnt: nf || '' }) + B('time', 'tbScale', 'date_range', SCALES.find(x => x[0] === S.scale)[1], { dd: 1, tip: 'Time period' })
     + B('sort', 'tbSort', 'sort', 'Sort by', { dd: 1, on: S.sortBy !== 'tree' }) + B('group', 'tbGroup', 'group_work', 'Group', { dd: 1, on: S.group !== 'none' }) + B('column', 'tbCol', 'view_week', 'Column', { dd: 1, on: S.cols.size }) + B('view', 'tbView', 'visibility', 'View', { dd: 1 })
     + B('fit', 'tbFit', 'aspect_ratio', 'Fit timeline', { dis: !z, tip: z ? 'Fit timeline: show the zone dates' : 'Select a zone first' }) + B('file', 'tbFile', 'import_export', 'File', { dd: 1 }) + B('others', 'tbMore', 'more_horiz', 'Others', { dd: 1 });

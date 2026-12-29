@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=49">
+<link rel="stylesheet" href="shared.css?v=50">
 <style>
 body { overflow: auto; background: var(--canvas); }
 .app { height: auto; min-height: calc(100vh - 24px); }
@@ -60,7 +60,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
       <div class="cards" style="margin-top:0">
         <a class="card" href="a01-option-1.html"><span class="tag">Version 01 · Polished</span><h3>Sites list + map → floor with Plan, Schedule, Matrix</h3>
           <p><b>Sites:</b> today’s layout kept, with jump-to search (type, see each match with its path, Enter opens the floor). Floors sit under each building, list and map are linked.</p>
-          <p><b>Floor:</b> the same zones as Plan (draw, drag an activity onto a zone), Schedule (zone rows over time) and Matrix (activities × zones, one tick links). Link activities opens the same linking drawer as Version 02. The same six icons as live sit on the right. Site details is the last tab. Navigator, inspector, ⌘K, one floating Save.</p>
+          <p><b>Floor:</b> the same zones as Plan (draw, drag an activity onto a zone), Schedule (zone rows over time) and Matrix (activities × zones, one tick links). Link activities opens the same linking drawer as Version 02. The same six icons as live sit on the right. Site details is the last tab. Navigator, inspector, ⌘K, one Save at the bottom of the panel.</p>
           <span class="go">Start at Sites<span class="ms s18">arrow_forward</span></span></a>
         <a class="card" href="v2-sites.html"><span class="tag">Version 02 · Explorer</span><h3>Explorer ⇄ Map → Photocraft floor workspace</h3>
           <p><b>Sites:</b> Site › Building › Floor in columns with a live preview; switch to Map to see every site, pick one and land back in the explorer. “/” jumps anywhere; recent floors are one click.</p>
@@ -78,7 +78,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Linking</td><td>Drag onto a zone on the plan · drop into a zone row on the schedule · tick a cell in the matrix · Link activities tab: same drawer as Version 02</td><td>Select zone → Link activity tab in the right drawer (as live: toolbar, list + timeline, Reset / Save), tick, or drag an activity onto any zone</td></tr>
         <tr><td>Best for</td><td>Teams who know today’s Sites list, and planners linking many activities to many zones at once</td><td>Teams who jump between many sites, and want one simple task at a time on the floor</td></tr>
         <tr><td>Zone fields</td><td>Details tab in the right panel: read-only first, Edit zone opens the form. Same sections as Version 02 (plus Look)</td><td>Details tab in the right drawer, sections</td></tr>
-        <tr><td>Saving</td><td>Discard / Save in the header while you edit or draw, or when something is not saved; ⌘S; undo/redo</td><td>Discard / Save in the header, same as Version 01</td></tr>
+        <tr><td>Saving</td><td>Discard / Save sticky at the bottom of the Details panel while you edit or draw, or when something is not saved (Schedule and Matrix: bottom right); ⌘S; undo/redo</td><td>Discard / Save sticky at the bottom of the Details panel. The top tab decides: View = read-only, Edit zones = form</td></tr>
       </table>
 
       <h2><span class="ms">route</span>Linking an activity to a zone · live vs. Version 02</h2>
@@ -131,7 +131,7 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
         <tr><td>Photos, documents, Add photos / documents, delete</td><td><span class="ms ok">check</span> Details › Photos & documents, same as Version 02</td><td><span class="ms ok">check</span> Properties › Photos & documents</td></tr>
         <tr><td>Responsible person: name, phone, email</td><td><span class="ms ok">check</span> Inspector › Details › Responsible person</td><td><span class="ms ok">check</span> Properties › Responsible person</td></tr>
         <tr><td>Description (500), zone notes (Notieren)</td><td><span class="ms ok">check</span> Inspector › Details › Description, Notes</td><td><span class="ms ok">check</span> Properties › Description, Notes</td></tr>
-        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Link activities tab: same drawer as Version 02, with Reset / Save; also Schedule and Matrix</td><td><span class="ms ok">check</span> Link activity drawer (as live): Linked to this zone + Other activities (tree), toolbar, timeline; Reset / Save in the drawer and the header; Discard / Save in the header</td></tr>
+        <tr><td>Link Activity tab: linked / other activities, ribbon, Reset / Speichern</td><td><span class="ms ok">check</span> Link activities tab: same drawer as Version 02, with Reset / Save; also Schedule and Matrix</td><td><span class="ms ok">check</span> Link activity drawer (as live): Linked to this zone + Other activities (tree), toolbar, timeline; Reset / Save in the drawer; Discard / Save at the bottom of Details</td></tr>
         <tr><td>Link Activity · Timeline button</td><td><span class="ms ok">check</span> Timeline inside the Link activity drawer, same as Version 02; also Schedule (zone band + activity bars)</td><td><span class="ms ok">check</span> Timeline inside the Link activity drawer (yearly … weekly, project duration, Fit timeline to the zone dates)</td></tr>
         <tr><td>Zoom +/−, fit, full screen</td><td><span class="ms ok">check</span> Wheel zoom, +/−, fit (0)</td><td><span class="ms ok">check</span> Canvas zoom control + wheel zoom + status bar %</td></tr>
         <tr><td>Site details / Site areas tabs (BAUSTELLE / GEBÄUDE)</td><td><span class="ms ok">check</span> Site details from the Sites list, and as a tab in the floor beside Link activities</td><td><span class="ms ok">check</span> Site details from the Sites column, and as a tab in the floor beside Link activities</td></tr>
@@ -150,8 +150,8 @@ td .ok { color: var(--green); font-size: 16px; vertical-align: -3px; }
     </div>
   </div>
 </div>
-<script src="data.js?v=49"></script>
-<script src="shell.js?v=49"></script>
+<script src="data.js?v=50"></script>
+<script src="shell.js?v=50"></script>
 <script>shell('index.html');</script>
 </body>
 </html>

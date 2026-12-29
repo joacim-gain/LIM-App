@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=49">
-<link rel="stylesheet" href="link.css?v=49">
+<link rel="stylesheet" href="shared.css?v=50">
+<link rel="stylesheet" href="link.css?v=50">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -313,6 +313,7 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
               <div class="lp-b" id="npage"></div>
             </div>
             <div class="pg" data-pg="acts"><div class="zd-h" id="dkh"></div><div class="zd-tabs" id="dktabs"></div><div class="zd-tb" id="dktb"></div><div class="dk-b" id="dkb"></div><div class="zd-f" id="dkf"></div></div>
+            <div class="zd-f" id="dpf" hidden></div>
             <div class="pg" data-pg="history">
               <div class="pg-h">History<span class="sp"></span><button class="ibtn" data-close title="Close panel"><span class="ms s18">close</span></button></div>
               <div class="lp-b" id="hlist"></div>
@@ -326,10 +327,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=49"></script>
-<script src="shell.js?v=49"></script>
-<script src="sites.js?v=49"></script>
-<script src="link.js?v=49"></script>
+<script src="data.js?v=50"></script>
+<script src="shell.js?v=50"></script>
+<script src="sites.js?v=50"></script>
+<script src="link.js?v=50"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -374,9 +375,10 @@ function header() {
   $$('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === (S.det ? 'site' : S.mode)));
   const dirty = snapshot() !== saved;
   const showSave = dirty || (stripOn() && !S.det); // there from the moment you edit or draw, not only after the first change
-  $('#saveBox').innerHTML = showSave ? `<span class="unsaved"${dirty ? '' : ' style="visibility:hidden"'}><i></i>Unsaved</span>` + '<button class="tbtn" id="discard">Discard</button><button class="pbtn" id="save">Save</button>'
-    : '<span class="saved"><span class="ms">check_circle</span>Saved</span>';
-  if (showSave) { const end = f => () => { const ed = stripOn(); if (snapshot() !== saved) f(); if (ed) { poly = null; S.tool = 'select'; EDIT() ? setTask('view') : (S.draw = false, S.act = null, renderAll()); } }; // both finish editing, as in Version 01
+  $('#saveBox').innerHTML = saveNote(dirty);
+  $('#unsaved') && ($('#unsaved').onclick = () => { S.det = false; S.actSel = null; S.pane = S.mode === 'link' ? 'acts' : 'props'; renderAll(); });
+  const f = $('#dpf'); f.hidden = !showSave || S.pane === 'acts'; f.innerHTML = f.hidden ? '' : saveFoot; // Link activity has its own Reset / Save
+  if (!f.hidden) { const end = f => () => { const ed = stripOn(); if (snapshot() !== saved) f(); if (ed) { poly = null; S.tool = 'select'; EDIT() ? setTask('view') : (S.draw = false, S.act = null, renderAll()); } }; // both finish editing, as in Version 01
     $('#save').onclick = end(save); $('#discard').onclick = end(discard); }
   $('#histBtns').style.display = S.mode === 'view' && hi === 0 ? 'none' : 'flex';
   $('#undo').disabled = hi === 0; $('#redo').disabled = hi === hist.length - 1;
@@ -400,7 +402,7 @@ function siteTab() {
   const on = !!S.det, host = $('#sdet'); if (on === !host.hidden) return; host.hidden = !on; $('.wrow').classList.toggle('off', on); host.innerHTML = '';
   if (on) siteDetails(SITE, { host, tree: true, changed: header, floor: (s, b, f) => location.href = `?site=${s}&b=${encodeURIComponent(b)}&f=${encodeURIComponent(f)}` });
 }
-function syncPane() { if (zone(S.sel)) S.last = S.sel; if (S.pane === 'acts') S.mode = 'link'; else if (S.mode === 'link' && S.pane === 'props' && !S.actSel) S.pane = 'acts'; }
+function syncPane() { if (S.mode !== 'link') S.base = S.mode; if (zone(S.sel)) S.last = S.sel; if (S.pane === 'acts') S.mode = 'link'; else if (S.mode === 'link' && S.pane === 'props' && !S.actSel) S.pane = 'acts'; }
 const PHI = 1.618;
 function applyDock() {} // activities moved from the bottom dock into the right drawer
 function setPreset(p) { if (p === 'link') return setTask('link'); renderAll(); }
@@ -425,7 +427,7 @@ $('#floorMenu').onclick = e => openMenu(e.currentTarget, [
 // ---------- right rail: one panel at a time, opens to the left of the rail ----------
 function setPane(p) {
   S.act = p;
-  if (p === 'shapes') { S.draw = !S.draw; if (!S.draw && DRAW.includes(S.tool)) { S.tool = 'select'; poly = null; } }
+  if (p === 'shapes') { S.draw = !S.draw; if (!S.draw && DRAW.includes(S.tool)) { S.tool = 'select'; poly = null; } if (S.draw && !S.pane) S.pane = 'props'; }
   else if (p === 'time') { S.tl.on = !S.tl.on; S.tl.open = false; }
   else S.pane = S.pane === p ? null : p;
   renderAll(); requestAnimationFrame(() => placeCtx());
@@ -736,7 +738,7 @@ function props() {
     $('#rph').innerHTML = `<span class="ms" style="color:var(--t3)">layers</span><span class="t"><b class="ell">${esc(FLOOR.name)}</b><small>Floor · ${esc(BLD?.name || '')}</small></span>${colBtn}`;
     $('#rpb').innerHTML = sec('fInfo', 'Floor', `<dl class="kv"><dt>Site</dt><dd>${esc(SITE.name)}</dd><dt>Building</dt><dd>${esc(BLD?.name || '')}</dd><dt>Zones</dt><dd>${zones.length}</dd><dt>Layers</dt><dd>${layers.length}</dd>
         <dt>Linked activities</dt><dd>${acts.filter(x => x.zones.length).length}</dd></dl>`)
-      + `<div class="empty-p"><span class="ms">${EDIT() ? 'draw' : 'touch_app'}</span>${EDIT() ? (zones.length ? 'Click a zone to edit it, or pick a shape on the left to draw a new one.' : 'No zones yet. Pick a shape on the left and draw the first one.') : 'Click a zone on the plan or in the list.'}</div>`;
+      + `<div class="empty-p"><span class="ms">${stripOn() ? 'draw' : 'touch_app'}</span>${stripOn() ? (zones.length ? 'Click a zone to edit it, or pick a shape on the left to draw a new one.' : 'No zones yet. Pick a shape on the left and draw the first one.') : 'Click a zone on the plan or in the list.'}</div>`;
   }
   $$('#rpb [data-sec] > .sec-h').forEach(h => h.onclick = () => { const id = h.parentNode.dataset.sec; S.secClosed.has(id) ? S.secClosed.delete(id) : S.secClosed.add(id); h.parentNode.classList.toggle('closed'); });
   $$('#rpb [data-unlink]').forEach(b => b.onclick = () => { a.zones = a.zones.filter(x => x !== b.dataset.unlink); commit(); });
@@ -765,7 +767,7 @@ function bindZoneForm(z) {
 // ---------- activities dock ----------
 // the drawer itself lives in link.js, shared with V1
 const { dock, gantt } = linkDrawer({ S, zone, acts: () => acts, place: () => ({ site: SITE, floor: FLOOR }), dirty: () => snapshot() !== saved, save, discard, undo, can: CANLINK,
-  change: fn => { fn(); commit(); }, tab: k => setTask(k === 'acts' ? 'link' : 'edit'), pick: id => { S.actSel = id; S.pane = 'props'; renderAll(); }, shape: '.zone', drop: '.zone,[data-z]', key: 'z' });
+  change: fn => { fn(); commit(); }, tab: k => setTask(k === 'acts' ? 'link' : S.base || 'view'), pick: id => { S.actSel = id; S.pane = 'props'; renderAll(); }, shape: '.zone', drop: '.zone,[data-z]', key: 'z' });
 // drawer resize (live: the zone panel is resizable)
 panelW.handle($('#dpRz'), () => { if (S.scale === 'project') gantt(); placeCtx(); });
 

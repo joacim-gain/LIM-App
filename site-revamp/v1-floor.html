@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=49">
-<link rel="stylesheet" href="link.css?v=49">
+<link rel="stylesheet" href="shared.css?v=50">
+<link rel="stylesheet" href="link.css?v=50">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -55,7 +55,6 @@
 #saveBox { display: flex; align-items: center; gap: 6px; } .unsaved { display: flex; align-items: center; gap: 6px; color: var(--warn); white-space: nowrap; font-size: 12px; margin-right: 4px; } .unsaved i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 @container (max-width: 1000px) { #saveBox .unsaved { font-size: 0; margin: 0; gap: 0; } #saveBox { gap: 2px; } }
 .bar { container-type: inline-size; } /* narrower bar while editing: tabs move over and the search box (still on ⌘K) makes room for Discard and Save */
-@container (max-width: 1360px) { .bar.sv > .jump, .bar.sv > .sp { display: none; } .bar.sv > .lens.lens { position: static; transform: none; margin: 0 auto; } }
 .bar .lens { position: absolute; left: 50%; transform: translateX(-50%); }
 .jump { width: 220px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 10px; border: 1px solid var(--bd); border-radius: 4px; color: var(--t3); background: #fff; }
 .jump:hover { border-color: var(--t3); }
@@ -284,7 +283,7 @@ textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
   .ldr { position: absolute; right: 48px; top: 0; bottom: 0; z-index: 8; max-width: calc(100% - 48px); box-shadow: -4px 0 12px rgba(0,0,0,.14); } .bar .lens { justify-content: flex-start !important; overflow-x: auto; scrollbar-width: none; }
   .bar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 6px 8px 6px 16px; row-gap: 6px; gap: 4px; } .bar .lens { position: static; transform: none; order: 9; width: 100%; justify-content: center; } .bar .bc { display: none; } .bar .saved { font-size: 0; }
   .bar .jump { padding: 0 6px; } .bar .jump kbd { display: none; }
-  .ins { position: absolute; right: 0; top: 0; bottom: 0; z-index: 7; max-width: 100%; box-shadow: -4px 0 12px rgba(0,0,0,.14); } .ins.rest, .ins-rz { display: none; }
+  .ins { position: absolute; right: 0; top: 0; bottom: 0; z-index: 7; max-width: 100%; box-shadow: -4px 0 12px rgba(0,0,0,.14); } .ins.rest:not(.ask), .ins-rz { display: none; }
   .stg:has(> .pool) { flex-direction: column; } .pool { width: 100% !important; height: 46%; border-left: 0; border-top: 1px solid var(--line); }
   .mh .corner, .lane .lh { width: 150px !important; padding-left: 8px; padding-right: 8px; } .sch-h { overflow-x: auto; scrollbar-width: none; } .sch-h .muted { display: none; }
   .tbar { gap: 8px; } .tb-e { display: none; }
@@ -317,10 +316,10 @@ textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=49"></script>
-<script src="shell.js?v=49"></script>
-<script src="sites.js?v=49"></script>
-<script src="link.js?v=49"></script>
+<script src="data.js?v=50"></script>
+<script src="shell.js?v=50"></script>
+<script src="sites.js?v=50"></script>
+<script src="link.js?v=50"></script>
 <script>
 shell('v1-floor.html');
 // ================= state =================
@@ -503,7 +502,8 @@ function addShape(s, cat) { toast(`Draw the ${CATS.find(c => c.id === cat).one} 
 
 // ================= stage =================
 let map = null, smap = null;
-function renderStage() {
+function renderStage() { stage(); renderSave(); }
+function stage() {
   map?.remove(); map = null; smap?.remove(); smap = null;
   const el = $('#stg');
   if (S.level === 'project') { el.innerHTML = `<div id="map"></div>
@@ -718,7 +718,8 @@ const resized = () => { if (S.lens === 'link' && LS.scale === 'project') LD.gant
 panelW.handle($('#ldRz'), resized);
 const keepTop = () => { const b = $('#insB'); if (b) S.insTop = b.scrollTop; };
 const sec = (id, t, body, n = '') => `<div class="sec${S.secClosed.has(id) ? ' closed' : ''}" data-sec="${id}"><button class="sec-h"><span class="ms chev">expand_more</span>${t}<span class="n">${n}</span></button><div class="sec-b">${body}</div></div>`;
-function inspector() {
+function inspector() { inspect(); renderSave(); }
+function inspect() {
   const el = $('#ins'); if (!el) return railState(); panelW.handle($('#insRz'), resized); const st = FL();
   if (S.lens === 'link') { // zone → link drawer; a rail panel takes its place while it is open
     if (S.sel !== S.lastSel) { LS.actSel = null; if (S.sel) { S.pane = null; S.ldr = true; } S.lastSel = S.sel; }
@@ -883,9 +884,13 @@ function matrix(el) {
 // as in V2, in the top bar. Discard and Save show while a zone is being edited or drawn, and whenever something is not saved
 const drawing = () => S.lens === 'plan' && DRAWT.includes(S.tool);
 function renderSave() {
-  const h = $('#saveBox'); if (!h) return; const n = changes(), on = n || S.edit || drawing(); $('#bar').classList.toggle('sv', !!on);
-  h.innerHTML = on ? `<span class="unsaved"${n ? '' : ' style="visibility:hidden"'}><i></i>Unsaved</span><button class="tbtn" id="sbD">Discard</button><button class="pbtn" id="sbS">Save</button>` : '<span class="saved"><span class="ms">check_circle</span>Saved</span>';
-  if (on) { $('#sbS').onclick = () => changes() ? save() : endEdit(); $('#sbD').onclick = () => changes() ? discard() : endEdit(); }
+  const h = $('#saveBox'); if (!h) return; const n = changes(), on = n || S.edit || drawing();
+  h.innerHTML = saveNote(n > 0);
+  // the footer sits in whatever is open on the right; Schedule and Matrix have no Details, so it closes their list
+  $('#sfoot')?.remove();
+  const host = S.lens === 'site' ? null : S.lens === 'link' ? (S.pane ? $('#ins') : LS.actSel ? $('#ldA') : null) : $('#ins') || $('.stg > .pool') || $('.stg > .mx');
+  if (on && host) { host.insertAdjacentHTML('beforeend', `<div class="zd-f" id="sfoot">${saveFoot}</div>`); $('#save').onclick = () => changes() ? save() : endEdit(); $('#discard').onclick = () => changes() ? discard() : endEdit(); }
+  $('#unsaved') && ($('#unsaved').onclick = () => { if (S.lens === 'site') return go('floor', S.site, S.bld, S.floor, 'plan'); if (S.lens === 'link' && !S.pane) { S.ldr = true; return drawer(); } $('#ins')?.classList.toggle('ask'); });
 }
 const endEdit = () => { S.edit = S.multiFor = null; if (DRAWT.includes(S.tool)) setTool('select'); renderAll(); };
 function save() { S.edit = S.multiFor = null; if (DRAWT.includes(S.tool)) S.tool = 'select'; const st = FL(); st.base = { layers: st.layJ, zones: JSON.stringify(st.zones), links: linksOf(st), notes: JSON.stringify(st.notes) }; st.hist = []; st.fut = []; renderAll(); toast('Saved', 'cloud_done'); }
