@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=45">
-<link rel="stylesheet" href="link.css?v=45">
+<link rel="stylesheet" href="shared.css?v=46">
+<link rel="stylesheet" href="link.css?v=46">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -328,10 +328,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=45"></script>
-<script src="shell.js?v=45"></script>
-<script src="sites.js?v=45"></script>
-<script src="link.js?v=45"></script>
+<script src="data.js?v=46"></script>
+<script src="shell.js?v=46"></script>
+<script src="sites.js?v=46"></script>
+<script src="link.js?v=46"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -362,7 +362,6 @@ const zone = id => zones.find(z => z.id === id);
 const linked = z => acts.filter(a => a.zones.includes(z));
 const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const weekend = d => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6; };
 const EDIT = () => S.mode === 'edit';
 const CANLINK = () => S.mode !== 'view';
 
@@ -713,14 +712,13 @@ function props() {
     $('#rpb').innerHTML = bd;
   } else if (z) {
     $('#rptabs').hidden = false; $('#rptabs').innerHTML = zdTabs(z, 'details', linked(z.id).length);
-    const E = EDIT(), lk = linked(z.id), wkEnd = weekend(z.end), wkStart = weekend(z.start);
+    const E = EDIT(), lk = linked(z.id);
     const actRange = lk.length ? [lk.reduce((m, x) => x.start < m ? x.start : m, '9999'), lk.reduce((m, x) => x.end > m ? x.end : m, '0000')] : null;
     const inp = (id, v, ph = '', max = 50) => E ? `<input class="inp" id="${id}" value="${esc(v)}" placeholder="${ph}" maxlength="${max}">` : ro(v);
     const sel = (id, v, opts, ph) => E ? `<select class="inp" id="${id}"><option value="">${ph}</option>${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>` : ro(v);
     $('#rph').innerHTML = `<span class="no" style="background:${z.color}">${z.no}</span><span class="t"><b class="ell">${esc(z.name || 'Untitled zone')}</b><small>${esc(z.type)}${z.status ? ' · ' + esc(z.status) : ''}</small></span>${colBtn}`;
     if (!E) {
-      $('#rpb').innerHTML = zoneView(z, lk, { sec, layer: layers.find(l => l.id === z.layer)?.name, noLink: S.mode === 'link' });
-      $('#pEdit').onclick = () => setTask('edit'); $('#pLink') && ($('#pLink').onclick = () => setTask('link'));
+      $('#rpb').innerHTML = zoneView(z, lk, { sec, layer: layers.find(l => l.id === z.layer)?.name });
     } else
     $('#rpb').innerHTML =
       sec('zZone', 'Zone', `<div class="fld"><label>Name <span>${E ? `<span class="cnt" id="cntN">${z.name.length}/50</span>` : ''}</span></label>${inp('fName', z.name, 'Zone name')}</div>
@@ -731,7 +729,6 @@ function props() {
       + sec('zDates', 'Zone dates', `<div class="g3"><div class="fld"><label>Start <span class="req">*</span></label>${E ? `<input class="inp" type="date" id="fStart" value="${z.start}">` : ro(fmt(z.start))}</div>
           <div class="fld"><label>Days</label>${E ? `<input class="inp" type="number" min="1" id="fDur" value="${days(z.start, z.end) + 1}">` : ro(String(days(z.start, z.end) + 1))}</div>
           <div class="fld"><label>End <span class="req">*</span></label>${E ? `<input class="inp" type="date" id="fEnd" value="${z.end}">` : ro(fmt(z.end))}</div></div>
-        ${wkStart || wkEnd ? `<div class="warnl"><span class="ms s16">event_busy</span>${wkStart && wkEnd ? 'Starts and ends' : wkStart ? 'Starts' : 'Ends'} on a weekend</div>` : ''}
         <div class="lockrow" id="fLock" title="Live: “Steuerung Zonendatum”"><span class="sw${z.locked ? ' on' : ''}"></span><span><b>Lock zone dates</b><small>Linked activities can't move these dates.</small></span></div>
         <div class="infol"><span class="ms">insights</span>${actRange ? `Linked activities run ${fmt(actRange[0])} – ${fmt(actRange[1])}` : 'No linked activities yet'}</div>`)
       + sec('zPerson', 'Responsible person', `<div class="fld"><label>Name ${E ? `<span class="cnt">${z.person.name.length}/50</span>` : ''}</label>${inp('fPN', z.person.name, 'Name')}</div>

@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=45">
-<link rel="stylesheet" href="link.css?v=45">
+<link rel="stylesheet" href="shared.css?v=46">
+<link rel="stylesheet" href="link.css?v=46">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -317,10 +317,10 @@ textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=45"></script>
-<script src="shell.js?v=45"></script>
-<script src="sites.js?v=45"></script>
-<script src="link.js?v=45"></script>
+<script src="data.js?v=46"></script>
+<script src="shell.js?v=46"></script>
+<script src="sites.js?v=46"></script>
+<script src="link.js?v=46"></script>
 <script>
 shell('v1-floor.html');
 // ================= state =================
@@ -372,7 +372,6 @@ const shownT = z => !S.typeFilter || S.typeFilter.has(z.id); // Zone type filter
 const fade = z => tlActive(z, S.tl, FL().acts) ? '' : ' zfade';           // Time line
 const outDates = (a, z) => a.start < z.start || a.end > z.end;
 const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
-const isWeekend = d => [0, 6].includes(new Date(d).getDay());
 
 // ================= routing =================
 function go(level, site, bld, floor, lens) {
@@ -758,7 +757,7 @@ function inspector() {
   const b = $('#insB'), out = L.filter(a => outDates(a, z)).length;
   const outW = out ? `<div class="warnl"><span class="ms">warning</span>${out} linked ${out === 1 ? 'activity runs' : 'activities run'} outside these dates</div>` : '';
   if (!E) {
-    b.innerHTML = zoneView(z, L, { sec, layer: FL().layers.find(l => l.id === z.layer)?.name, warn: outW, plain: true });
+    b.innerHTML = zoneView(z, L, { sec, layer: FL().layers.find(l => l.id === z.layer)?.name, warn: outW });
   } else {
     const o = (arr, v, empty) => (empty ? `<option value="">${empty}</option>` : '') + arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
     b.innerHTML = sec('zZone', 'Zone', `
@@ -772,7 +771,6 @@ function inspector() {
       <div class="row3"><div class="fld"><label>Start <i>*</i></label><input class="inp" type="date" data-f="start" value="${z.start}" ${z.locked ? 'disabled' : ''}></div>
         <div class="fld"><label>Days</label><input class="inp" id="iDays" value="${days(z.start, z.end)}" ${z.locked ? 'disabled' : ''}></div>
         <div class="fld"><label>End <i>*</i></label><input class="inp" type="date" data-f="end" value="${z.end}" ${z.locked ? 'disabled' : ''}></div></div>
-      ${isWeekend(z.end) ? '<div class="warn"><span class="ms">event_busy</span>Ends on a weekend</div>' : ''}
       ${outW}
       <div class="lockr"><span class="sw${z.locked ? ' on' : ''}" id="iLock"></span><div class="t"><b>Lock zone dates</b><span>Linked activities can't move these dates.</span></div></div>`)
     + sec('zLook', 'Look', `<div class="fld"><label>Colour</label><div class="swatches">${PALETTE.map(c => `<button data-col="${c}" class="${z.color === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div></div>
