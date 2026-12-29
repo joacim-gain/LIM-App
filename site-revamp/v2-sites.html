@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=41">
+<link rel="stylesheet" href="shared.css?v=42">
 <style>
 /* V2 · Sites — explorer: columns (Site › Building › Floor) + live preview, and a Map view of all sites. Explorer ⇄ Map both ways. */
 .ex { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -101,12 +101,11 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
 .fl.lyr { left: 16px; top: 16px; padding: 4px; }
 .fl.lyr .pill { height: 32px; font-size: 14px; padding: 0 12px; }
 .fl.leg { left: 16px; bottom: 24px; padding: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
-.fl.leg h5, .fl.nol h5 { margin: 4px 8px 6px; font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t3); }
+.fl.leg h5 { margin: 4px 8px 6px; font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; color: var(--t3); }
 .lg { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 4px; width: 100%; text-align: left; }
 .lg:hover { background: var(--subtle); } div.lg:hover { background: none; } .lg.off { opacity: .4; }
 .lg small { margin-left: auto; color: var(--t3); }
-.fl.nol { right: 16px; top: 68px; width: 272px; padding: 8px 0; max-height: 50%; overflow: auto; }
-.nol .lg .ms { color: var(--warn); font-size: 18px; }
+.leaflet-popup:not(.kept) .leaflet-popup-close-button { display: none; }
 .mpop { min-width: 240px; font-family: Roboto, sans-serif; }
 .mpop h4 { margin: 0 0 2px; font-size: 15px; font-weight: 500; }
 .mpop .sub { color: var(--t2); display: flex; align-items: center; gap: 6px; font-size: 12px; }
@@ -159,7 +158,6 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
         <div class="mapv" id="mapv" hidden>
           <div id="bigmap"></div>
           <div class="fl leg" id="leg"></div>
-          <div class="fl nol" id="nol"></div>
         </div>
         <div class="rep" id="rep" hidden></div>
         <div class="tbar" id="tbar" hidden></div>
@@ -171,9 +169,9 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=41"></script>
-<script src="shell.js?v=41"></script>
-<script src="sites.js?v=41"></script>
+<script src="data.js?v=42"></script>
+<script src="shell.js?v=42"></script>
+<script src="sites.js?v=42"></script>
 <script>
 shell('v2-sites.html');
 const Q = new URLSearchParams(location.search);
@@ -229,33 +227,37 @@ function remember() { // the URL keeps the place, so the floor workspace can sen
   history.replaceState(null, '', '?' + q.toString());
 }
 $('#views').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== VIEW) { VIEW = b.dataset.v; render(); } };
-// ---------- map view: all sites, status legend filters, sites without a location ----------
-let bmap, btl, bmk = {};
+// ---------- map view: every site that has a location, status legend ----------
+let bmap, btl, bmk = {}, tipT;
+// the site card is the tooltip: hover a pin to see it, move onto it to use the button, click the pin to keep it open
+function siteTip(m, keep) {
+  clearTimeout(tipT); if (keep) m.kept = true; if (!m.isPopupOpen()) m.openPopup();
+  const el = m.getPopup().getElement(); el.classList.toggle('kept', !!m.kept); el.onmouseenter = () => clearTimeout(tipT); el.onmouseleave = tipOff;
+}
+function tipOff() { clearTimeout(tipT); tipT = setTimeout(() => Object.values(bmk).forEach(m => { if (!m.kept && m.isPopupOpen()) m.closePopup(); }), 250); }
 function bigMap() {
   if (!bmap) {
     bmap = L.map('bigmap', { zoomControl: false, attributionControl: true });
     mapKit(bmap, bmap.getContainer(), { fitLabel: 'Fit to all sites', fit: () => { const l = SITES.filter(s => s.ll && siteShown(s)).map(s => s.ll); if (l.length) bmap.fitBounds(l, { padding: [60, 60], maxZoom: 8 }); },
-      onFound: s => bmk[s.id]?.openPopup() });
+      onFound: s => bmk[s.id] && siteTip(bmk[s.id], true) });
   } else bmap.invalidateSize();
   Object.values(bmk).forEach(m => m.remove()); bmk = {};
   const shown = SITES.filter(s => s.ll && siteShown(s));
   shown.forEach(s => {
     const st = siteStatus(s), c = siteCounts(s);
     bmk[s.id] = L.marker(s.ll, { icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [4, 28], popupAnchor: [9, -28], html: `<div class="pinm ${st}"></div>` }) }).addTo(bmap)
-      .bindTooltip(s.name, { direction: 'top', offset: [9, -28] })
       .bindPopup(`<div class="mpop"><h4>${esc(s.name)}</h4><div class="sub"><i class="dot st-${st}"></i>${STATUS_LBL[st]} · ${fmt(s.start)} – ${fmt(s.end)}</div>
         <div class="cnt"><span><b>${c.buildings}</b>Buildings</span><span><b>${c.floors}</b>Floors</span><span><b>${c.zones}</b>Zones</span></div>
         <div class="act"><button class="obtn" data-floor="${s.id}"${mainFloor(s) ? '' : ' disabled title="This site has no floors yet"'}><span class="ms s18">layers</span>Floor workspace</button></div></div>`);
+    const m = bmk[s.id]; m.off('click', m._openPopup, m); // Leaflet would close the open card on click; here a click keeps it open
+    m.on('mouseover', () => siteTip(m)).on('mouseout', tipOff).on('click', () => siteTip(m, true)).on('popupclose', () => { m.kept = false; });
   });
   const ll = shown.map(s => s.ll);
-  if (S.ll && shown.includes(S)) { bmap.setView(S.ll, 6); bmk[S.id].openPopup(); } else if (ll.length) bmap.fitBounds(ll, { padding: [60, 60], maxZoom: 8 }); else bmap.setView([47, 8], 5);
-  const n = k => SITES.filter(s => siteShown(s) && siteStatus(s) === k).length;
+  if (S.ll && shown.includes(S)) bmap.setView(S.ll, 6); else if (ll.length) bmap.fitBounds(ll, { padding: [60, 60], maxZoom: 8 }); else bmap.setView([47, 8], 5);
+  const n = k => shown.filter(s => siteStatus(s) === k).length; // only what is on the map
   $('#leg').innerHTML = '<h5>Status</h5>' + ['active', 'upcoming', 'done'].map(k => `<div class="lg"><i class="dot st-${k}"></i>${STATUS_LBL[k]}<small>${n(k)}</small></div>`).join('');
-  const nol = SITES.filter(s => !s.ll && siteShown(s));
-  $('#nol').hidden = !nol.length;
-  $('#nol').innerHTML = `<h5>No location yet · ${nol.length}</h5>` + nol.map(s => `<button class="lg" data-open="${s.id}"><span class="ms">location_off</span><span class="ell">${esc(s.name)}</span><small>Open</small></button>`).join('');
 }
-document.addEventListener('click', e => { const f = e.target.closest('[data-floor]'); if (f) { const m = mainFloor(SITES.find(x => x.id === f.dataset.floor)); return m && go(...m); } const o = e.target.closest('[data-open]'); if (!o) return; S = SITES.find(x => x.id === o.dataset.open); Bd = buildings(S)[0] || null; Fl = null; AREA = null; VIEW = 'explorer'; render(); });
+document.addEventListener('click', e => { const f = e.target.closest('[data-floor]'); if (f) { const m = mainFloor(SITES.find(x => x.id === f.dataset.floor)); return m && go(...m); } });
 let pmap;
 function preview() {
   const pv = $('#pv'); pmap?.remove(); pmap = null;
