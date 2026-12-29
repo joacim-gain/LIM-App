@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=47">
-<link rel="stylesheet" href="link.css?v=47">
+<link rel="stylesheet" href="shared.css?v=48">
+<link rel="stylesheet" href="link.css?v=48">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -150,8 +150,6 @@
 .ctx button { height: 32px; padding: 0 10px; border-radius: 4px; display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--t1); }
 .ctx button:hover { background: var(--subtle); }
 .ctx button .ms { font-size: 18px; color: var(--t2); }
-.ctx button.pri { background: var(--olive); color: #fff; } .ctx button.pri .ms { color: #fff; }
-.ctx button.pri:hover { background: var(--olive-600); }
 .ctx .vsep { height: 20px; margin: 0 2px; }
 .zoomc { position: absolute; right: 12px; bottom: 48px; z-index: 4; display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 6px; box-shadow: var(--pop); overflow: hidden; } /* vertical, as live: + − fit full screen */
 .zoomc button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--t2); }
@@ -328,10 +326,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=47"></script>
-<script src="shell.js?v=47"></script>
-<script src="sites.js?v=47"></script>
-<script src="link.js?v=47"></script>
+<script src="data.js?v=48"></script>
+<script src="shell.js?v=48"></script>
+<script src="sites.js?v=48"></script>
+<script src="link.js?v=48"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -683,20 +681,17 @@ function duplicate(id) { const z = zone(id); const n = structuredClone(z); n.id 
   zones.push(n); S.typeFilter?.add(n.id); S.sel = n.id; S.pane = S.mode === 'link' ? 'acts' : 'props'; commit(); toast(`“${z.name}” duplicated`, 'content_copy'); }
 function del(id) { const z = zone(id); zones = zones.filter(x => x !== z); acts.forEach(a => a.zones = a.zones.filter(x => x !== id)); if (S.sel === id) S.sel = null; commit(); toast(`Zone “${z.name || z.no}” deleted`, 'delete', ['Undo', undo]); }
 function select(id) { if (id) S.pane = S.mode === 'link' ? 'acts' : 'props'; S.sel = id; S.actSel = null; S.multi = (zone(id)?.shapes.length || 0) > 1; renderAll(); }
-// contextual task bar under the selected zone
+// Edit zones: small bar under the selected zone (duplicate, bring to front, delete)
 function placeCtx() {
   const c = $('#ctx'), z = zone(S.sel);
-  if (!z || drag || S.hidden.has(z.id) || S.mode === 'link') { c.hidden = true; return; }
+  if (!z || drag || S.hidden.has(z.id) || !EDIT()) { c.hidden = true; return; }
   const b = bbox(z); const x = (b.x + b.w / 2) * S.zoom + S.tx, y = (b.y + b.h) * S.zoom + S.ty + 12;
-  const n = linked(z.id).length;
   c.hidden = false; c.style.left = x + 'px'; c.style.top = Math.min(y, cv.clientHeight - 52) + 'px';
-  c.innerHTML = `<button class="pri" data-c="link"><span class="ms">link</span>Link activities${n ? ` · ${n}` : ''}</button>
-    ${EDIT() ? `<button data-c="dup" title="Duplicate"><span class="ms">content_copy</span></button><button data-c="front" title="Bring to front"><span class="ms">flip_to_front</span></button><span class="vsep"></span><button data-c="del" title="Delete"><span class="ms">delete</span></button>`
-      : `<button data-c="edit"><span class="ms">edit</span>Edit zone</button>`}`;
+  c.innerHTML = `<button data-c="dup" title="Duplicate"><span class="ms">content_copy</span></button><button data-c="front" title="Bring to front"><span class="ms">flip_to_front</span></button><span class="vsep"></span><button data-c="del" title="Delete"><span class="ms">delete</span></button>`;
   const hw = c.offsetWidth / 2 + 8; c.style.left = Math.max(hw, Math.min(x, cv.clientWidth - hw)) + 'px'; // stays inside the plan
 }
 $('#ctx').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const id = S.sel;
-  ({ link: () => setTask('link'), dup: () => duplicate(id), del: () => del(id), edit: () => setTask('edit'),
+  ({ dup: () => duplicate(id), del: () => del(id),
      front: () => { const z = zone(id); zones = zones.filter(x => x !== z).concat(z); commit(); } })[b.dataset.c](); };
 // ---------- properties (right) ----------
 function sec(id, title, body, n = '') { return `<div class="sec${S.secClosed.has(id) ? ' closed' : ''}" data-sec="${id}"><button class="sec-h"><span class="ms chev">expand_more</span>${title}<span class="n">${n}</span></button><div class="sec-b">${body}</div></div>`; }
