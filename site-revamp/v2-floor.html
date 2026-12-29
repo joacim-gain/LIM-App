@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=46">
-<link rel="stylesheet" href="link.css?v=46">
+<link rel="stylesheet" href="shared.css?v=47">
+<link rel="stylesheet" href="link.css?v=47">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -94,7 +94,7 @@
 .pg-tip { padding: 8px 16px 12px; color: var(--t3); font-size: 12px; border-top: 1px solid var(--line-2); }
 .fon { margin: 8px 8px 0; padding: 6px 6px 6px 10px; border-radius: 4px; background: var(--olive-50); color: var(--olive-600); display: flex; align-items: center; gap: 6px; font-size: 12px; }
 .fon[hidden] { display: none; }
-.dp .rp { width: auto; border-left: 0; flex: 1; }
+.dp .rp { width: auto; border-left: 0; flex: 1; min-height: 0; }
 .hr { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px 0 16px; cursor: pointer; border-left: 3px solid transparent; }
 .hr:hover { background: #F7F7F7; }
 .hr .ms { font-size: 18px; color: var(--t3); }
@@ -227,7 +227,7 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
 .pop .li { display: flex; align-items: center; gap: 10px; padding: 6px 12px; cursor: pointer; }
 .pop .li:hover { background: #F7F7F7; }
 .pop-f { display: flex; justify-content: flex-end; gap: 6px; padding: 8px; border-top: 1px solid var(--line-2); }
-.help-pop { position: fixed; z-index: 120; width: 300px; background: #fff; border-radius: 8px; box-shadow: var(--menu); padding: 14px 16px; }
+.help-pop { max-height: calc(100vh - 80px); overflow: auto; position: fixed; z-index: 120; width: 300px; background: #fff; border-radius: 8px; box-shadow: var(--menu); padding: 14px 16px; }
 .help-pop h4 { margin: 0 0 8px; font-size: 13px; font-weight: 500; }
 .help-pop p { margin: 0 0 12px; color: var(--t2); line-height: 18px; }
 .help-pop dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; color: var(--t2); }
@@ -328,10 +328,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=46"></script>
-<script src="shell.js?v=46"></script>
-<script src="sites.js?v=46"></script>
-<script src="link.js?v=46"></script>
+<script src="data.js?v=47"></script>
+<script src="shell.js?v=47"></script>
+<script src="sites.js?v=47"></script>
+<script src="link.js?v=47"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);

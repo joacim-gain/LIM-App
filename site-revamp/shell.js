@@ -46,7 +46,8 @@ function openMenu(anchor, items, align = 'left') {
   const r = anchor.getBoundingClientRect();
   if (anchor.classList.contains('dropb')) { anchor.classList.add('open'); m.classList.add('dropm'); m.style.width = r.width + 'px'; }
   let x = align === 'right' ? r.right - m.offsetWidth : r.left, y = r.bottom + 4;
-  if (y + m.offsetHeight > innerHeight - 8) y = r.top - m.offsetHeight - 4;
+  const below = innerHeight - 8 - y, above = r.top - 12; // opens where it fits; a long list scrolls inside
+  if (m.offsetHeight > below) { const up = above > below; m.style.maxHeight = Math.max(80, up ? above : below) + 'px'; if (up) y = r.top - m.offsetHeight - 4; }
   m.style.left = Math.max(8, x) + 'px'; m.style.top = y + 'px';
   m.onclick = e => { const b = e.target.closest('.mi'); if (!b) return; const it = items[+b.dataset.i]; closeMenu(); it.do?.(); };
   menuEl = m; setTimeout(() => addEventListener('mousedown', outside), 0);
