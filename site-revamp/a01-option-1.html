@@ -8,7 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=43">
+<link rel="stylesheet" href="shared.css?v=44">
+<link rel="stylesheet" href="analysis.css?v=44">
 <style>
 /* A01 · Option 1 — keeps today's list + map, removes the friction */
 .panel { width: clamp(360px, calc((100vw - 104px) / 3), 448px); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; z-index: 5; }
@@ -161,17 +162,18 @@ mark { background: #F4F1A6; color: inherit; border-radius: 2px; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=43"></script>
-<script src="shell.js?v=43"></script>
-<script src="sites.js?v=43"></script>
+<script src="data.js?v=44"></script>
+<script src="shell.js?v=44"></script>
+<script src="sites.js?v=44"></script>
+<script src="analysis.js?v=44"></script>
 <script>
 shell('a01-option-1.html');
-let sel = null, filter = 'all', sortBy = 'name';
+let sel = null, filter = 'all', sortBy = 'name', AP = null; // AP = Analysis tab open: { list }
 const open = new Set(['avebida']);
 // live: categories and floor lists start collapsed; the demo opens the path to the main floor
 const openCat = new Set(['avebida|Building']), openFl = new Set(['avebida|Building A']);
 const hl = (t, q) => q ? esc(t).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') : esc(t);
-const go = (s, b, f) => location.href = `v1-floor.html#/${s}/${encodeURIComponent(b)}/${encodeURIComponent(f)}/plan`;
+const go = (s, b, f, z) => location.href = `v1-floor.html${z ? '?z=' + z : ''}#/${s}/${encodeURIComponent(b)}/${encodeURIComponent(f)}/plan`;
 
 // status filter pills removed (user: not needed); status still shows on every row
 
@@ -230,12 +232,18 @@ function render() {
   $('#list').innerHTML = FB.by !== 'name' && list.length ? list.map(s => cardHTML(s, q)).join('') : (pinned.length ? `<div class="lh"><span class="ms s16">push_pin</span>Pinned</div>${pinned.map(s => siteHTML(s, q)).join('')}` : '')
     + (rest.length ? `<div class="lh">All sites · ${rest.length}</div>${rest.map(s => siteHTML(s, q)).join('')}` : '')
     + (!list.length ? `<div class="lh" style="text-transform:none;letter-spacing:0;font-size:13px;padding:24px 16px">${q ? `Nothing matches “${esc(q)}”.` : 'No sites here. Change the filter or the period.'}</div>` : '');
-  drawPins();
+  drawPins(); if (AP) panel();
+}
+// Analysis tab: follows the site selected on the map; kept in the address so Back from a floor returns here
+function panel() {
+  $('#modeb').hidden = true;
+  analysisPanel($('#rep'), { site: sel, list: AP.list, pick: id => { AP.list = ''; if (id) return select(id, true); sel = null; render(); fitAll(); }, show: k => { AP.list = k; panel(); }, floor: go });
+  history.replaceState(null, '', '?' + new URLSearchParams({ tab: 'analysis', ...(sel && { site: sel }), ...(AP.list && { list: AP.list }) }));
 }
 $('#q').oninput = render;
 $('#byRow').onclick = e => { const b = e.target.closest('.dropb'); if (b) byMenu(b, render); };
 $('#ptabs').onclick = e => { const b = e.target.closest('[data-pt]'); if (!b) return; const an = b.dataset.pt === 'analysis'; $$('#ptabs .dtab').forEach(x => x.classList.toggle('on', x === b));
-  $('.tools').hidden = $('#list').hidden = an; $('#rep').hidden = !an; $('#rep').innerHTML = an ? noReport : ''; an ? $('#modeb').hidden = true : render(); };
+  $('.tools').hidden = $('#list').hidden = an; $('#rep').hidden = !an; $('#rep').innerHTML = ''; AP = an ? { list: '' } : null; if (!an) history.replaceState(null, '', location.pathname + (sel ? '?site=' + sel : '')); render(); };
 $('#sortBtn').onclick = e => openMenu(e.currentTarget, [['name', 'Name A–Z'], ['start', 'Start date'], ['end', 'End date']]
   .map(([k, t]) => ({ label: t, icon: sortBy === k ? 'check' : '', do: () => { sortBy = k; render(); } })));
 $('#newSite').onclick = () => siteForm($('#nform'), s => { INDEX = mkIndex(); FB.by = 'name'; select(s.id, true); $(`.site[data-id="${s.id}"]`)?.scrollIntoView({ block: 'nearest' }); });
@@ -269,11 +277,11 @@ let markers = {};
 function drawPins() {
   Object.values(markers).forEach(m => m.remove()); markers = {};
   const vis = new Set($$('#list .site').map(el => el.dataset.id));
-  SITES.filter(s => vis.has(s.id) && s.ll).forEach(s => {
+  SITES.filter(s => (AP ? tlActive(s, STL, []) : vis.has(s.id)) && s.ll).forEach(s => {
     const st = siteStatus(s), c = siteCounts(s);
     const icon = L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [4, 30], html: `<div class="pinm ${st}${sel === s.id ? ' sel' : ''}"><b>${c.zones || ''}</b></div>` });
     markers[s.id] = L.marker(s.ll, { icon }).addTo(map).bindTooltip(s.name, { className: 'lbl', direction: 'top', offset: [10, -30] })
-      .on('click', () => { open.add(s.id); select(s.id, true); $(`.site[data-id="${s.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+      .on('click', () => { if (AP) AP.list = ''; open.add(s.id); select(s.id, true); $(`.site[data-id="${s.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   });
 }
 function fitAll() { map.fitBounds(L.latLngBounds(SITES.filter(s => s.ll).map(s => s.ll)).pad(0.15)); }
@@ -321,8 +329,9 @@ $('#q').addEventListener('keydown', e => {
 $('#res').addEventListener('mousedown', e => { const r = e.target.closest('[data-i]'); if (r) { e.preventDefault(); choose(hits[+r.dataset.i]); } });
 $('#q').addEventListener('blur', () => setTimeout(() => $('#res').hidden = true, 120));
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); } });
+const Q0 = new URLSearchParams(location.search); // read before the Analysis tab rewrites the address
 render(); fitAll();
-const QS = SITES.find(x => x.id === new URLSearchParams(location.search).get('site')); if (QS) { open.add(QS.id); select(QS.id, true); $(`.site[data-id="${QS.id}"]`)?.scrollIntoView({ block: 'nearest' }); }
+const QS = SITES.find(x => x.id === Q0.get('site')); if (Q0.get('tab') === 'analysis') { $('[data-pt=analysis]').click(); AP.list = Q0.get('list') || ''; panel(); } if (QS) { open.add(QS.id); select(QS.id, true); $(`.site[data-id="${QS.id}"]`)?.scrollIntoView({ block: 'nearest' }); }
 </script>
 </body>
 </html>

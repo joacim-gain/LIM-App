@@ -78,3 +78,34 @@ function analysis(host, go) {
   };
   AN.list ? list(AN.list) : anKeep();
 }
+
+/* V1: the same checks, cut down for the side panel. The map stays the overview; the panel answers "where should I look, and at what?"
+   All sites → one site (same selection as the map) → the zones behind a number → the floor plan.
+   o = { site, list, pick(id), show(listKey), floor(siteId, building, floor, zoneId) } */
+function analysisPanel(host, o) {
+  const p = tlPeriod(STL), sites = SITES.filter(s => tlActive(s, STL, [])), site = sites.find(s => s.id === o.site);
+  const all = anAll().filter(x => sites.includes(x.s) && (!p || (x.z.start <= p.end && x.z.end >= p.start))), l = site ? all.filter(x => x.s === site) : all;
+  const open = l.filter(isOpen), bad = l.filter(anBad), whyBad = x => CHECKS.filter(c => c.f(x)).map(c => c.t).join(' · ');
+  const sets = { now: ['Zones in use today', open.filter(x => x.z.start <= TODAY), x => x.z.type], soon: ['Work ends in the next 30 days', open.filter(x => x.to >= TODAY && x.to <= anDay(TODAY, 30)), x => `Work ends ${fmt(x.to)}`], bad: ['Zones to check', bad, whyBad] };
+  CHECKS.forEach(c => sets[c.id] = [c.t, l.filter(c.f), c.why]);
+  const d = sets[o.list];
+  if (d && d[1].length) {
+    host.innerHTML = `<div class="ap"><div class="ap-h"><button class="ibtn" title="Back" aria-label="Back to analysis"><span class="ms">arrow_back</span></button><div><b>${d[0]}</b><small>${site ? esc(site.name) + ' · ' : ''}${pl(d[1].length, 'zone')}</small></div></div>
+      <div class="ap-z">${anCount(d[1], x => (site ? '' : x.s.name + ' › ') + `${x.b.name} › ${x.f.name}`).map(([g, i]) => `<h5>${esc(g)}</h5>` + i.map(x => `<button data-i="${d[1].indexOf(x)}" title="Open on the floor plan"><i style="background:${x.z.color}">${x.z.no}</i><span><b class="ell">${esc(x.z.name)}</b><small>${esc(d[2](x))}</small></span><span class="ms">chevron_right</span></button>`).join('')).join('')}</div></div>`;
+    host.querySelector('.ibtn').onclick = () => o.show('');
+    host.querySelector('.ap-z').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { const x = d[1][+b.dataset.i]; o.floor(x.s.id, x.b.name, x.f.name, x.z.id); } };
+    return;
+  }
+  const num = (k, t) => { const n = sets[k][1].length; return `<button data-l="${k}"${n ? '' : ' disabled'}><b>${n}</b><span>${t}</span></button>`; };
+  const checks = CHECKS.filter(c => sets[c.id][1].length).map(c => `<button class="ap-k" data-l="${c.id}" title="${c.d}"><span class="ms">${c.icon}</span><span>${c.t}</span><b>${sets[c.id][1].length}</b><span class="ms">chevron_right</span></button>`).join('');
+  // where to look: sites first, then the floors of the chosen site
+  const rows = site ? anCount(l, x => x.b.name + '|' + x.f.name).map(([k, i]) => ({ k, t: i[0].f.name, sub: i[0].b.name, n: i.filter(anBad).length, of: i.length })) : sites.map(s => { const i = all.filter(x => x.s === s); return { k: s.id, t: s.name, n: i.filter(anBad).length, of: i.length }; });
+  rows.sort((a, b) => b.n - a.n); const show = rows.filter(r => r.n), top = site ? show.slice(0, 6) : show, mx = Math.max(1, ...show.map(r => r.n));
+  host.innerHTML = `<div class="ap"><div class="ap-s">${dropb('apSite', site ? site.name : 'All sites', 'Site')}</div><div class="ap-b">
+    ${l.length ? `<div class="ap-n">${num('now', 'Zones in use today')}${num('soon', 'Work ends in 30 days')}${num('bad', 'Zones to check')}</div>
+    <h4>What to check</h4>${checks || '<p>Nothing to check here.</p>'}
+    ${top.length ? `<h4>Where to check<small>${site ? 'Floors' : 'Sites'}, zones to check of all zones</small></h4>${top.map(r => `<button class="ap-r" data-w="${esc(r.k)}" title="${site ? 'Open floor plan' : 'Show this site on the map'}"><span class="ell">${esc(r.t)}${r.sub ? `<small> ${esc(r.sub)}</small>` : ''}</span><span class="g"><i style="width:${r.n / mx * 100}%"></i></span><em>${r.n}<small> of ${r.of}</small></em></button>`).join('')}` : ''}` : `<div class="ap-0">${site ? 'No zones here yet.' : 'No zones in this period.'}</div>`}
+  </div></div>`;
+  host.querySelector('#apSite').onclick = e => dropMenu(e.currentTarget, [['All sites', !site, () => o.pick('')], ...sites.map(s => [s.name, site === s, () => o.pick(s.id)])]);
+  host.querySelector('.ap-b').onclick = e => { const b = e.target.closest('[data-l]'), w = e.target.closest('[data-w]'); if (b) o.show(b.dataset.l); else if (w) site ? o.floor(site.id, ...w.dataset.w.split('|')) : o.pick(w.dataset.w); };
+}
