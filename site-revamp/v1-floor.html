@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="shared.css?v=50">
-<link rel="stylesheet" href="link.css?v=50">
+<link rel="stylesheet" href="shared.css?v=51">
+<link rel="stylesheet" href="link.css?v=51">
 <style>
 /* Version 2 · Site studio — one page for the whole module: Navigator (always there) + one stage that changes with the level
    Project = map · Site = building stacks · Floor = three lenses on the same zones: Plan · Schedule · Matrix. AmLog DS components. */
@@ -316,10 +316,10 @@ textarea.inp { height: 72px; padding: 8px 12px; resize: vertical; }
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=50"></script>
-<script src="shell.js?v=50"></script>
-<script src="sites.js?v=50"></script>
-<script src="link.js?v=50"></script>
+<script src="data.js?v=51"></script>
+<script src="shell.js?v=51"></script>
+<script src="sites.js?v=51"></script>
+<script src="link.js?v=51"></script>
 <script>
 shell('v1-floor.html');
 // ================= state =================
@@ -389,7 +389,8 @@ function route() {
   // one floor workspace here; sites, buildings and floors are picked in V1 · Sites (list + map)
   if (S.level !== 'floor') { location.replace('a01-option-1.html' + (S.site ? '?site=' + S.site.id : '')); return; }
   const moved = S.lens !== prevLens || S.floor !== prevFloor;
-  if (S.lens !== prevLens) { S.pane = null; LS.actSel = null; if (onPlan()) S.fitNext = true; if (S.lens === 'link') { S.ldr = true; if (DRAWT.includes(S.tool)) S.tool = 'select'; } } // each lens opens with its own side list
+  if (!['link', 'site'].includes(S.lens)) S.base = S.lens; // where Link activity goes back to
+  if (S.lens !== prevLens) { S.pane = null; S.act = null; LS.actSel = null; if (onPlan()) S.fitNext = true; if (S.lens === 'link') { S.ldr = true; if (DRAWT.includes(S.tool)) S.tool = 'select'; } } // each lens opens with its own side list
   if (S.floor !== prevFloor) { if (prevFloor && S.lastK) S.open.delete(S.lastK); S.lastK = S.floor ? S.site.id + '|' + S.bld.name + '|' + S.floor.name : null; S.sel = null; S.typeFilter = null; S.hl = null; noteDraft = null; S.pane = null; S.tool = 'select'; if (S.level === 'floor') S.draw = !FL().zones.length; S.fitNext = true; }
   if (S.lens === 'site' && innerWidth > 1200) $('#nv').classList.remove('min'); // no icon bar here, so the tree stays open
   if (S.pendingSel && S.level === 'floor') { S.sel = S.pendingSel; S.pendingSel = null; S.insTab = 'details'; }
@@ -713,7 +714,7 @@ function drawer() {
   $$('#ldb [data-unlink]').forEach(b => b.onclick = () => link(a.id, b.dataset.unlink, false));
   $$('#ldb .sec-h').forEach(b => b.onclick = () => { const k = b.parentElement.dataset.ls; LS.secClosed.has(k) ? LS.secClosed.delete(k) : LS.secClosed.add(k); drawer(); });
 }
-$('#ldr').addEventListener('click', e => { if (e.target.closest('[data-close]')) { S.ldr = false; S.fitNext = true; renderAll(); } });
+$('#ldr').addEventListener('click', e => { if (e.target.closest('[data-close]')) { S.sel = null; leaveLink(); } });
 const resized = () => { if (S.lens === 'link' && LS.scale === 'project') LD.gantt(); S.fitNext = true; layoutStage(); };
 panelW.handle($('#ldRz'), resized);
 const keepTop = () => { const b = $('#insB'); if (b) S.insTop = b.scrollTop; };
@@ -798,7 +799,7 @@ function dupZone(z) { const st = FL(); const no = Math.max(...st.zones.map(x => 
   mut(s => s.zones.push(c), ['Zone duplicated', 'content_copy']); S.typeFilter?.add(id); S.sel = id; renderAll(); }
 function delZone(z) { mut(s => { s.zones = s.zones.filter(x => x.id !== z.id); s.acts.forEach(a => a.zones = a.zones.filter(id => id !== z.id)); }, [`${z.name} deleted`, 'delete']); S.sel = null; renderAll(); }
 
-// ---------- right rail (same six icons as live and V2) ----------
+// ---------- right rail (the six live icons + Link Activity, same as V2) ----------
 $('#rail').innerHTML = railHtml();
 $('#rail').onclick = e => { const b = e.target.closest('[data-p]'); if (b) railGo(b.dataset.p); };
 function railGo(k) {
@@ -806,12 +807,16 @@ function railGo(k) {
   if (k === 'overview') return toggleNav(); // the project tree is the navigator on the left
   if (k === 'shapes') { if (S.lens !== 'plan') { S.draw = true; return go('floor', S.site, S.bld, S.floor, 'plan'); } S.draw = !S.draw; if (!S.draw && DRAWT.includes(S.tool)) S.tool = 'select'; setTool(S.tool); toolbar(); applyT(); return railState(); }
   if (k === 'time') { S.tl.on = !S.tl.on; S.tl.open = false; renderAll(); S.fitNext = true; return layoutStage(); }
+  if (k === 'acts') { // same as the Link activities tab; again = back to the tab you came from
+    if (ldOn()) return leaveLink();
+    S.ldr = true; S.edit = null; return S.lens === 'link' ? openPane(null) : go('floor', S.site, S.bld, S.floor, 'link'); }
   openPane(S.pane === k ? null : k);
 }
+const leaveLink = () => go('floor', S.site, S.bld, S.floor, S.base || 'plan');
 function openPane(k) { S.pane = k; renderAll(); }
 function railState() {
   // the tree is part of the page, so its icon lights up only right after a click on it
-  railMark({ overview: !$('#nv').classList.contains('min'), shapes: S.draw && S.lens === 'plan', time: S.tl.on, [S.pane]: true }, S.act, { filter: S.typeFilter, note: FL().notes.length }, ['layers', 'filter', 'note']);
+  railMark({ acts: ldOn(), overview: !$('#nv').classList.contains('min'), shapes: S.draw && S.lens === 'plan', time: S.tl.on, [S.pane]: true }, S.act, { acts: S.lens === 'link' && !ldOn(), filter: S.typeFilter, note: FL().notes.length }, ['layers', 'filter', 'note', 'acts']);
 }
 function tlSub() { const p = tlPeriod(S.tl), e = $('#tlSub'); if (e) e.innerHTML = p ? `Show timeline for: <strong>${tlText(p)}</strong>` : ''; }
 function refade() { tlSub(); onPlan() ? drawPlan() : $$('[data-lane],[data-zcol]').forEach(x => x.classList.toggle('zfade', !!fade(zById(x.dataset.lane || x.dataset.zcol)))); $$('[data-zsel]').forEach(x => x.classList.toggle('zfade', onPlan() && !!fade(zById(x.dataset.zsel)))); }

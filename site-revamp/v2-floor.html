@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/lim-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=50">
-<link rel="stylesheet" href="link.css?v=50">
+<link rel="stylesheet" href="shared.css?v=51">
+<link rel="stylesheet" href="link.css?v=51">
 <style>
 .app { overflow: clip; }
 /* A02 · one floor workspace (Photoshop model): Zones/Layers panel · tool strip · options bar · canvas · Properties · Activities dock · status bar */
@@ -327,10 +327,10 @@ textarea.inp { height: 64px; padding: 6px 8px; resize: vertical; }
   </div>
 </div>
 
-<script src="data.js?v=50"></script>
-<script src="shell.js?v=50"></script>
-<script src="sites.js?v=50"></script>
-<script src="link.js?v=50"></script>
+<script src="data.js?v=51"></script>
+<script src="shell.js?v=51"></script>
+<script src="sites.js?v=51"></script>
+<script src="link.js?v=51"></script>
 <script>
 shell('v2-floor.html');
 const P = new URLSearchParams(location.search);
@@ -391,7 +391,7 @@ $('#back').onclick = toSites;
 const shown = z => !S.hidden.has(z.id) && layers.find(l => l.id === z.layer)?.visible !== false && (!S.typeFilter || S.typeFilter.has(z.id));
 function setTask(m) {
   if (m === 'site') { S.det = true; poly = null; if (DRAW.includes(S.tool)) S.tool = 'select'; return renderAll(); }
-  S.mode = m; S.actSel = null; S.act = null; S.draw = m === 'edit'; S.det = false; // drawing tools come with Edit zones; the rail icon shows / hides them any time
+  S.mode = m; S.actSel = null; S.act = null; S.draw = m === 'edit'; S.det = false; // drawing tools come with Edit zones; the Drawing Tool icon opens and leaves this tab
   if (m !== 'view' && !zone(S.sel)) { const z = zones.find(q => q.id === S.last && shown(q)) || zones.filter(shown).sort((a, b) => a.no - b.no)[0]; if (z) { S.sel = z.id; S.multi = z.shapes.length > 1; } }
   S.pane = m === 'link' ? 'acts' : m === 'edit' || zone(S.sel) ? 'props' : null;
   if (!S.draw) { S.tool = S.tool === 'pan' ? 'pan' : 'select'; poly = null; }
@@ -421,21 +421,27 @@ $('#floorMenu').onclick = e => openMenu(e.currentTarget, [
   { label: 'Recurring reports', icon: 'sync', do: () => toast('Recurring reports (as live)', 'sync') },
   { label: 'Copy shapes', icon: 'content_copy', do: () => toast('Copy shapes to another floor (as live)', 'content_copy') },
   { label: 'Export zone info', icon: 'save', do: () => toast('Zone info exported (as live)', 'save') }, '-',
-  { label: 'History', icon: 'history', do: () => { S.pane = null; setPane('history'); } }], 'right');
+  { label: 'History', icon: 'history', do: () => { if (S.pane !== 'history') setPane('history'); } }], 'right');
 
 // ---------- left panel ----------
 // ---------- right rail: one panel at a time, opens to the left of the rail ----------
+// The right icons and the top tabs are one thing: Drawing Tool = Edit zones, Link Activity = Link activities.
+// Same icon again = back to where you were. Another tool (layers, zone type, …) opens on top; closing it brings the task's panel back.
+const linkOpen = () => S.mode === 'link' && (S.pane === 'acts' || (S.pane === 'props' && !!S.actSel));
+const isTool = p => !!p && p !== 'acts' && p !== 'props';
+function closeTool() { S.pane = S.mode === 'link' ? 'acts' : S.back; S.act = null; }
 function setPane(p) {
-  S.act = p;
-  if (p === 'shapes') { S.draw = !S.draw; if (!S.draw && DRAW.includes(S.tool)) { S.tool = 'select'; poly = null; } if (S.draw && !S.pane) S.pane = 'props'; }
-  else if (p === 'time') { S.tl.on = !S.tl.on; S.tl.open = false; }
-  else S.pane = S.pane === p ? null : p;
+  if (p === 'acts') return setTask(linkOpen() ? S.base || 'view' : 'link');
+  if (p === 'shapes') { if (!EDIT()) return setTask('edit'); if (!isTool(S.pane)) return setTask('view'); S.pane = 'props'; S.act = p; }
+  else if (p === 'time') { S.act = p; S.tl.on = !S.tl.on; S.tl.open = false; }
+  else if (S.pane === p) closeTool();
+  else { if (!isTool(S.pane)) S.back = S.pane; S.pane = p; S.act = p; }
   renderAll(); requestAnimationFrame(() => placeCtx());
 }
 function rail() {
   $('#dp').hidden = !S.pane;
   $$('#dp .pg').forEach(g => g.classList.toggle('on', g.dataset.pg === S.pane));
-  railMark({ [S.pane]: true, shapes: S.draw, time: S.tl.on }, S.act, { filter: S.typeFilter, note: floorNotes.length });
+  railMark({ [S.pane]: true, acts: linkOpen(), shapes: S.draw, time: S.tl.on }, S.act, { acts: S.mode === 'link' && !linkOpen(), filter: S.typeFilter, note: floorNotes.length });
   if (S.pane === 'overview') overview();
   if (S.pane === 'note') { $('#nttl').textContent = 'Note: ' + FLOOR.name; notePanel($('#npage'), floorNotes, (n, msg) => { floorNotes = n; commit(); toast(msg + '. Save the floor to keep it', 'note_add'); }); }
   if (S.pane === 'filter') typePanel($('#fpage'), zones, S.typeFilter, set => { S.typeFilter = set; if (set && S.sel && !set.has(S.sel)) S.sel = null; zlist(); drawSvg(); sbar(); $('#rail [data-p="filter"]').classList.toggle('flt', !!set); });
@@ -445,7 +451,7 @@ $('#rail').innerHTML = railHtml();
 // zone list on the left, as live, with the same fold handle; when room is short it gives way to an open panel
 const TIGHT = () => innerWidth < 1200, lpOn = () => S.lp[S.mode] && !(TIGHT() && S.pane);
 function lpanel() { const on = lpOn(); $('#lp').hidden = !on; $('#lp').style.width = S.lpW + 'px'; $('#lpT .ms').textContent = on ? 'chevron_left' : 'chevron_right'; $('#lpT').title = on ? 'Hide zones' : 'Show zones'; $('#lpT').style.left = on && innerWidth <= 900 ? $('#lp').offsetWidth + 'px' : '0'; }
-$('#lpT').onclick = () => { if (lpOn()) S.lp[S.mode] = false; else { S.lp[S.mode] = true; if (TIGHT()) S.pane = null; } renderAll(); };
+$('#lpT').onclick = () => { if (lpOn()) { S.lp[S.mode] = false; if (S.mode === 'link' && !S.pane) S.pane = 'acts'; } else { S.lp[S.mode] = true; if (TIGHT()) S.pane = null; } renderAll(); };
 $('#lpRz').onpointerdown = e => { e.preventDefault(); const h = $('#lpRz'), x0 = e.clientX, w0 = $('#lp').offsetWidth; h.setPointerCapture(e.pointerId); h.classList.add('on');
   h.onpointermove = ev => { S.lpW = Math.max(220, Math.min(480, w0 + ev.clientX - x0)); lpanel(); };
   h.onpointerup = () => { h.onpointermove = h.onpointerup = null; h.classList.remove('on'); }; };
@@ -466,7 +472,7 @@ $('#ptree').onclick = e => { const b = e.target.closest('[data-pt]'); if (!b) re
   if (!f || here || e.target.closest('[data-tw]')) { S.ptOpen.has(k) ? S.ptOpen.delete(k) : S.ptOpen.add(k); return overview(); }
   location.href = `?site=${s}&b=${encodeURIComponent(bn)}&f=${encodeURIComponent(f)}`; };
 $('#rail').onclick = e => { const b = e.target.closest('[data-p]'); if (b) setPane(b.dataset.p); };
-$('#dp').addEventListener('click', e => { if (e.target.closest('[data-close]')) { S.pane = null; renderAll(); requestAnimationFrame(() => placeCtx()); } });
+$('#dp').addEventListener('click', e => { if (e.target.closest('[data-close]')) { if (isTool(S.pane)) closeTool(); else { if (S.mode === 'link') setTask(S.base || 'view'); S.pane = null; } renderAll(); requestAnimationFrame(() => placeCtx()); } });
 const HIC = { 'Opened floor': 'folder_open', 'Zone added': 'add_box', 'Zone deleted': 'delete', 'Zone edited': 'edit', 'Activity links changed': 'link', 'Layers changed': 'layers', 'Floor note edited': 'sticky_note_2', 'Changes discarded': 'undo' };
 function hlabel(a, b) { const o = JSON.parse(a), n = JSON.parse(b);
   if (n.zones.length > o.zones.length) return 'Zone added'; if (n.zones.length < o.zones.length) return 'Zone deleted';
@@ -542,7 +548,8 @@ $('#tools').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || b
   setTool(b.dataset.t); };
 const COLORS = ['#4295FF', '#808080', '#9E4BFF', '#C2185B', '#F2994A', '#47A23A', '#FFE71B', '#D82034'];
 function colorMenu(b) { openMenu(b, COLORS.map(c => ({ label: c, icon: S.fill === c ? 'check' : 'circle', do: () => { S.fill = c; const z = zone(S.sel); if (z && EDIT()) { z.color = c; commit(); } else renderAll(); } }))); $$('.menu .mi .ms').forEach((m, i) => m.style.color = COLORS[i]); }
-function setTool(t) { if (DRAW.includes(t)) { S.draw = true; S.act = 'shapes'; } S.tool = t; poly = null; renderAll(); }
+function setTool(t) { if (DRAW.includes(t) && !EDIT()) setTask('edit'); // drawing always happens in Edit zones
+  S.tool = t; poly = null; renderAll(); }
 let tipEl;
 $('#tools').onmouseover = e => { const b = e.target.closest('[data-tip]'); tipEl?.remove(); if (!b) return; const r = b.getBoundingClientRect(); tipEl = document.createElement('div'); tipEl.className = 'tip';
   tipEl.innerHTML = esc(b.dataset.tip) + (b.dataset.k ? `<kbd>${b.dataset.k}</kbd>` : ''); tipEl.style.left = r.right + 8 + 'px'; tipEl.style.top = r.top + 8 + 'px'; document.body.appendChild(tipEl); };

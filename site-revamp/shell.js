@@ -92,7 +92,7 @@ function mapKit(m, host, o = {}) {
 }
 
 // ---------- floor workspace: what the live app's right icon rail opens (checked on stage 22.12.2026), shared by V1 and V2 ----------
-const FLOOR_RAIL = [['overview', 'chrome_reader_mode', 'Project Overview'], ['shapes', 'format_shapes', 'Drawing Tool'], ['layers', 'layers', 'Layer Manager'],
+const FLOOR_RAIL = [['overview', 'chrome_reader_mode', 'Project Overview'], ['shapes', 'format_shapes', 'Drawing Tool'], ['acts', 'link', 'Link Activity'], ['layers', 'layers', 'Layer Manager'],
   ['filter', 'filter_alt', 'Zone Type'], ['time', 'access_time', 'Time Line'], ['note', 'note_add', 'Floor Note']];
 // drawing tool icons as in the live toolbar, one set for V1 and V2
 const DICON = (p => ({
@@ -106,10 +106,10 @@ addEventListener('mouseover', e => { const b = e.target.closest?.('[data-tipb]')
   tipB.style.left = Math.max(8, q.left + q.width / 2 - tipB.offsetWidth / 2) + 'px'; tipB.style.top = q.bottom + 8 + 'px'; });
 addEventListener('pointerdown', () => tipB?.remove());
 // only ONE icon is highlighted: the last one clicked that is still open, else the open panel, else drawing, else time line.
-// Drawing bar / time line still on in the background, an active filter and saved notes only get the small dot.
-function railMark(on, last, used, panels = ['overview', 'layers', 'filter', 'note']) {
-  const act = on[last] ? last : [...panels, 'shapes', 'time'].find(k => on[k]);
-  $$('#rail [data-p]').forEach(b => { const k = b.dataset.p; b.classList.toggle('on', k === act); b.setAttribute('aria-pressed', !!on[k]); b.classList.toggle('flt', !!used[k] || (k !== act && !!on[k] && (k === 'shapes' || k === 'time'))); });
+// Link Activity = the Link activities tab. Drawing bar / linking / time line still on in the background, an active filter and saved notes only get the small dot.
+function railMark(on, last, used, panels = ['overview', 'layers', 'filter', 'note', 'acts']) {
+  const act = last && on[last] ? last : [...panels, 'shapes', 'time'].find(k => on[k]);
+  $$('#rail [data-p]').forEach(b => { const k = b.dataset.p; b.classList.toggle('on', k === act); b.setAttribute('aria-pressed', !!on[k]); b.classList.toggle('flt', !!used[k] || (k !== act && !!on[k] && ['shapes', 'time', 'acts'].includes(k))); });
 }
 const railHtml = () => FLOOR_RAIL.map(([k, i, t]) => `<button data-p="${k}" title="${t}" aria-label="${t}"><span class="ms">${i}</span><i class="bdg"></i></button>`).join('');
 
